@@ -1,7 +1,7 @@
 {
     "extends": "./tsconfig.base.json",
     "compilerOptions": {
-        "baseUrl": ".",
+        "baseUrl": "..",
         "paths": {
             "@suzuka/shared": ["packages/shared/src/types/index.ts"],
             "@suzuka/shared/*": ["packages/shared/src/*"],
@@ -9,5 +9,5 @@
             "@suzuka/tui/*": ["apps/tui/src/*"]
         }
     },
-    "include": ["packages/shared/src", "apps/server/src"]
+    "include": ["../packages/shared/src", "../apps/server/src"]
 }

@@ -6,6 +6,6 @@
     "scripts": {
         "build": "tsx ../../tools/scripts/build-server.ts",
         "typecheck": "tsc --noEmit",
-        "test": "vitest run --config ../../vitest.config.ts"
+        "test": "vitest run --config ../../configs/vitest.config.ts"
     }
 }

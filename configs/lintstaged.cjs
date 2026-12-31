@@ -10,6 +10,6 @@ module.exports = {
     '*.{ts,tsx}': files => {
         const targets = files.filter(f => !IGNORED.test(f));
         if (targets.length === 0) return [];
-        return [`eslint --max-warnings 0 ${targets.map(f => JSON.stringify(f)).join(' ')}`];
+        return [`eslint -c configs/eslint.cjs --max-warnings 0 ${targets.map(f => JSON.stringify(f)).join(' ')}`];
     },
 };
