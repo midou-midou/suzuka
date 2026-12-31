@@ -52,7 +52,7 @@ jobs:
         run: |
           # Run the check script and capture exit code
           set +e
-          npx tsx scripts/postmortem-check.ts "${{ github.event.inputs.base_ref }}" "${{ github.event.inputs.head_ref }}"
+          npx tsx tools/scripts/postmortem-check.ts "${{ github.event.inputs.base_ref }}" "${{ github.event.inputs.head_ref }}"
           EXIT_CODE=$?
           set -e
 

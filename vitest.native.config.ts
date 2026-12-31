@@ -6,7 +6,7 @@ import { defineConfig } from 'vitest/config';
  */
 export default defineConfig({
     test: {
-        include: ['electron/**/*.etest.ts'],
+        include: ['apps/server/src/**/*.etest.ts'],
         // One fork: these tests open real SQLite files; keep lifecycles serial
         // and deterministic instead of racing worker threads over tmpdirs.
         pool: 'forks',

@@ -40,11 +40,11 @@ claude-output.log
 vendor/
 
 # CalTool compiled binary (built via pnpm build:caltool)
-caltool/CalTool.app/Contents/MacOS/
+native/caltool/CalTool.app/Contents/MacOS/
 
 # HapticTool compiled binary (built via pnpm build:haptictool)
-haptictool/HapticTool.app/Contents/MacOS/
-simtool/SimTool.app/
+native/haptictool/HapticTool.app/Contents/MacOS/
+native/simtool/SimTool.app/
 
 # VitePress
 **/.vitepress/dist

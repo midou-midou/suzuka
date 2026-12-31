@@ -1,0 +1,15 @@
+packages:
+  - "apps/server"
+  - "apps/tui"
+  - "apps/relay"
+  - "apps/status"
+  - "packages/*"
+
+onlyBuiltDependencies:
+  - bufferutil
+  - esbuild
+  - utf-8-validate
+  - better-sqlite3
+
+overrides:
+  node-abi: "^4.24.0"

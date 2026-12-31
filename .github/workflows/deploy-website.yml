@@ -6,9 +6,9 @@ on:
             - main
         paths:
             - 'website/**'
-            - 'wrangler.toml'
-            - 'wrangler-docs.toml'
-            - 'scripts/build-website-zh.mjs'
+            - 'infra/cloudflare/wrangler.toml'
+            - 'infra/cloudflare/wrangler-docs.toml'
+            - 'tools/scripts/build-website-zh.mjs'
             - '.github/workflows/deploy-website.yml'
     workflow_dispatch:
 
@@ -33,7 +33,7 @@ jobs:
                   npm run build
 
             # Stage the docs build into a clean publish dir for the dedicated
-            # docs worker (see wrangler-docs.toml). The `docs/` subdir is
+            # docs worker (see infra/cloudflare/wrangler-docs.toml). The `docs/` subdir is
             # intentional: `[assets] directory = docs-publish` + URL `/docs/x`
             # resolves to `docs-publish/docs/x`. Tiny, deterministic manifest.
             - name: Stage docs for alma-docs worker
@@ -50,7 +50,7 @@ jobs:
             # website/index.html and its ZH dictionary, so search engines see
             # the Chinese text in the HTML under its own URL.
             - name: Build Chinese landing page (website/zh/)
-              run: node scripts/build-website-zh.mjs
+              run: node tools/scripts/build-website-zh.mjs
 
             - name: Prune build inputs from apex assets directory
               run: rm -rf website/docs-src
@@ -73,7 +73,7 @@ jobs:
               env:
                   CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
                   CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-              run: npx --yes wrangler@latest deploy -c wrangler-docs.toml
+              run: npx --yes wrangler@latest deploy -c infra/cloudflare/wrangler-docs.toml
 
             # Wrangler reports success the moment the asset manifest is
             # accepted, but edges can keep serving the previous manifest for

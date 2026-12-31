@@ -1,0 +1,10 @@
+{
+    "name": "@suzuka/tui",
+    "version": "0.1.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "build": "tsx ../../tools/scripts/build-tui.ts",
+        "typecheck": "tsc --noEmit"
+    }
+}

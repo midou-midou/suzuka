@@ -3,19 +3,18 @@
 Read `CLAUDE.md`: it is the rulebook for every agent in this repository,
 not only Claude Code. The rule agents break most:
 
-## Every UI is MyGo (`desktop-native/`); the React/Electron UI is gone
+## Every UI is MyGo (`apps/desktop/`); the React/Electron UI is gone
 
-- The Alma desktop app users run (0.4.491 and later) is the native app in
-  `desktop-native/` (Go + MyGo). Every desktop UI change goes there.
+- The desktop app users run is the native app in
+  `apps/desktop/` (Go + MyGo, module `suzuka/apps/desktop`). Every desktop UI change goes there.
 - The browser Web UI of `alma-server` is the same native app built for
-  browsers (`desktop-native/main_js.go`, GOOS=js GOARCH=wasm): `pnpm
-  build:web` builds it into `desktop-native/build/web`, and every package
-  stages it as `resources/web` (`cmd/almapack/web.go`).
+  browsers (`apps/desktop/main_js.go`, GOOS=js GOARCH=wasm): `pnpm
+  build:web` builds it into `apps/desktop/build/web`, and every package
+  stages it as `resources/web` (`apps/desktop/cmd/almapack/web.go`).
 - The React renderer (`src/`, `web/`, `connected.html`) is removed. Don't
   add a web/React UI back: a new UI surface is MyGo. Contracts the backend
-  and the clients share live in `shared/`.
-- `electron/` is the backend (`alma-server`). Its Electron shell
-  (`main.ts`, `preload.ts`, windows, IPC) is retired: don't fix or extend it.
+  and the clients share live in `packages/shared/`.
+- `apps/server/` (formerly `electron/`) is the Node/TS backend (`alma-server`, `@suzuka/server`), and `apps/server-go/` is the Go backend (`suzuka/apps/server-go`). The retired Electron shell (`main.ts`, `preload.ts`, windows, IPC) should not be fixed or extended.
 
 ## Credit who reported it
 

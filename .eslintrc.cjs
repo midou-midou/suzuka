@@ -4,7 +4,7 @@ module.exports = {
     extends: ['eslint:recommended', 'plugin:@typescript-eslint/recommended', 'plugin:react-hooks/recommended', 'plugin:prettier/recommended'],
     // website has its own tsconfig + lint setup; the root type-aware lint can't
     // process it. relay-server is plain Node/Worker JS, linted separately.
-    ignorePatterns: ['dist', '.eslintrc.cjs', 'website', 'relay-server'],
+    ignorePatterns: ['dist', '.eslintrc.cjs', 'apps/relay', 'apps/status', 'apps/desktop', 'apps/server-go'],
     parser: '@typescript-eslint/parser',
     rules: {
         // Standard convention — underscore-prefix marks intentionally-unused
@@ -21,12 +21,12 @@ module.exports = {
             // always honored. The few files that genuinely have no provider context (the
             // capability machinery itself, the sanctioned resolver, and the header-only proxy
             // layer) are exempted below.
-            files: ['electron/**/*.ts'],
+            files: ['apps/server/src/**/*.ts'],
             excludedFiles: [
                 // The capability machinery itself, and the sanctioned resolver that wraps it.
                 // Everywhere else must go through resolveModelCapabilities(providerId, modelId).
-                'electron/model-capabilities.ts',
-                'electron/resolve-model-capabilities.ts',
+                'apps/server/src/providers/model-capabilities.ts',
+                'apps/server/src/core/resolve-model-capabilities.ts',
             ],
             rules: {
                 'no-restricted-syntax': [

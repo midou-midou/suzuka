@@ -34,19 +34,19 @@ package: ## Build backend and package desktop app (.app)
 	pnpm package
 
 android: ## Build and install Android debug APK to emulator/device
-	cd android-native && ./gradlew :app:installDebug
+	cd apps/android && ./gradlew :app:installDebug
 
 android-build: ## Assemble Android debug APK without installing
-	cd android-native && ./gradlew :app:assembleDebug
+	cd apps/android && ./gradlew :app:assembleDebug
 
 ios: ## Open iOS Xcode project
-	open ios-native/Alma.xcodeproj
+	open apps/ios/Alma.xcodeproj
 
 typecheck: ## Run TypeScript typecheck
 	pnpm typecheck
 
 test: ## Run Go desktop tests
-	cd desktop-native && go test ./...
+	cd apps/desktop && go test ./...
 
 check: typecheck test ## Run typecheck and Go tests
 

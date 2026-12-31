@@ -4,7 +4,7 @@
 // have their own tsconfig/lint and the root type-aware lint can't process
 // them. Passing them explicitly would also trip `--max-warnings 0` with an
 // "ignored file" warning, so we filter them out before invoking eslint.
-const IGNORED = /(?:^|\/)(?:relay-server|website|desktop-native)\//;
+const IGNORED = /(?:^|\/)(?:apps\/relay|apps\/status|apps\/desktop|apps\/server-go)\//;
 
 module.exports = {
     '*.{ts,tsx}': files => {

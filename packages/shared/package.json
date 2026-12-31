@@ -1,0 +1,13 @@
+{
+    "name": "@suzuka/shared",
+    "version": "0.1.0",
+    "private": true,
+    "type": "module",
+    "exports": {
+        "./types": "./src/types/index.ts",
+        "./types/*": "./src/types/*.ts",
+        "./lib/*": "./src/lib/*.ts",
+        "./locales/*": "./src/locales/*.json",
+        "./themes/*": "./src/themes/*"
+    }
+}
