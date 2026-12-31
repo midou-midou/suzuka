@@ -1,0 +1,130 @@
+name: Tests
+
+# Regression fence: the unit suite includes threadStateLedger.test.ts, which
+# encodes every historical shape of the P0 "streamed messages vanish / prior
+# turns wiped" bug family (PM-011). This workflow exists so that class of
+# regression can never reach main unnoticed again.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    name: Unit tests
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        # --ignore-scripts: skip electron-rebuild of native modules (not needed
+        # for unit tests, and alma-notifications only builds against a local
+        # Electron checkout).
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Apply dependency patches
+        # --ignore-scripts also skipped postinstall, which applies
+        # scripts/patch-ai-clone.mjs (the readUIMessageStream de-clone that
+        # production installs get). aiSdkDeClone.test.ts asserts the PATCHED
+        # behavior, so tests must run against the same runtime as the app.
+        run: node scripts/patch-ai-clone.mjs
+
+      - name: Build better-sqlite3 for Node
+        # The herdr history readers (agy, OpenCode, keep-going) open real
+        # SQLite files in their tests; --ignore-scripts left the binding unbuilt.
+        run: npm rebuild better-sqlite3
+
+      - name: Fetch pinned RTK vendor binaries
+        # The real Mac arm64 shell fixture must execute the bundled binary.
+        # A clean checkout has no vendor/; absence must fail, not skip the test.
+        run: pnpm download-rtk
+
+      - name: Run unit tests
+        run: pnpm exec vitest run
+
+  native:
+    # Native-runtime suite (vitest.native.config.ts, *.etest.ts): runs vitest
+    # under plain Node 22 so tests exercise the REAL better-sqlite3 native
+    # binding (e.g. rule-9 replaceAtSlot atomicity tests).
+    name: Native-runtime tests
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies (scripts skipped)
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Apply dependency patches
+        run: node scripts/patch-ai-clone.mjs
+
+      - name: Build better-sqlite3 for Node
+        run: npm rebuild better-sqlite3
+
+      - name: Run native-runtime tests
+        run: pnpm test:native
+
+  desktop-native-fences:
+    # Regression fences of the native desktop's chat list that a rewrite
+    # keeps losing: the thread ledger (PM-011) and the sent bubble's
+    # entry motion, which played twice whenever per-message UI state was
+    # keyed by the message id instead of its send (postmortem/364). Kept
+    # narrow so it stays fast and green; the full desktop-native suite
+    # runs on the test Macs.
+    name: Desktop-native fences
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: desktop-native/go.mod
+          cache-dependency-path: desktop-native/go.sum
+
+      - name: Ledger and entry-motion tests
+        working-directory: desktop-native
+        run: |
+          go test -count=1 ./internal/ledger
+          go test -count=1 ./internal/app -run 'TestMp|TestSentMessageFloatsInOnce|TestArrivedMessageFloatsInOnce|TestEntryMotionIsEarnedNotDrawn|TestSendKey'
+
+  android-chat-fences:
+    # The Android chat list's row identity (postmortem/364): rows keyed by
+    # send, never by id, and the thread ledger they sit on. JVM unit tests
+    # only; the full Android suite runs on the test Macs.
+    name: Android chat fences
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Row-key and ledger tests
+        working-directory: android-native
+        run: ./gradlew --no-daemon :app:testDebugUnitTest --tests 'me.yetone.alma.chat.RowKeysTest' --tests 'me.yetone.alma.chat.LiveOrderTest' --tests 'me.yetone.alma.chat.ThreadFetchRaceTest'
