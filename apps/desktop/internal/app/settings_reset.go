@@ -56,7 +56,7 @@ func init() {
 var settingsResetPaths = map[string][]string{
 	"general": {
 		"security.autoApproveToolRequests", "security.askOnlyForHighRiskCommands", "general.quickChatHideOnBlur", "general.autoStart",
-		minimizeToTrayPath, "general.closeToTray", "general.analyticsEnabled", "general.startMinimized",
+		minimizeToTrayPath, "general.closeToTray", "general.startMinimized",
 		"general.hideDockIcon", "general.dockIconWithWindows", "general.hideTrayIcon", "general.trayIconStyle", "general.quickChatInjectScreenContext",
 		"general.quickChatClickThroughDefault", "general.chatNotifications", "general.herdrNotifications", "general.notificationSound", "general.notificationsStay", "general.systemNotifications", leadMutePath, leadNeedsYouPath,
 		"general.translateTo", "general.keepAwakeWhileAgentsWork", "general.herdrSkipPermissions", "general.herdrShowPermissionButton", "general.herdrDefaultAgent",

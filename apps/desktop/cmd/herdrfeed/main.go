@@ -9,7 +9,7 @@
 //
 //	ALMA_SERVER_CMD=herdrfeed HERDRFEED_SERVER=/path/alma-server ...
 //
-// It listens on ALMA_PORT and runs HERDRFEED_SERVER on ALMA_PORT+50.
+// It listens on SUZUKA_PORT and runs HERDRFEED_SERVER on SUZUKA_PORT+50.
 // HERDRFEED_PANES (480) panes in HERDRFEED_SPACES (11) workspaces,
 // HERDRFEED_WORKING (11) of them working; HERDRFEED_EVERY (1s) between
 // deltas.
@@ -42,11 +42,11 @@ func envInt(k string, def int) int {
 }
 
 func main() {
-	port := envInt("ALMA_PORT", 23001)
+	port := envInt("SUZUKA_PORT", 23015)
 	back := port + 50
 	if srv := os.Getenv("HERDRFEED_SERVER"); srv != "" {
 		cmd := exec.Command(srv, os.Args[1:]...)
-		cmd.Env = append(os.Environ(), "ALMA_PORT="+strconv.Itoa(back))
+		cmd.Env = append(os.Environ(), "SUZUKA_PORT="+strconv.Itoa(back))
 		cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 		if err := cmd.Start(); err != nil {
 			log.Fatal(err)

@@ -110,11 +110,11 @@ func (a *App) settingsGeneral(c *ui.Context, p *theme.Palette) {
 					T("settings.general.herdrRecaps", "Recap an agent chat when you come back to it"), "", false)
 				if s.get("general.almaEnabled") != false {
 					s.toggleRow(c, p, "settings-general-auto-switch-sidebar", hdsAutoSwitchPath,
-						T("settings.general.autoSwitchSidebar", "Auto-switch sidebar between Alma and Herdr"),
-						T("settings.generalShort.autoSwitchSidebar", "When off, opening an Alma session from Herdr (or a Herdr session from Alma) keeps the current sidebar in place"), false)
+						T("settings.general.autoSwitchSidebar", "Auto-switch sidebar between Suzuka and Herdr"),
+						T("settings.generalShort.autoSwitchSidebar", "When off, opening an Suzuka session from Herdr (or a Herdr session from Suzuka) keeps the current sidebar in place"), false)
 					s.toggleRow(c, p, "settings-general-sync-sidebar-host", rcSyncHostPath,
-						T("settings.general.syncSidebarHost", "Sync computer switch between Alma and Herdr"),
-						T("settings.generalShort.syncSidebarHost", "When off, Alma and Herdr each keep their own selected computer independently"), false)
+						T("settings.general.syncSidebarHost", "Sync computer switch between Suzuka and Herdr"),
+						T("settings.generalShort.syncSidebarHost", "When off, Suzuka and Herdr each keep their own selected computer independently"), false)
 				}
 			}
 			// electron/herdr/send-skill.ts: alma-send-file and alma-swarm in the agents' skills folders; off takes Alma's copies away.
@@ -140,8 +140,6 @@ func (a *App) settingsGeneral(c *ui.Context, p *theme.Palette) {
 				T("settings.window.minimizeToTray", "Minimize to tray"), "", false)
 			s.toggleRow(c, p, "settings-general-close-to-tray", "general.closeToTray",
 				T("settings.window.closeToTray", "Close to tray"), "", false)
-			s.toggleRow(c, p, "settings-general-analytics", "general.analyticsEnabled",
-				T("settings.general.analytics.enable", "Enable anonymous analytics"), "", false)
 		})
 
 		sAdvanced(c, p, "general", generalAdvancedAnchors, func() {
@@ -274,6 +272,7 @@ func (a *App) generalAppIconRow(c *ui.Context, p *theme.Palette) {
 	a2Mark(c, p, "settings-general-app-icon", sRow(c.Key("app-icon"), p, T("settings.appIcon.title", "App Icon"), "", func() {
 		for _, ic := range []struct{ key, label string }{
 			{"default", T("settings.generalUi.iconDefault", "Default")},
+			{"dark", T("settings.generalUi.iconDark", "Dark")},
 			{"alt1", T("settings.generalUi.iconAlt", "Alternative")},
 		} {
 			if appIconChoice(c.Key("icon-"+ic.key), p, ic.key, ic.label, s.str("general.appIcon") == ic.key) {

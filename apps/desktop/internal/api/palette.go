@@ -2,11 +2,7 @@ package api
 
 import (
 	"context"
-	"io"
-	"net/http"
 	"net/url"
-	"strconv"
-	"strings"
 )
 
 // The command palette's project files and the more menu's prompt apps
@@ -59,28 +55,4 @@ func (c *Client) PalPromptApps(ctx context.Context) ([]PalPromptApp, error) {
 		return nil, err
 	}
 	return out, nil
-}
-
-// PalActivityDigest is GET /api/activity-recorder/digest, the tray's
-// "Show recent activity digest": markdown, or a 503 while the activity
-// store is not initialized.
-func (c *Client) PalActivityDigest(ctx context.Context, lookbackMin, maxAnalyzed int) (string, error) {
-	path := "/api/activity-recorder/digest?lookbackMin=" + strconv.Itoa(lookbackMin) + "&maxAnalyzed=" + strconv.Itoa(maxAnalyzed)
-	req, err := http.NewRequestWithContext(ctx, "GET", c.Base+path, nil)
-	if err != nil {
-		return "", err
-	}
-	resp, err := c.HTTP.Do(req)
-	if err != nil {
-		return "", err
-	}
-	defer resp.Body.Close()
-	b, err := io.ReadAll(resp.Body)
-	if err != nil {
-		return "", err
-	}
-	if resp.StatusCode < 200 || resp.StatusCode > 299 {
-		return "", &Error{Status: resp.StatusCode, Message: strings.TrimSpace(string(b))}
-	}
-	return string(b), nil
 }

@@ -14,7 +14,7 @@ import (
 // there, the menu ticks the tab's own, "Default" leads back, and "+" stays
 // in the environment of the tab in front (Discord: qiuyu).
 func TestBpEnvPick(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	fxWithLang(t, "en")
 	a, _ := liveApp()
 	if a.settingsTree == nil {

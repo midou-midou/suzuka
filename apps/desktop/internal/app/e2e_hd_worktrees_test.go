@@ -19,7 +19,7 @@ import (
 )
 
 func TestE2EHdWorktrees(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	h := &hdNewTabHost{delay: 100 * time.Millisecond, git: true, wts: []any{
 		map[string]any{"path": "/Users/me/code/alma", "branch": "main", "main": true, "here": true, "workspace": "w1"},
 		map[string]any{"path": "/Users/me/alma/worktrees/alma/feature-login", "branch": "feature/login", "main": false, "here": false, "workspace": "w2"},

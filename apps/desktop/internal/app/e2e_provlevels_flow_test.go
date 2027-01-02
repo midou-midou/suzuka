@@ -24,7 +24,7 @@ func TestE2EProvLevelsFlow(t *testing.T) {
 	if base == "" {
 		t.Skip("ALMA_E2E_URL not set")
 	}
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	t.Cleanup(cmpPrefsW.wg.Wait)
 	llm := fakeLLM(t)
 	brOaUpsert(t, base, "lvl", `{"id":"lvl","name":"Mine","type":"custom","apiKey":"x","baseURL":"`+llm+`","enabled":true,"models":["foo-x"],"availableModels":[{"id":"foo-x","name":"foo-x","isManual":true}],"apiFormat":"openai-chat"}`)

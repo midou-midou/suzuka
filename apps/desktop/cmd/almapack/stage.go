@@ -152,15 +152,18 @@ func (p *packer) ensureServer() error {
 	if p.serverBuilt(mjs) && !p.rebuildServer {
 		return nil
 	}
-	if !exists(filepath.Join(p.repo, "scripts", "build-server.ts")) {
-		return fmt.Errorf("%s is not the Alma repo (no scripts/build-server.ts); pass -repo", p.repo)
+	if !exists(filepath.Join(p.repo, "tools", "scripts", "build-server.ts")) && !exists(filepath.Join(p.repo, "scripts", "build-server.ts")) {
+		return fmt.Errorf("%s is not the Alma repo (no tools/scripts/build-server.ts); pass -repo", p.repo)
 	}
 	logf("pnpm build:server in %s", p.repo)
 	return command(p.repo, nil, "pnpm", "build:server")
 }
 
 func (p *packer) runtimePackages() []string {
-	b, err := os.ReadFile(filepath.Join(p.repo, "scripts", "build-server-package.ts"))
+	b, err := os.ReadFile(filepath.Join(p.repo, "tools", "scripts", "build-server-package.ts"))
+	if err != nil {
+		b, err = os.ReadFile(filepath.Join(p.repo, "scripts", "build-server-package.ts"))
+	}
 	if err != nil {
 		return defaultRuntimePackages
 	}
@@ -518,9 +521,6 @@ func (p *packer) stage() error {
 	optional("electron/tts", "tts")
 	optional("electron/chrome-extension", "chrome-extension")
 	optional("assets/app-icons", "AppIcons")
-	if err := buildWeb(p.wt, filepath.Join(rs, "web"), p.version); err != nil { // web.go: the Web UI alma-server serves
-		return err
-	}
 	if p.goos == "darwin" {
 		// The AlmaComputerUse helper (pnpm build:computer-use): Computer Use
 		// and Appshots (internal/asdaemon) find it here.
@@ -528,7 +528,6 @@ func (p *packer) stage() error {
 		if err := p.x4StageMacHelpers(srv); err != nil { // x4_machelpers.go: CalTool, SimTool, HapticTool
 			return err
 		}
-		p.ah1StageActivityHelpers(srv) // ah1_activityhelpers.go: OCR without swiftc
 	}
 	vendorOS := map[string]string{"darwin": "darwin", "windows": "win32", "linux": "linux"}[p.goos]
 	vendorArch := map[string]string{"amd64": "x64", "arm64": "arm64"}[p.goarch]
@@ -558,24 +557,52 @@ func (p *packer) stage() error {
 		return err
 	}
 
+	// macOS 26/27 native multi-layer Liquid Glass icon: compile tools/icons/Suzuka.icon
+	// via actool into Contents/Resources/Assets.car + CFBundleIconName.
+	var macLiquidGlassIcon string
+	if p.goos == "darwin" {
+		iconBundle := filepath.Join(p.repo, "tools", "icons", "Suzuka.icon")
+		if exists(iconBundle) {
+			partialPlist := filepath.Join(p.proj, "icon-partial.plist")
+			if err := command(p.repo, nil, "xcrun", "actool", iconBundle,
+				"--compile", res,
+				"--platform", "macosx",
+				"--minimum-deployment-target", "26.0",
+				"--app-icon", "Suzuka",
+				"--output-format", "human-readable-text",
+				"--output-partial-info-plist", partialPlist,
+			); err != nil {
+				logf("warning: actool Liquid Glass icon failed (falling back to .icns): %v", err)
+			} else if exists(filepath.Join(res, "Assets.car")) {
+				macLiquidGlassIcon = "Suzuka"
+				logf("compiled macOS Liquid Glass Assets.car from %s", iconBundle)
+			}
+		}
+	}
+
 	// mygo.json: desktop-native's, with what packaging adds.
 	ent := filepath.Join(p.wt, "packaging", "entitlements.mac.plist")
+	name, slug, identifier := "Suzuka", "suzuka", "com.midou.suzuka"
+	macPlist := macInfoPlist()
+	if macLiquidGlassIcon != "" {
+		macPlist["CFBundleIconName"] = macLiquidGlassIcon
+	}
 	cfg := map[string]any{
-		"name":       "Alma",
-		"slug":       "alma",
-		"identifier": envOr("ALMA_NATIVE_IDENTIFIER", "com.yetone.alma"),
+		"name":       name,
+		"slug":       slug,
+		"identifier": envOr("SUZUKA_NATIVE_IDENTIFIER", identifier),
 		"version":    p.version,
 		"main":       "suzuka/apps/desktop",
 		"icon":       filepath.Join(p.wt, "resources", "icon.png"),
 		"out":        filepath.Join(p.out, "app"),
-		"urlSchemes": []string{"alma"},
+		"urlSchemes": []string{"suzuka"},
 		"macos": map[string]any{
 			"minimumSystemVersion": macMinimumSystemVersion, // m12_macos12.go
 			"entitlements":         ent,
 			// The bundled Node runs JavaScript under the hardened runtime:
 			// it needs Electron's JIT and library-validation exemptions.
 			"helperEntitlements": map[string]string{z1RuntimeRel("darwin"): ent},
-			"infoPlist":          macInfoPlist(),
+			"infoPlist":          macPlist,
 		},
 	}
 	// Info.plist keys desktop-native's own mygo.json sets (speech input's
@@ -806,9 +833,9 @@ func macDocumentTypes() []any {
 
 func macInfoPlist() map[string]any {
 	return map[string]any{
-		"NSMicrophoneUsageDescription":          "Alma needs access to the microphone for speech-to-text transcription using Whisper.",
-		"NSCalendarsUsageDescription":           "Alma needs access to your calendars to query and manage events.",
-		"NSCalendarsFullAccessUsageDescription": "Alma needs full access to your calendars to query and manage events.",
+		"NSMicrophoneUsageDescription":          "Suzuka needs access to the microphone for speech-to-text transcription using Whisper.",
+		"NSCalendarsUsageDescription":           "Suzuka needs access to your calendars to query and manage events.",
+		"NSCalendarsFullAccessUsageDescription": "Suzuka needs full access to your calendars to query and manage events.",
 		"LSApplicationCategoryType":             "public.app-category.productivity",
 		// The built-in browser opens what the user types, plain http
 		// included: App Transport Security let WKWebView reach http

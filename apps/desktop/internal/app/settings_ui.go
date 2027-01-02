@@ -360,7 +360,7 @@ func (a *App) settingsUI(c *ui.Context, p *theme.Palette) {
 				}}))
 			switchRow("settings-ui-switcher-track", "ui.sidebarSwitcherTrack", T("settings.ui.sidebarSwitcherTrack", "Sidebar Switcher Background"), "")
 			if a.hdsHerdrOn() && a.hdsAlmaOn() { // both sides in use (hds_merge.go)
-				switchRow("settings-ui-merge-agents", hdsMergePath, T("settings.ui.sidebarMergeAgents", "Herdr Agents in Alma's Sidebar"), "")
+				switchRow("settings-ui-merge-agents", hdsMergePath, T("settings.ui.sidebarMergeAgents", "Herdr Agents in Suzuka's Sidebar"), "")
 			}
 			switchRow("settings-ui-fold-lead", leadFoldPath, T("settings.ui.foldLeadThreads", "Fold a Lead's Chats Under It"), "")
 			if n1LargeCornersOffered() { // n1_wincorners.go

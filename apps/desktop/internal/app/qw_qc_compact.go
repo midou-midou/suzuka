@@ -186,7 +186,7 @@ func (a *App) qwQcToolsTitle(c *ui.Context, p *theme.Palette, key string) {
 			a.cmpSetCompactView(key, !compact)
 		}
 	})
-	ui.Text(c, i18n.T("chat.tools.description", "Allow Alma to use the selected tools for the next response.")).
+	ui.Text(c, i18n.T("chat.tools.description", "Allow Suzuka to use the selected tools for the next response.")).
 		FontSize(textXs).LineHeight(1.375).TextColor(p.MutedForeground).Margin(3.25, 0, 6.5, 0)
 }
 

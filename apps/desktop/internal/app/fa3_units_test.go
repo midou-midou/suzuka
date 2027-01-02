@@ -28,30 +28,6 @@ func TestFa3AnnotateRoundJoin(t *testing.T) {
 	}
 }
 
-// TestFa3LiveIdleBars checks the headless strip keeps Electron's idle
-// state: blank when opened, bars after a stop or a theme change, blank
-// again after a resize.
-func TestFa3LiveIdleBars(t *testing.T) {
-	s := &gwlState{}
-	if fa3LiveIdleBars(s, false, 400) {
-		t.Fatal("bars on open")
-	}
-	s.playing = true
-	if fa3LiveIdleBars(s, false, 400) {
-		t.Fatal("idle bars while playing")
-	}
-	s.playing = false
-	if !fa3LiveIdleBars(s, false, 400) || !fa3LiveIdleBars(s, false, 400) {
-		t.Fatal("no bars after a stop")
-	}
-	if fa3LiveIdleBars(s, false, 420) {
-		t.Fatal("bars kept across a resize")
-	}
-	if !fa3LiveIdleBars(s, true, 420) {
-		t.Fatal("no bars after a theme change")
-	}
-}
-
 // TestFa3ShareFling checks the Share preview glides on after a quick drag
 // when zoomed in, on the frame clock, stays in bounds, and does not glide
 // at the initial 0.5.

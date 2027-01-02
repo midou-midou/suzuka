@@ -12,7 +12,7 @@ import (
 func TestRcOpenHostShowsTheNativeChat(t *testing.T) {
 	dir, _ := os.MkdirTemp("", "rcopen")
 	t.Cleanup(func() { _ = os.RemoveAll(dir) })
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(dir, "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(dir, "prefs.json"))
 	r := New()
 	r.post = func(func()) {}
 

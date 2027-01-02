@@ -30,7 +30,7 @@ func TestLgCallsign(t *testing.T) {
 // in sight beside the squad's name (X: KoKoQwQ46). A name the server
 // refuses leaves the old one in the field.
 func TestLegionRenameAndNewSquadButton(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	var squad map[string]any
 	if err := json.Unmarshal([]byte(lgFakeSquad), &squad); err != nil {
 		t.Fatal(err)

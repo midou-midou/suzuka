@@ -163,8 +163,8 @@ func ResolveHelper(extra ...string) string {
 	return ""
 }
 
-// DataDir is the backend's userData: ALMA_DATA_DIR, else
-// ~/Library/Application Support/alma (the headless server's darwin path),
+// DataDir is the backend's userData: SUZUKA_DATA_DIR, else
+// ~/Library/Application Support/SuzukaData (the headless server's darwin path),
 // so the app and the server's computer-use tools meet at one daemon.
 // There is no helper off macOS; there the folder is Alma's own config dir
 // (%AppData%\alma, $XDG_CONFIG_HOME/alma), never a macOS-shaped folder in
@@ -174,7 +174,7 @@ func DataDir() string {
 }
 
 func dataDir(goos string, getenv func(string) string) string {
-	if v := getenv("ALMA_DATA_DIR"); v != "" {
+	if v := getenv("SUZUKA_DATA_DIR"); v != "" {
 		return v
 	}
 	home := getenv("HOME")
@@ -187,17 +187,17 @@ func dataDir(goos string, getenv func(string) string) string {
 	}
 	switch goos {
 	case "darwin":
-		return filepath.Join(home, "Library", "Application Support", "alma")
+		return filepath.Join(home, "Library", "Application Support", "SuzukaData")
 	case "windows":
 		if v := getenv("APPDATA"); v != "" {
-			return filepath.Join(v, "alma")
+			return filepath.Join(v, "suzuka")
 		}
-		return filepath.Join(home, "AppData", "Roaming", "alma")
+		return filepath.Join(home, "AppData", "Roaming", "suzuka")
 	}
 	if v := getenv("XDG_CONFIG_HOME"); v != "" {
-		return filepath.Join(v, "alma")
+		return filepath.Join(v, "suzuka")
 	}
-	return filepath.Join(home, ".config", "alma")
+	return filepath.Join(home, ".config", "suzuka")
 }
 
 // SocketPath is defaultSocketPath: one socket per helper binary,

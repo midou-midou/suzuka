@@ -35,7 +35,7 @@ func rcBrowseApp(t *testing.T) (*App, *App, *ui.Tester, *rcbPump) {
 	t.Helper()
 	dir, _ := os.MkdirTemp("", "rcbrowse")
 	t.Cleanup(func() { _ = os.RemoveAll(dir) })
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(dir, "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(dir, "prefs.json"))
 	p := &rcbPump{ch: make(chan func(), 1024)}
 	r := New()
 	r.post = p.post

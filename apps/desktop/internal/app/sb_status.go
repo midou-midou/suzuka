@@ -396,10 +396,10 @@ func (a *App) sbStatusRow(c *ui.Context, p *theme.Palette, r sbStatusRow) {
 				ui.Box(c).Size(6, 6).Radius(3).Background(a.ux26DotColor(p, id)).Tooltip(a.ux26DotTip(id))
 			}
 		})
-		a.gwcRedact(ui.Text(c, sbTitle(t)).Grow(1).Shrink(1).MinWidth(0).TextAlign(ui.Start).MaxLines(1).Ellipsis("…").FontSize(sbProjTitleFs).LineHeight(1.3).
-			TextColor(fg), fg, gwcBar)
-		a.gwcRedact(ui.Text(c, a.sbWsDisplayName(t.WorkspaceID)).MaxLines(1).Ellipsis("…").Shrink(2).MinWidth(0).MaxWidth(90).
-			FontSize(mgTextLabel).LineHeight(1.43).TextColor(p.MutedForeground), p.MutedForeground, gwcBar)
+		ui.Text(c, sbTitle(t)).Grow(1).Shrink(1).MinWidth(0).TextAlign(ui.Start).MaxLines(1).Ellipsis("…").FontSize(sbProjTitleFs).LineHeight(1.3).
+			TextColor(fg)
+		ui.Text(c, a.sbWsDisplayName(t.WorkspaceID)).MaxLines(1).Ellipsis("…").Shrink(2).MinWidth(0).MaxWidth(90).
+			FontSize(mgTextLabel).LineHeight(1.43).TextColor(p.MutedForeground)
 	})
 	if row.Clicked() && !foldClicked && !active {
 		a.ux21OpenRow(id)

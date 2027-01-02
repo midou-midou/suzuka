@@ -19,7 +19,7 @@ import (
 // fetch custom, plugin and project slash commands using the workspace cwd
 // before the first message is sent (Discord: humorce).
 func TestHdsLazyComposerLoadsCustomSlashCommands(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	const wantCwd = "/Users/dev/my-repo"
 
 	var mu sync.Mutex

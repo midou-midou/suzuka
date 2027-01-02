@@ -108,7 +108,7 @@ func (a *App) bpWireCert(t *bpTab) {
 				Parent:  a.win,
 				Type:    mygo.MessageWarning,
 				Message: i18n.T("browser.certUntrusted", "{{origin}}'s certificate isn't trusted", "origin", origin),
-				Detail:  strings.TrimSpace(detail + "\n\n" + i18n.T("browser.certTrustDetail", "Trust it only for a server you run, such as a local dev server. Alma trusts this certificate for this address until it quits.")),
+				Detail:  strings.TrimSpace(detail + "\n\n" + i18n.T("browser.certTrustDetail", "Trust it only for a server you run, such as a local dev server. Suzuka trusts this certificate for this address until it quits.")),
 				Buttons: []string{i18n.T("browser.certTrust", "Trust and Load"), i18n.T("common.cancel", "Cancel")},
 			})
 			trust := err == nil && r.Button == 0

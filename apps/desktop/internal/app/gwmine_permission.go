@@ -97,7 +97,7 @@ func gwmPermOpen(key string) {
 	s.key, s.granted, s.opened, s.closeSchedule = key, false, time.Now(), false
 	var w *mygo.Window
 	w = mygo.NewWindow(mygo.WindowOptions{
-		Title: "Alma", X: 100, Y: 100, Width: gwmPermW, Height: gwmPermH,
+		Title: "Suzuka", X: 100, Y: 100, Width: gwmPermW, Height: gwmPermH,
 		Frameless: true, Transparent: true, Hidden: true, AlwaysOnTop: true, SkipTaskbar: true,
 		DisableResize: true, DisableMove: true, DisableMinimize: true, DisableMaximize: true, DisableFullScreen: true,
 		Panel:   true, // focusable:false / type:'panel'
@@ -288,7 +288,7 @@ func gwmPermTileShell(c *ui.Context, pal gwmPermPalette) ui.Element {
 // gwmPermTile is AppTile: the Alma icon, "Alma", then a check or trailing.
 func gwmPermTile(c *ui.Context, pal gwmPermPalette, granted bool, trailing func()) {
 	ui.Image(c, theme.AlmaIcon()).Size(22.75, 22.75).Shrink(0)
-	ui.Text(c, "Alma").FontSize(13).FontWeight(600).TextColor(pal.text).NoWrap()
+	ui.Text(c, "Suzuka").FontSize(13).FontWeight(600).TextColor(pal.text).NoWrap()
 	if granted {
 		ui.Icon(c, gwmiSCheck).Size(13, 13).TextColor(pal.green)
 	} else if trailing != nil {
@@ -329,9 +329,9 @@ func gwmPermAX(c *ui.Context, pal gwmPermPalette, granted bool) {
 		})
 		return
 	}
-	gwmPermTexts(c, pal, "Drag Alma into the Accessibility list above", func() {
+	gwmPermTexts(c, pal, "Drag Suzuka into the Accessibility list above", func() {
 		ui.RichText(c.Key("sub"), ui.Span{Text: "Doesn't work? "}).FontSize(11).LineHeight(1.375).TextColor(pal.subText).Children(func() {
-			link := ui.Text(c.Key("reveal"), "Show Alma in Finder").TextColor(pal.link).Cursor(ui.CursorPointer)
+			link := ui.Text(c.Key("reveal"), "Show Suzuka in Finder").TextColor(pal.link).Cursor(ui.CursorPointer)
 			if link.Hovered() {
 				link.Underline()
 			}
@@ -383,13 +383,13 @@ func gwmPermSR(c *ui.Context, pal gwmPermPalette, granted bool, now time.Time) {
 		})
 		return
 	}
-	hint := "Don't see Alma in the list? It appears after the first capture attempt — try scrolling."
+	hint := "Don't see Suzuka in the list? It appears after the first capture attempt — try scrolling."
 	if since := now.Sub(gwmPerm.opened); since >= 8*time.Second {
-		hint = "Already on but nothing happens? Quit and relaunch Alma — macOS sometimes caches the old denial."
+		hint = "Already on but nothing happens? Quit and relaunch Suzuka — macOS sometimes caches the old denial."
 	} else {
 		c.After(8*time.Second - since)
 	}
-	gwmPermTexts(c, pal, "Turn on the switch next to Alma above", func() {
+	gwmPermTexts(c, pal, "Turn on the switch next to Suzuka above", func() {
 		ui.Text(c, hint).FontSize(11).LineHeight(1.375).TextColor(pal.subText)
 	})
 }

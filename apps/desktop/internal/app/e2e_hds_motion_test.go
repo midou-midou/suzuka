@@ -48,7 +48,7 @@ func TestE2EHdsMotion(t *testing.T) {
 	if base == "" {
 		t.Skip("ALMA_E2E_URL not set")
 	}
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	if err := api.NewClient(base).UpdateSettings(context.Background(), map[string]any{
 		"onboarding": map[string]any{"dismissed": true, "permissionsDismissed": true},
 	}); err != nil {

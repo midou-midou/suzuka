@@ -235,16 +235,16 @@ var (
 )
 
 // artPrefsPath is where the native app keeps what Electron keeps in
-// localStorage. ALMA_NATIVE_PREFS overrides it (tests).
+// localStorage. SUZUKA_NATIVE_PREFS overrides it (tests).
 func artPrefsPath() string {
-	if p := os.Getenv("ALMA_NATIVE_PREFS"); p != "" {
+	if p := os.Getenv("SUZUKA_NATIVE_PREFS"); p != "" {
 		return p
 	}
 	dir, err := os.UserConfigDir()
 	if err != nil {
 		return ""
 	}
-	return filepath.Join(dir, "alma-native", "ui-prefs.json")
+	return filepath.Join(dir, "suzuka-native", "ui-prefs.json")
 }
 
 func artPrefsLoad() map[string]json.RawMessage {
@@ -252,13 +252,9 @@ func artPrefsLoad() map[string]json.RawMessage {
 	if artPrefsData != nil && p == artPrefsFrom {
 		return artPrefsData
 	}
-	// First use, or ALMA_NATIVE_PREFS now names another file (a test's own
+	// First use, or SUZUKA_NATIVE_PREFS now names another file (a test's own
 	// temp file): what was cached belonged to the old one.
 	artPrefsData, artPrefsFrom = map[string]json.RawMessage{}, p
-	if b, ok := webPrefRead("ui-prefs.json"); ok {
-		_ = json.Unmarshal(b, &artPrefsData)
-		return artPrefsData
-	}
 	if p != "" {
 		if b, err := os.ReadFile(p); err == nil {
 			_ = json.Unmarshal(b, &artPrefsData)
@@ -301,13 +297,6 @@ func artPrefDel(key string) {
 
 // artPrefsChanged has the prefs written after a change.
 func artPrefsChanged() {
-	if webBuild { // a tab can close any time, and has no file
-		artPrefsMu.Lock()
-		all, _ := json.Marshal(artPrefsData)
-		artPrefsMu.Unlock()
-		webPrefWrite("ui-prefs.json", all)
-		return
-	}
 	p := artPrefsPath()
 	localFiles.later(p, func() []byte {
 		artPrefsMu.Lock()

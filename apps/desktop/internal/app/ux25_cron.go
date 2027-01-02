@@ -664,7 +664,7 @@ func (a *App) cronDeliverDialog(c *ui.Context, p *theme.Palette, st *cronState) 
 	a.g4Modal(c, p, "cron-deliver", &st.deliver, true, func(panel ui.Element) {
 		open := st.deliver.open
 		g4AlertHeader(c, p, T("settings.cron.deliver", "Deliver results to"), nil)
-		opts := []selOpt{{"alma", "Alma"}}
+		opts := []selOpt{{"alma", "Suzuka"}}
 		for _, pl := range cronPlatforms {
 			opts = append(opts, selOpt{pl, cronPlatformName(pl)})
 		}

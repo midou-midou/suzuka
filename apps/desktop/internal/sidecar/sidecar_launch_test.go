@@ -17,7 +17,7 @@ import (
 )
 
 // The test binary doubles as a fake alma-server (ALMA_SERVER_CMD points
-// at it): it answers /api/health on ALMA_PORT and reports its environment.
+// at it): it answers /api/health on SUZUKA_PORT and reports its environment.
 func TestMain(m *testing.M) {
 	if os.Getenv("SIDECAR_FAKE_SERVER") == "1" {
 		fakeServer()
@@ -35,7 +35,7 @@ func fakeServer() {
 		fmt.Fprintln(os.Stderr, msg)
 		os.Exit(1)
 	}
-	port, _ := strconv.Atoi(os.Getenv("ALMA_PORT"))
+	port, _ := strconv.Atoi(os.Getenv("SUZUKA_PORT"))
 	off, _ := strconv.Atoi(os.Getenv("SIDECAR_FAKE_OFFSET"))
 	l, err := net.Listen("tcp", "127.0.0.1:"+strconv.Itoa(port+off))
 	if err != nil {
@@ -65,7 +65,7 @@ func fakeServer() {
 		}
 		payload := map[string]any{
 			"status":  "ok",
-			"dataDir": os.Getenv("ALMA_DATA_DIR"),
+			"dataDir": os.Getenv("SUZUKA_DATA_DIR"),
 		}
 		if os.Getenv("ALMA_DAEMON") == "1" {
 			payload["daemon"] = true
@@ -195,14 +195,14 @@ func TestStartWithoutAttach(t *testing.T) {
 }
 
 func TestCommandStripsBundleIdentifier(t *testing.T) {
-	t.Setenv("__CFBundleIdentifier", "com.yetone.alma")
-	cmd := command(&Launch{Name: "node", Args: []string{"server.mjs"}, Env: []string{"EXTRA=1"}}, 23001, Options{})
+	t.Setenv("__CFBundleIdentifier", "com.midou.suzuka")
+	cmd := command(&Launch{Name: "node", Args: []string{"server.mjs"}, Env: []string{"EXTRA=1"}}, 23015, Options{})
 	for _, kv := range cmd.Env {
 		if strings.HasPrefix(kv, "__CFBundleIdentifier=") {
 			t.Fatalf("sidecar command inherited %q", kv)
 		}
 	}
-	if !slices.Contains(cmd.Env, "ALMA_PORT=23001") || !slices.Contains(cmd.Env, "EXTRA=1") {
+	if !slices.Contains(cmd.Env, "SUZUKA_PORT=23015") || !slices.Contains(cmd.Env, "EXTRA=1") {
 		t.Fatalf("missing expected env entries: %v", cmd.Env)
 	}
 }

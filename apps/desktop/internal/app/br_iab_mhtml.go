@@ -263,7 +263,7 @@ func brIabMhtWrite(pageURL, title, html string, parts []brIabMhtPart) []byte {
 	boundary := "----MultipartBoundary--" + hex.EncodeToString(rnd[:]) + "----"
 	var buf bytes.Buffer
 	w := func(format string, args ...any) { fmt.Fprintf(&buf, format+"\r\n", args...) }
-	w("From: <Saved by Alma>")
+	w("From: <Saved by Suzuka>")
 	w("Snapshot-Content-Location: %s", pageURL)
 	w("Subject: %s", mime.QEncoding.Encode("utf-8", title))
 	w("Date: %s", time.Now().Format("Mon, 2 Jan 2006 15:04:05 -0700"))

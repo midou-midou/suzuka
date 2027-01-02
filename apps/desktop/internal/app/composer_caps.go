@@ -333,7 +333,7 @@ func (a *App) cmpToolsPanel(c *ui.Context, p *theme.Palette, key string, sel cmp
 			}
 		})
 		if sel.auto {
-			ui.Text(c, i18n.T("chat.tools.autoDescription", "Let Alma automatically select the most relevant tools based on your message.")).
+			ui.Text(c, i18n.T("chat.tools.autoDescription", "Let Suzuka automatically select the most relevant tools based on your message.")).
 				FontSize(textXs).LineHeight(1.375).TextColor(p.MutedForeground).Margin(6.5, 0, 0, 0)
 		}
 	})
@@ -856,7 +856,7 @@ func (a *App) cmpSkillsPanel(c *ui.Context, p *theme.Palette, key string, sel cm
 			}
 		})
 		if sel.auto {
-			ui.Text(c, i18n.T("chat.skills.autoDesc", "Let Alma automatically select the most relevant skills based on your message.")).
+			ui.Text(c, i18n.T("chat.skills.autoDesc", "Let Suzuka automatically select the most relevant skills based on your message.")).
 				FontSize(textXs).LineHeight(1.375).TextColor(p.MutedForeground).Margin(6.5, 0, 0, 0)
 		}
 	})

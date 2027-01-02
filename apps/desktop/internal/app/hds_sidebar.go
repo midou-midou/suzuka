@@ -996,7 +996,7 @@ func (a *App) hdsList(c *ui.Context, p *theme.Palette, sel hdsSel) {
 		return
 	}
 	if st.Available == herdr.AvailNo {
-		hdsPlaceholder(c, p, i18n.T("herdr.empty.tooOld", "Update Alma on that computer to use its agents here."), "", false, nil)
+		hdsPlaceholder(c, p, i18n.T("herdr.empty.tooOld", "Update Suzuka on that computer to use its agents here."), "", false, nil)
 		return
 	}
 	if a.hdsOnboardCard(c, p, sel) {

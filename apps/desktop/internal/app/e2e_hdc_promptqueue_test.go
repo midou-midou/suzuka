@@ -27,7 +27,7 @@ import (
 )
 
 func TestE2EHdcPromptQueue(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	fx := hdcLoadFixture(t)
 	prefix := "cd ~/dev/wt/magpie-provlink-break && "
 	screens := []string{

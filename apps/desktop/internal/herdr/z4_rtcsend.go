@@ -1,5 +1,3 @@
-//go:build !js
-
 package herdr
 
 // The sending side of the phone's live-browser video, for the native app:

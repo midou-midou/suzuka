@@ -134,17 +134,24 @@ var appIconDefault []byte
 //go:embed assets/appicon-alt1.png
 var appIconAlt1 []byte
 
+//go:embed assets/appicon-dark.png
+var appIconDark []byte
+
 var (
 	appIconsOnce sync.Once
 	appIcons     map[string]ui.ImageSource
 )
 
 // AppIcon is one of the app icons Settings → General → App Icon offers
-// (public/AppIcons/alma.png, alma-alt1.png), by its settings key.
+// (public/AppIcons/alma.png, alma-alt1.png, alma-dark.png), by its settings key.
 func AppIcon(key string) ui.ImageSource {
 	appIconsOnce.Do(func() {
 		appIcons = map[string]ui.ImageSource{}
-		for k, b := range map[string][]byte{"default": appIconDefault, "alt1": appIconAlt1} {
+		for k, b := range map[string][]byte{
+			"default": appIconDefault,
+			"alt1":    appIconAlt1,
+			"dark":    appIconDark,
+		} {
 			if img, err := ui.DecodeImage(b); err == nil {
 				appIcons[k] = img
 			}

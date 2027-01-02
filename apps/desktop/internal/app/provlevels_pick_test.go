@@ -14,8 +14,8 @@ import (
 // A model whose thinking levels the user set in its options still lets the
 // composer pick each listed level (Discord: 0XF4).
 func TestProvLevelsPickInComposer(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
-	t.Setenv("ALMA_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_DATA_DIR", t.TempDir())
 	t.Cleanup(cmpPrefsW.wg.Wait)
 	for _, levels := range [][]string{nil, {"low", "high"}, {"medium", "xhigh", "max"}, {"low", "medium", "high", "xhigh", "max", "persistent"}} {
 		a, ts := liveApp()

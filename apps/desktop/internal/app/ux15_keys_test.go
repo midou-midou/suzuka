@@ -157,8 +157,8 @@ func TestUx15EditQueued(t *testing.T) {
 
 // ⌘⇧E steps the reasoning effort, Off after the highest, and shows it.
 func TestUx15StepEffort(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
-	t.Setenv("ALMA_DATA_DIR", t.TempDir()) // the composer's prefs
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_DATA_DIR", t.TempDir()) // the composer's prefs
 	t.Cleanup(cmpPrefsW.wg.Wait)           // the prefs land before the folder goes
 	a, _ := liveApp()
 	a.cmpInit()

@@ -27,11 +27,8 @@ func setTestClock(t *testing.T, fn func() int64) {
 // loading watchdog must still arm via gb1Frame, retry on errors, surface Retry
 // after patience, recover when the server answers, and stop on Close.
 func TestGb1WatchRunsOnSecondaryAndRemoteApps(t *testing.T) {
-	prevMain := gb1MainApp.Load()
 	primary := New()
-	gb1MainApp.Store(primary)
 	t.Cleanup(func() {
-		gb1MainApp.Store(prevMain)
 		primary.Close()
 	})
 

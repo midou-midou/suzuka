@@ -20,7 +20,7 @@ import (
 func strPtr(s string) *string { return &s }
 
 func TestCVWorkspaceRemoteHidesOpenFolderButton(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	i18n.SetLanguage("en")
 	t.Cleanup(func() { i18n.SetLanguage("en") })
 
@@ -85,7 +85,7 @@ func TestCVWorkspaceRemoteHidesOpenFolderButton(t *testing.T) {
 }
 
 func TestArtCanRevealSSHRemoteWorkspace(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	i18n.SetLanguage("en")
 	t.Cleanup(func() { i18n.SetLanguage("en") })
 
@@ -129,7 +129,7 @@ func TestArtCanRevealSSHRemoteWorkspace(t *testing.T) {
 }
 
 func TestArtLoadTreeFailureDoesNotSpinLoopOrBlock(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	i18n.SetLanguage("en")
 	t.Cleanup(func() { i18n.SetLanguage("en") })
 

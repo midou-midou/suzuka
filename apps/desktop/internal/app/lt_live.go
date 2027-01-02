@@ -673,7 +673,7 @@ func (a *App) ltSend(texts []string) {
 			var ae *api.Error
 			if errors.As(err, &ae) && ae.Status == 404 {
 				st.unsupported = true
-				log.Printf("livetr: the server has no /api/translate/live (an older Alma): off")
+				log.Printf("livetr: the server has no /api/translate/live (an older Suzuka): off")
 			}
 			failed, skipped := 0, 0
 			for i, t := range texts {

@@ -72,7 +72,7 @@ func expandSent(a *App) bool {
 // expandApp is the app on a chat with a few messages, with text typed.
 func expandApp(t *testing.T, w, h int, text string) (*App, *ui.Tester) {
 	t.Helper()
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	a, _ := liveApp()
 	a.defaultModel = "p:m"
 	tt := ui.NewTester(a.View, w, h)
@@ -281,7 +281,7 @@ func TestComposerExpandButtonShows(t *testing.T) {
 // hdcExpandRig is a herdr agent's chat composer under a conversation.
 func hdcExpandRig(t *testing.T, p *theme.Palette, status string, w, h int) (*App, *hdcDraft, *ui.Tester) {
 	t.Helper()
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	a := New()
 	t.Cleanup(a.Close)
 	pane := herdr.ChatPane{ID: "p1", Agent: "claude", Cwd: "/w", AgentStatus: status}
@@ -351,7 +351,7 @@ func TestHdcComposerExpand(t *testing.T) {
 // first message starts the agent.
 func lazyExpandRig(t *testing.T, p *theme.Palette, w, h int) (*App, *hdsCreating, *ui.Tester) {
 	t.Helper()
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	a := New()
 	t.Cleanup(a.Close)
 	store := herdr.NewStore(&herdr.Backend{HostID: "local", Base: "http://127.0.0.1:1", HTTP: http.DefaultClient})

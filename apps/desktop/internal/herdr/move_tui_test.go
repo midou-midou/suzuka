@@ -50,7 +50,7 @@ func TestMoveToTui(t *testing.T) {
 
 	// An older Alma on the host has no such route.
 	status, answer = 404, `not found`
-	if _, _, err = s.MoveToTui(ctx, []string{"hc:p1"}); err == nil || !strings.Contains(err.Error(), "Update Alma") {
+	if _, _, err = s.MoveToTui(ctx, []string{"hc:p1"}); err == nil || !strings.Contains(err.Error(), "Update Suzuka") {
 		t.Fatalf("err %v", err)
 	}
 }

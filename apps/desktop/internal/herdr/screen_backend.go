@@ -189,4 +189,4 @@ func (b *Backend) OpenURL(ctx context.Context, link string) (OpenURLResult, erro
 }
 
 // ErrOpenURLUnsupported: the other computer's Alma predates opening links there.
-var ErrOpenURLUnsupported = errors.New("this computer's Alma can't open links yet")
+var ErrOpenURLUnsupported = errors.New("this computer's Suzuka can't open links yet")

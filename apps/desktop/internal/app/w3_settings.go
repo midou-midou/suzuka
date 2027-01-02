@@ -82,7 +82,7 @@ func (a *App) w3SettingsChrome(c *ui.Context) {
 // swControlsRoom is the room the Settings window's own controls take at its
 // top right: those of the main window, off macOS and the browser.
 func (a *App) swControlsRoom() float32 {
-	if gwmGOOS == "darwin" || webBuild || gwmHideWindowControls() {
+	if gwmGOOS == "darwin" || gwmHideWindowControls() {
 		return 0
 	}
 	return 84.5

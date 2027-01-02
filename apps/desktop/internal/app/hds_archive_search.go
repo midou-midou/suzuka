@@ -185,7 +185,7 @@ func (a *App) hdsArchiveNote(c *ui.Context, p *theme.Palette) {
 	case f.err != "":
 		g4Xs(c, f.err, p.Destructive)
 	case f.old:
-		g4Xs(c, i18n.T("herdr.archive.searchOutdated", "Only names were searched. Update Alma on that computer to search what was said."), p.MutedForeground)
+		g4Xs(c, i18n.T("herdr.archive.searchOutdated", "Only names were searched. Update Suzuka on that computer to search what was said."), p.MutedForeground)
 	case f.cut:
 		g4Xs(c, i18n.T("herdr.archive.searchCut", "Not everything was read, so some chats may be missing."), p.MutedForeground)
 	}

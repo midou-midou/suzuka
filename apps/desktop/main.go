@@ -1,5 +1,3 @@
-//go:build !js
-
 // Alma desktop, native: the Alma desktop app drawn by MyGo on the GPU,
 // talking to the Alma backend (alma-server / the Electron main process) over
 // its HTTP and WebSocket API.
@@ -23,6 +21,8 @@ import (
 )
 
 func main() {
+	// Suzuka imports legacy data only through an explicit offline migration.
+	_ = os.Setenv("ALMA_NO_ELECTRON_IMPORT", "1")
 	app.LaunchMark("main")     // launch_trace.go: ALMA_LAUNCH_TRACE only
 	nupdate.KeepInheritedFDs() // nupdate/sl1_inherited_fds_linux.go: an AppImage runtime's keepalive pipe stays out of every child
 	if exe, err := os.Executable(); err == nil {
@@ -44,12 +44,14 @@ func main() {
 	app.Fa6Logs()            // fa6_logs.go: userData/logs/native.log, main-crash.log
 	app.LcInstall()          // lc_lifecycle.go: userData/lifecycle.log
 	app.Z1MigrateElectron()  // z1_electron_migrate.go
-	app.Fa6WindowsIdentity() // fa6_aumid_windows.go: com.yetone.alma, before any window
+	app.Fa6WindowsIdentity() // fa6_aumid_windows.go: com.midou.suzuka, before any window
 	app.InitMemoryPolicy()   // mem_cache.go: default GOMEMLIMIT + periodic heap release (Discord: xiaoyumuxi)
 	// A frame that stalls goes to native.log with what it did — how long
 	// text layout took and the largest text it laid out — so a reported
 	// beachball can be matched to its cause (Discord: Sloan).
-	ui.LogSlowFrames(300 * time.Millisecond)
+	if os.Getenv("SUZUKA_DEV_LOGS") == "1" {
+		ui.LogSlowFrames(300 * time.Millisecond)
+	}
 	a := app.New()
 	a.MenusRegisterOpenHandlers()             // capture macOS cold-launch Finder "Open With" / Dock drops before Run
 	var server atomic.Pointer[sidecar.Server] // set as soon as it is spawned: a quit while it starts stops it too
@@ -60,7 +62,7 @@ func main() {
 		app.N1ProbeWindowRadius()             // n1_wincorners.go: the system's corners on macOS 26+
 		app.N1LaunchCorners(launchSettings()) // n1_wincorners.go: or the large ones the user keeps
 		opts := mygo.WindowOptions{
-			Title:                "Alma",
+			Title:                "Suzuka",
 			Width:                1200,
 			Height:               800,
 			MinWidth:             500, // a third of the screen in Split View; the sidebar steps aside (sidebar_narrow.go)
@@ -103,13 +105,8 @@ func main() {
 		}
 		a.SetupSystem()
 		app.Z1AfterReady() // z1_electron_migrate.go: Electron's login item
-		app.Gb1Start(a)    // gb1_posthog.go: PostHog analytics (no build key: off)
 		// The alma command (internal/sidecar/fa6_cli.go).
 		go sidecar.Fa6InstallCLI()
-		// wb1_webprune.go: earlier versions' Web UI files an in-place NSIS update kept.
-		if exe, err := os.Executable(); err == nil {
-			go sidecar.Wb1PruneWeb(exe)
-		}
 		a.BackendDeadline() // bk_wait.go: no endless spinner
 		go func() {
 			env := sync.OnceValue(app.SafeStorageEnv) // ss_server_key.go: the secrets table's keychain key
@@ -136,7 +133,6 @@ func main() {
 	})
 	mygo.App.OnQuit(func() {
 		app.LocalFlush() // local_store.go: the last moment's drafts and settings, before any wait
-		app.Gb1Flush()   // gb1_posthog.go: send what is queued, ≤2s
 		a.Close()
 		app.LocalFlush() // and what closing changed
 		if s := server.Load(); s != nil && s.Owned {

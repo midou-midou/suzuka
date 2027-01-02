@@ -41,7 +41,6 @@ var generalSearchCases = []struct{ query, anchor, goos string }{
 	{"permission mode button", "settings-general-herdr-show-perm-button", ""},
 	{"default agent", hdsDefaultAgentAnchor, ""},
 	{"notification sound", "settings-general-notification-sound", ""},
-	{"analytics", "settings-general-analytics", ""},
 	{"plugin update badge", "settings-general-plugin-badge", ""},
 	{"idle agents", "settings-general-agent-sleep", ""},
 	{"log folder", "settings-general-logs", ""},
@@ -112,22 +111,6 @@ func TestSettingsGeneralAdvancedFold(t *testing.T) {
 	}
 	if sh.putCount() != 0 {
 		t.Fatalf("opening Advanced saved: %d", sh.putCount())
-	}
-}
-
-// Opening the Activity Recorder page fills in its defaults without
-// saving them; only an edit saves.
-func TestSettingsActivityOpenNoSave(t *testing.T) {
-	sh := newSettingsHarness(t, "activity", 900)
-	sh.frames(60)
-	if n := sh.putCount(); n != 0 {
-		t.Fatalf("opening Activity Recorder sent %d saves", n)
-	}
-	if sh.a.sw.dirty() {
-		t.Fatal("opening Activity Recorder left the window dirty")
-	}
-	if sh.a.activityCfg() == nil {
-		t.Fatal("no activity defaults to bind to")
 	}
 }
 

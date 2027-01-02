@@ -230,7 +230,7 @@ func TestUx22AwakeAgents(t *testing.T) {
 // moment it connects, an agent already at work included; Close lets go, and
 // nothing the agent does after takes the hold back.
 func TestUx22AwakeAgentsClose(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	none := &hoStore{path: filepath.Join(t.TempDir(), hoHostsFile), sealer: x3FakeSealer{ok: true}, now: time.Now}
 	defer func(f func() func(), s func() *hoStore) { ux22KeepAwake, hoStoreFn = f, s }(ux22KeepAwake, hoStoreFn)
 	hoStoreFn = func() *hoStore { return none } // no other computers

@@ -64,7 +64,7 @@ func dockFillKey(t *testing.T, a *App, tt *ui.Tester) {
 func near(a, b float32) bool { return math.Abs(float64(a-b)) < 0.5 }
 
 func TestDockFillRestoresDraggedWidth(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	a, tt := dockFillApp(t, 340, 360)
 	s := a.artS()
 	// The width the person drags the dock's edge to.
@@ -156,7 +156,7 @@ func TestDockFillRestoresDraggedWidth(t *testing.T) {
 // The fill is kept in ui-prefs.json: a restart opens the dock filled, and
 // Restore then gives the dock its 420 back.
 func TestDockFillSurvivesRestart(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	a, tt := dockFillApp(t, 340, 420)
 	if err := tt.Click(a.artFillLabel(false)); err != nil {
 		t.Fatal(err)
@@ -191,7 +191,7 @@ func TestDockFillSurvivesRestart(t *testing.T) {
 // A thread switch closes and reopens the dock by the thread's pin: the
 // fill stays. The person closing the dock ends it.
 func TestDockFillThreadSwitchKeepsIt(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	a, tt := dockFillApp(t, 300, 420)
 	a.artSetFill(true)
 	dockFillSettle(tt)

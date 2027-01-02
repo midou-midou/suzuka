@@ -1,6 +1,7 @@
 package app
 
 import (
+	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
 
 	"suzuka/apps/desktop/internal/api"
@@ -77,6 +78,10 @@ func (a *App) ux51Flush(c *ui.Context) {
 	if ux51Copy == "" {
 		return
 	}
-	c.WriteClipboard(ux51Copy)
+	if c != nil {
+		c.WriteClipboard(ux51Copy)
+	} else {
+		mygo.Clipboard.WriteText(ux51Copy)
+	}
 	ux51Copy = ""
 }

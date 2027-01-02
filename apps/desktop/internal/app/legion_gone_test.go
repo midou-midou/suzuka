@@ -138,7 +138,7 @@ func TestLegionPaneGone(t *testing.T) {
 // Herdr's sidebar gives a Legion's own chats a menu, so one no longer
 // needed can be deleted there.
 func TestLegionHerdrSidebarChatMenu(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	a, _ := liveApp()
 	a.goneThreads = map[string]bool{}
 	lgGoneFixture(a, true)

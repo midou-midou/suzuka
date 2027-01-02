@@ -43,7 +43,7 @@ func osTranscodeJPEG(b []byte) ([]byte, error) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	defer cancel()
-	if err := exec.CommandContext(ctx, "/usr/bin/sips", "-s", "format", "jpeg", "-s", "formatOptions", "85", in, "--out", out).Run(); err != nil {
+	if err := exec.CommandContext(ctx, "/usr/bin/sips", "-s", "format", "jpeg", "-s", "formatOptions", "100", in, "--out", out).Run(); err != nil {
 		return nil, err
 	}
 	j, err := os.ReadFile(out)

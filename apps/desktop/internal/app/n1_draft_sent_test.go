@@ -16,7 +16,7 @@ import (
 // became a thread, the next New Chat (and the next launch) starts empty
 // instead of pre-filled with the previous conversation's first message.
 func TestNewChatDraftClearedOnSend(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		if strings.HasPrefix(r.URL.Path, "/api/threads") {

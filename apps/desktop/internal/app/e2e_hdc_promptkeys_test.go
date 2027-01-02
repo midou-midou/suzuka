@@ -47,7 +47,7 @@ func hdcPromptKeysScreen() string {
 }
 
 func TestE2EHdcPromptKeys(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	guard := ux1TypingGuard
 	ux1TypingGuard = 0
 	t.Cleanup(func() { ux1TypingGuard = guard })

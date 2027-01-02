@@ -26,10 +26,10 @@ func (a *App) bgdPhone(body map[string]any) (int, any) {
 	}
 	local, client := false, a.client
 	if !a.brIabPeek(func() { local, client = a.ux59Local(), a.client }) {
-		return fail("busy", "Alma is busy on this computer.")
+		return fail("busy", "Suzuka is busy on this computer.")
 	}
 	if !local {
-		return fail("elsewhere", "Alma is running on another computer.")
+		return fail("elsewhere", "Suzuka is running on another computer.")
 	}
 	action := brIabStr(body, "action")
 	if action == "close" {

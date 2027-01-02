@@ -112,7 +112,7 @@ func (f *openPathFakeServer) handler() http.Handler {
 
 func openPathHarness(t *testing.T, f *openPathFakeServer) (*App, func(func() bool)) {
 	t.Helper()
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	srv := httptest.NewServer(f.handler())
 	t.Cleanup(srv.Close)
 
@@ -371,7 +371,7 @@ func TestOpenPathColdStartQueueing(t *testing.T) {
 	f := &openPathFakeServer{
 		workspaces: []api.Workspace{{ID: "ws-cold", Path: dir, Name: filepath.Base(dir), ShowInList: true}},
 	}
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	srv := httptest.NewServer(f.handler())
 	t.Cleanup(srv.Close)
 

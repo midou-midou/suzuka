@@ -20,7 +20,7 @@ import (
 // Sending a message or slash command in Herdr Chat must never automatically
 // open the right sidebar Terminal beside the chat (showing GUI + TUI together).
 func TestHdcSendNeverAutoOpensTerminal(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	var mu sync.Mutex
 	var prompts []string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -126,7 +126,7 @@ func TestHdcSendNeverAutoOpensTerminal(t *testing.T) {
 // Switching Codex's model from the composer picker must not pop open the
 // sidebar terminal when Codex does not print a confirmation notice.
 func TestHdcCodexSwitchNeverAutoOpensTerminal(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		switch {
@@ -185,7 +185,7 @@ func TestHdcCodexSwitchNeverAutoOpensTerminal(t *testing.T) {
 // must not slide open the right sidebar Terminal even if the dock or workspace
 // previously remembered the Terminal tab.
 func TestArtHdGuardNewChatPreventsAutoTerminal(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		if r.URL.Path == "/api/workspaces/resolve-path" {

@@ -156,7 +156,7 @@ func (a *App) agOverview(c *ui.Context, p *theme.Palette, o agSettings) {
 		sDesc(c, p, T("settings.agents.controlRingDesc", "Turn orchestration on for the whole app, then decide whether spawned subagents may delegate to peers automatically."), 0)
 	}, func() {
 		agRow(c.Key("enabled"), p, T("settings.agents.enabled", "Enable managed agents"),
-			T("settings.agents.enabledDesc", "Expose the managed crew to Alma and Task routing."), func() {
+			T("settings.agents.enabledDesc", "Expose the managed crew to Suzuka and Task routing."), func() {
 				if sSwitch(c, p, T("settings.agents.enabled", "Enable managed agents"), o.enabled) {
 					o.enabled = !o.enabled
 					a.agCommit(o)
@@ -418,7 +418,7 @@ func (a *App) agEditor(c *ui.Context, p *theme.Palette, st *agState, o agSetting
 			agLabel(c, p, T("settings.agents.focusAreas", "Focus areas"))
 			text("focus", "focus", strings.Join(shown.focus, "\n"), func(d *agDraft) ui.Element { return agTextArea(c.Key("focus"), p, &d.text, 104) },
 				func(pr *agProfile, v string) { pr.focus = agParseLines(v) })
-			agHint(c, p, T("settings.agents.focusAreasDesc", "One line per specialty so Alma can route work more confidently."))
+			agHint(c, p, T("settings.agents.focusAreasDesc", "One line per specialty so Suzuka can route work more confidently."))
 		})
 		ui.Column(c).Children(func() {
 			agLabel(c, p, T("settings.agents.delegatesTo", "Can delegate to"))

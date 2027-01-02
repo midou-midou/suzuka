@@ -62,7 +62,7 @@ func TestBdByPaneDecode(t *testing.T) {
 // The chat of a card on a remembered computer asks that computer's Alma
 // which card it is, and its crumb opens that board on that computer.
 func TestBdChatKnowsItsBoard(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	var mu sync.Mutex
 	var paths []string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

@@ -43,10 +43,11 @@ func init() {
 		log.Fatal(err)
 	}
 	for key, value := range map[string]string{
-		"ALMA_DATA_DIR":           filepath.Join(profile, "data"),
-		"ALMA_NATIVE_PREFS":       filepath.Join(profile, "Library/Application Support/alma-native/ui-prefs.json"),
-		"ALMA_NO_ELECTRON_IMPORT": "1", "ALMA_PORT": "23629", "ALMA_GO_ROUTES": "all",
-		"ALMA_NATIVE_IDENTIFIER": "dev.midou.suzuka", "ALMA_FA6_NO_CLI": "1",
+		"SUZUKA_DEV_LOGS":         "1",
+		"SUZUKA_DATA_DIR":         filepath.Join(profile, "data"),
+		"SUZUKA_NATIVE_PREFS":     filepath.Join(profile, "Library/Application Support/suzuka-native/ui-prefs.json"),
+		"ALMA_NO_ELECTRON_IMPORT": "1", "SUZUKA_PORT": "23629", "ALMA_GO_ROUTES": "all",
+		"SUZUKA_NATIVE_IDENTIFIER": "dev.midou.suzuka", "ALMA_FA6_NO_CLI": "1",
 		"ALMA_SERVER_CMD": filepath.Join(dir, "alma-server"),
 		"ALMA_NODE_BIN":   node, "ALMA_NODE_SERVER": filepath.Join(repo, "bin/server.mjs"),
 		"ALMA_SERVER_HOME": profile,

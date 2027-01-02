@@ -47,7 +47,7 @@ func artConvWait(t *testing.T, what string, ok func() bool) {
 
 func artConvApp(t *testing.T) *App {
 	t.Helper()
-	t.Setenv("ALMA_NATIVE_PREFS", t.TempDir()+"/ui-prefs.json")
+	t.Setenv("SUZUKA_NATIVE_PREFS", t.TempDir()+"/ui-prefs.json")
 	a := New()
 	a.post = func(fn func()) { fn() }
 	if a.ctx == nil {

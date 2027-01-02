@@ -11,7 +11,7 @@ import (
 // (Discord: Alex).
 func TestRcEffortIsTheHosts(t *testing.T) {
 	dir := t.TempDir()
-	t.Setenv("ALMA_DATA_DIR", dir)
+	t.Setenv("SUZUKA_DATA_DIR", dir)
 	_ = os.WriteFile(filepath.Join(dir, "native-composer.json"), []byte(`{"lastReasoningEffort":"low"}`), 0o600)
 
 	root := New()

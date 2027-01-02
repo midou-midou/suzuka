@@ -20,7 +20,7 @@ import (
 // opens Copy / Paste / "Send right-clicks to the program", and with that
 // on the right button goes to the program too (Discord: tangcuyu).
 func TestE2EHdtScreenMouse(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", t.TempDir()+"/prefs.json")
+	t.Setenv("SUZUKA_NATIVE_PREFS", t.TempDir()+"/prefs.json")
 	f := hdtLoadFixtures(t)
 	f.Mouse = map[string]any{"tracking": "drag", "sgr": true}
 	var mu sync.Mutex

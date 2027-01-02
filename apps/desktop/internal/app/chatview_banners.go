@@ -331,7 +331,7 @@ func (a *App) cvSuggestionDialog(c *ui.Context, p *theme.Palette, t *cvIndT) {
 				})
 			}
 			section(func() {
-				label(i18n.T("projectSuggestion.understanding", "What Alma thinks this is"))
+				label(i18n.T("projectSuggestion.understanding", "What Suzuka thinks this is"))
 				ta := cvField(ui.TextAreaBase(c.Key("cvsd-brief"), &d.brief).Lines(1, 8).MinHeight(52).Padding(7.5, 9.75), p, "")
 				if isLink {
 					ta.Disabled(true) // disabled:opacity-50: Disabled fades by half
@@ -414,7 +414,7 @@ func (a *App) cvSuggestionDialog(c *ui.Context, p *theme.Palette, t *cvIndT) {
 				ui.Text(c, i18n.T("projectSuggestion.noMigration", "Only links these conversations to the project.")).Margin(-4.875, 0, 0, 0).FontSize(11).LineHeight(1.4).TextColor(muted)
 			})
 			ui.Column(c).Gap(4.875).Padding(9.75).Radius(8.125).Border(1, p.Border).BorderStyle(ui.BorderDashed).Children(func() {
-				ui.Text(c, i18n.T("projectSuggestion.feedbackIntro", "Something off? Tell Alma in your own words and it will redraft.")).
+				ui.Text(c, i18n.T("projectSuggestion.feedbackIntro", "Something off? Tell Suzuka in your own words and it will redraft.")).
 					FontSize(textXs).LineHeight(lhXs).TextColor(muted)
 				ui.Row(c).AlignItems(ui.Center).Gap(6.5).Children(func() {
 					in := ui.TextInputBase(c.Key("cvsd-fb"), &d.fb).Height(29.25).Padding(0, 9.75).Grow(1).Shrink(1).MinWidth(0)

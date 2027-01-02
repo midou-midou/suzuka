@@ -21,9 +21,6 @@ func init() {
 		}
 		return true
 	}
-	msgLiveCodingOpen = func(a *App, code string, play bool) {
-		a.gwlOpenLiveCoding(code)
-	}
 	// The sidebar's waiting badge: the pending approvals and questions of
 	// the thread, from the same watcher the approval cards use
 	// (usePendingToolApprovalsByThread / usePendingUserQuestionsByThread).

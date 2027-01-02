@@ -219,7 +219,7 @@ func (a *App) rcAboutInstall(st *rcAboutPage) {
 			case err != nil:
 				st.msg = err.Error()
 			case status == "installing":
-				st.msg = i18n.T("settings.about.remoteRestarting", "Alma on that computer is restarting into the update.")
+				st.msg = i18n.T("settings.about.remoteRestarting", "Suzuka on that computer is restarting into the update.")
 				st.upd = nil // read again once it is back
 			case status == "not-ready":
 				a.rcAboutLoad(st)

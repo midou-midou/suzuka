@@ -5,7 +5,7 @@ import "testing"
 // WuSix (Discord): closing the last browser page, or the file a chat
 // opened, closes the dock; with something left, it stays.
 func TestDockClosesWithItsLastPage(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", t.TempDir()+"/ui-prefs.json")
+	t.Setenv("SUZUKA_NATIVE_PREFS", t.TempDir()+"/ui-prefs.json")
 	a, _ := liveApp()
 	s := a.artS()
 	s.open, s.wsID, s.tab = true, "ws-a", artTabPreview
@@ -33,7 +33,7 @@ func TestDockClosesWithItsLastPage(t *testing.T) {
 }
 
 func TestDockClosesWithChatFile(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", t.TempDir()+"/ui-prefs.json")
+	t.Setenv("SUZUKA_NATIVE_PREFS", t.TempDir()+"/ui-prefs.json")
 	a, _ := liveApp()
 	s := a.artS()
 	s.open, s.wsID, s.tab = true, "ws-a", artTabFiles

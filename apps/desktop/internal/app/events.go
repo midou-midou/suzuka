@@ -23,14 +23,14 @@ func (a *App) handleEvent(ev api.Event) {
 	a.pjOnEvent(ev)
 	a.qwNtOnEvent(ev) // desktop notifications (qw_nt_triggers.go)
 	a.msgToolOnEvent(ev)
-	a.c2OnEvent(ev)   // c2_refs.go: date page live refresh
-	a.w6OnEvent(ev)   // w6_imagegen.go: imageGeneratingThreadId
-	a.w4OnEvent(ev)   // w4_tts.go: auto-read replies, remote_host_status
-	a.y2OnEvent(ev)   // y2_origin.go: generating_snapshot compacting, typing-indicator state
-	a.extOnEvent(ev)  // ext_live.go: a bot chat new to the list, with Show External Chats on
-	a.bdOnEvent(ev)   // bd_api.go: board_changed
+	a.c2OnEvent(ev)  // c2_refs.go: date page live refresh
+	a.w6OnEvent(ev)  // w6_imagegen.go: imageGeneratingThreadId
+	a.w4OnEvent(ev)  // w4_tts.go: auto-read replies, remote_host_status
+	a.y2OnEvent(ev)  // y2_origin.go: generating_snapshot compacting, typing-indicator state
+	a.extOnEvent(ev) // ext_live.go: a bot chat new to the list, with Show External Chats on
+	a.bdOnEvent(ev)  // bd_api.go: board_changed
 	a.memExtractOnEvent(ev)
-	a.lgOnEvent(ev)   // lg_page.go: legion_changed
+	a.lgOnEvent(ev) // lg_page.go: legion_changed
 	if ev.Type == "lead_changed" || ev.Type == "legion_changed" {
 		a.leadRefreshAll()
 		a.leadNudgeAll() // lead.go: links polled slowly while they hold nothing
@@ -110,8 +110,7 @@ func (a *App) handleEvent(ev api.Event) {
 		if ev.Type == "generation_completed" {
 			a.bumpThreadActivity(id, ev.Timestamp)
 			a.w8OnCompleted(ev) // w8_shell.go: UnreadThreadsContext
-			// gb1_analytics.go: the analytics event
-			a.gb1GenCompleted(ev)
+
 		} else {
 			var d struct {
 				UnprocessedSteerCount int `json:"unprocessedSteerCount"`
@@ -552,7 +551,7 @@ func indexOf(ms []api.Message, id string) int {
 // send submits text in the current thread (creating one from home).
 func (a *App) send(text string) {
 	if a.client == nil || a.socket == nil {
-		a.showToast("Not connected to the Alma server yet")
+		a.showToast("Not connected to the Suzuka server yet")
 		return
 	}
 	if a.msgResendEdit(text) {

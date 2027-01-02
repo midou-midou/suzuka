@@ -127,7 +127,7 @@ func TestArchiveOldHost(t *testing.T) {
 	t.Cleanup(srv.Close)
 	s := NewStore(BackendFor(LocalHostID, srv.URL, ""))
 	_, err := s.Archive(context.Background())
-	if err == nil || !strings.Contains(err.Error(), "Update Alma") {
+	if err == nil || !strings.Contains(err.Error(), "Update Suzuka") {
 		t.Fatalf("err %v", err)
 	}
 	for _, a := range []AgentKind{"claude", "codex", "pi", "omp", "agy"} {

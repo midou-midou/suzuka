@@ -19,7 +19,7 @@ func TestWindowsPathBackslashes(t *testing.T) {
 		{`\\server\share\.git`, `<p>\\server\share\.git</p>`},
 		{`.\scripts\.env`, `<p>.\scripts\.env</p>`},
 		{`..\up\.env`, `<p>..\up\.env</p>`},
-		{`~\.alma`, `<p>~\.alma</p>`},
+		{`~\.suzuka`, `<p>~\.alma</p>`},
 		{`%APPDATA%\.alma\x`, `<p>%APPDATA%\.alma\x</p>`},
 		// Not paths: escapes.
 		{`snake\_case\_name`, `<p>snake_case_name</p>`},

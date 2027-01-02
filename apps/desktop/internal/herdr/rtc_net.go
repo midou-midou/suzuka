@@ -1,5 +1,3 @@
-//go:build !js
-
 package herdr
 
 // Cancellable, bounded-timeout transport.Net for pion/webrtc PeerConnections.

@@ -231,7 +231,7 @@ func (a *App) k2UpdStatus() map[string]any {
 	}
 	name := mygo.App.Name()
 	if name == "" {
-		name = "Alma"
+		name = "Suzuka"
 	}
 	return map[string]any{"name": name, "version": aboutVersion(), "autoUpdateSupported": supported, "autoUpdateStatus": status}
 }
@@ -396,7 +396,7 @@ func k2UpdAsk(a *App, source string) bool {
 	res, err := mygo.Dialog.Message(mygo.MessageOptions{
 		Parent:        s.parent,
 		Type:          mygo.MessageQuestion,
-		Message:       "Restart Alma to install the update?",
+		Message:       "Restart Suzuka to install the update?",
 		Detail:        "Requested by " + source + ". Running tasks will be interrupted.",
 		Buttons:       []string{"Restart Now", "Later"},
 		DefaultButton: 1,

@@ -131,7 +131,7 @@ func TestE2EUx10ModelError(t *testing.T) {
 	shot(t, tt, "ux10-3-retried")
 
 	// The stash: Cmd+S puts a half-written message aside.
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	a.stash = stashState{loaded: true}
 	a.draft[id] = "Draft about the deploy plan"
 	settle(200 * time.Millisecond)

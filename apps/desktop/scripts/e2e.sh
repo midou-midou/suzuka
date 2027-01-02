@@ -21,15 +21,15 @@ shots=${ALMA_E2E_SHOTS:-$HOME/alma-e2e-shots}
 mkdir -p "$shots"
 # The plugin fixtures (TestE2EBrPl*, f2) load from the sandbox's plugin dir
 # when the server starts.
-mkdir -p "$sandbox/.config/alma/plugins"
-cp -R "$root/desktop-native/internal/app/testdata/plugins/." "$sandbox/.config/alma/plugins/"
+mkdir -p "$sandbox/.config/suzuka/plugins"
+cp -R "$root/desktop-native/internal/app/testdata/plugins/." "$sandbox/.config/suzuka/plugins/"
 case ${E2E_SERVER:-node} in
 node)
-	HOME=$sandbox ALMA_DATA_DIR=$sandbox/data ALMA_PORT=$port node bin/server.mjs >"$sandbox/server.log" 2>&1 &
+	HOME=$sandbox SUZUKA_DATA_DIR=$sandbox/data SUZUKA_PORT=$port node bin/server.mjs >"$sandbox/server.log" 2>&1 &
 	;;
 go)
 	(cd server-go && go build -o "$sandbox/alma-server" ./cmd/alma-server) || exit 1
-	HOME=$sandbox ALMA_DATA_DIR=$sandbox/data ALMA_PORT=$port ALMA_NODE_SERVER=$root/bin/server.mjs \
+	HOME=$sandbox SUZUKA_DATA_DIR=$sandbox/data SUZUKA_PORT=$port ALMA_NODE_SERVER=$root/bin/server.mjs \
 		ALMA_GO_ROUTES=${ALMA_GO_ROUTES:-all} "$sandbox/alma-server" >"$sandbox/server.log" 2>&1 &
 	;;
 *)

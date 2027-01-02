@@ -43,7 +43,7 @@ func bzTestPic(t *testing.T, w, h int) ui.ImageSource {
 func TestE2EBzBrowser(t *testing.T) {
 	for _, dark := range []bool{false, true} {
 		t.Run(artScheme(dark), func(t *testing.T) {
-			t.Setenv("ALMA_DATA_DIR", t.TempDir()) // pip-stack-state.json
+			t.Setenv("SUZUKA_DATA_DIR", t.TempDir()) // pip-stack-state.json
 			e := artE2ESetup(t, dark)
 			a, tt := e.a, e.tt
 			name := func(s string) string { return "bz-" + artScheme(dark) + "-" + s }

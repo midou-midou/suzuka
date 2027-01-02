@@ -283,7 +283,7 @@ func (m *RemoteHosts) Check(ctx context.Context, link string) (RemoteHostInfo, e
 	}
 	_ = json.Unmarshal(body, &info)
 	if _, ok := info.Online.(bool); res.Status < 200 || res.Status > 299 || !ok {
-		return RemoteHostInfo{}, errors.New("That computer’s Alma is too old for agents. Update it first.")
+		return RemoteHostInfo{}, errors.New("That computer’s Suzuka is too old for agents. Update it first.")
 	}
 	host, _ := info.Host.(string)
 	return RemoteHostInfo{Host: host}, nil
@@ -372,7 +372,7 @@ func (m *RemoteHosts) makeTunnel(link, label string) (*RemoteTunnel, error) {
 		origin, code, ok = m.cfg.Pairing(link)
 	}
 	if !ok {
-		return nil, errors.New("Not an end-to-end encrypted Alma pairing link.")
+		return nil, errors.New("Not an end-to-end encrypted Suzuka pairing link.")
 	}
 	key := RemoteCandidateKey(code)
 	var (
@@ -538,7 +538,7 @@ func (m *RemoteHosts) explainHandoff(probe RemoteLan, wait bool) bool {
 		w := m.cfg.Why(probe, rmtLanProbe)
 		line := "[handoff] direct checks: " + w.String()
 		if w.LocalNetworkDenied {
-			line += " (macOS Local Network privacy is keeping Alma off the LAN)"
+			line += " (macOS Local Network privacy is keeping Suzuka off the LAN)"
 		}
 		m.writeLog(line)
 		return w.LocalNetworkDenied

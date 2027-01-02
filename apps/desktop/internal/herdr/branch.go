@@ -9,7 +9,7 @@ import (
 )
 
 // ErrBranchOld is returned when the host's Alma does not have /api/herdr/branch yet.
-var ErrBranchOld = errors.New("Update Alma on that computer to branch a chat.")
+var ErrBranchOld = errors.New("Update Suzuka on that computer to branch a chat.")
 
 // BranchableAgent reports whether agent supports branching its session into a new tab.
 func BranchableAgent(agent string) bool {

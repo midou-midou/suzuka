@@ -111,7 +111,7 @@ func TestTildeFindAndFolder(t *testing.T) {
 // (as an absolute path does), a folder in Finder / File Explorer; a file
 // of the workspace named by ~ opens as the workspace's.
 func TestTildeAlmaChatOpen(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	i18n.SetLanguage("en")
 	t.Cleanup(func() { i18n.SetLanguage("en") })
 	home := tildeHome(t)
@@ -195,7 +195,7 @@ func TestTildeAlmaChatOpen(t *testing.T) {
 // here, file or folder, whatever its shape; a missing one with no
 // extension, or a root, is not.
 func TestTildeAlmaChatCodeLink(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	home := tildeHome(t)
 	leadLinksWrite(t, filepath.Join(home, "bin", "tool"))
 	leadLinksWrite(t, filepath.Join(home, "notes", "plan.md"))

@@ -136,7 +136,7 @@ func (a *App) memSourceRows(c *ui.Context, p *theme.Palette, s *settingsWindow, 
 	}
 	ui.Column(c.Key("mem-source")).Children(func() {
 		sFieldLabel(c, p, T("settings.memory.source", "Memory Source"))
-		opts := []selOpt{{"builtin", T("settings.memory.sourceBuiltin", "Alma")}, {"mcp", T("settings.memory.sourceMcp", "MCP server")}}
+		opts := []selOpt{{"builtin", T("settings.memory.sourceBuiltin", "Suzuka")}, {"mcp", T("settings.memory.sourceMcp", "MCP server")}}
 		if v, ok := s.sSelect(c, p, "memory-source", src, opts); ok {
 			s.set("memory.source", v)
 			if v == "mcp" && s.str("memory.mcpServer") == "" && len(st.mcpServers) > 0 {
@@ -316,7 +316,6 @@ func (a *App) memSearch(st *memState) {
 				st.searchErr = fail
 			default:
 				st.results, st.rewritten = res, rewritten
-				a.gb1Track("memory_searched", map[string]any{"results_count": len(res)}) // gb1_analytics.go
 			}
 		})
 	}()
@@ -339,7 +338,6 @@ func (a *App) memAdd(st *memState) {
 			case fail != "":
 				st.addErr = fail
 			default:
-				a.gb1Track("memory_added", map[string]any{"source": "manual"}) // gb1_analytics.go
 				st.newContent = ""
 				a.memRefresh(st)
 			}
@@ -428,7 +426,6 @@ func (a *App) memClearAll(st *memState) {
 }
 
 func (a *App) memRebuild(st *memState) {
-	a.gb1Track("memory_embedding_rebuild_clicked", nil) // gb1_analytics.go
 	client := a.client
 	if client == nil {
 		return
@@ -509,7 +506,6 @@ func (a *App) settingsMemory(c *ui.Context, p *theme.Palette) {
 	page := ui.Column(c.Key("memory-page")).Gap(sgCardGap)
 	if g3Mounted(page) {
 		// A fresh mount, as React remounts the page.
-		a.gb1Track("memory_settings_viewed", nil) // gb1_analytics.go
 		if st.sock != nil {
 			st.sock.Close()
 		}
@@ -1154,4 +1150,30 @@ func (a *App) memPagination(c *ui.Context, p *theme.Palette, st *memState) {
 			}
 		})
 	})
+}
+
+func activityBytes(b float64) string {
+	switch {
+	case b < 1024:
+		return g3FormatNum(b) + " B"
+	case b < 1024*1024:
+		return fmt.Sprintf("%.1f KB", b/1024)
+	case b < 1024*1024*1024:
+		return fmt.Sprintf("%.1f MB", b/(1024*1024))
+	}
+	return fmt.Sprintf("%.2f GB", b/(1024*1024*1024))
+}
+
+func activityRelative(ts float64, now time.Time) string {
+	diff := float64(now.UnixMilli()) - ts
+	n := func(d float64) int { return int(math.Round(diff / d)) }
+	switch {
+	case diff < 60_000:
+		return i18n.T("settings.relativeTime.justNow", "just now")
+	case diff < 3600_000:
+		return i18n.T("settings.relativeTime.minutesAgo", "{{n}}m ago", "n", n(60_000))
+	case diff < 86400_000:
+		return i18n.T("settings.relativeTime.hoursAgo", "{{n}}h ago", "n", n(3_600_000))
+	}
+	return i18n.T("settings.relativeTime.daysAgo", "{{n}}d ago", "n", n(86_400_000))
 }

@@ -57,7 +57,7 @@ func d2LoadFixture(t *testing.T, fx *hdcFixture) {
 // d2E2ESetup is hdc2E2ESetup over the d2 fixture.
 func d2E2ESetup(t *testing.T, dark bool) *hdcE2E {
 	t.Helper()
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	fx, _ := hdc2LoadFixture(t)
 	d2LoadFixture(t, fx)
 	shotPNG, err := os.ReadFile(filepath.Join("testdata", "hdc2_shot.png"))

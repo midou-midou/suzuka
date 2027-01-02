@@ -191,7 +191,7 @@ func TestE2EW5ResourceLone(t *testing.T) {
 		e := artE2ESetup(t, dark)
 		const desc = "今日日记，记录了钥匙串密码存放位置与取法"
 		meta := map[string]any{"endResources": []map[string]any{
-			{"type": "file", "path": "/Users/u/.alma/memory/2026-11-27.md", "title": "2026-11-27.md", "description": desc},
+			{"type": "file", "path": "/Users/u/.suzuka/memory/2026-11-27.md", "title": "2026-11-27.md", "description": desc},
 		}}
 		w5Set(e, w5User("u1", "Remember where the password lives"), w5Asst("a1", meta, w5Text("Noted in today's journal.")))
 		e.idle(1200 * time.Millisecond)

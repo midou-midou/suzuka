@@ -12,7 +12,7 @@ import (
 func init() {
 	dir := filepath.Join(os.TempDir(), fmt.Sprintf("alma-app-test-%d", os.Getpid()))
 	cvLocalPath = func() string { return filepath.Join(dir, "native-local-storage.json") }
-	if os.Getenv("ALMA_NATIVE_PREFS") == "" {
-		os.Setenv("ALMA_NATIVE_PREFS", filepath.Join(dir, "ui-prefs.json"))
+	if os.Getenv("SUZUKA_NATIVE_PREFS") == "" {
+		os.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(dir, "ui-prefs.json"))
 	}
 }

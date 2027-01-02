@@ -73,7 +73,7 @@ func (h *hdcLoadEarlierHarness) store() *herdr.ChatStore {
 
 func newHdcLoadEarlierHarness(t *testing.T, handler func(w http.ResponseWriter, r *http.Request), winW, winH int) *hdcLoadEarlierHarness {
 	t.Helper()
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	h := &hdcLoadEarlierHarness{
 		ch:   make(chan func(), 4096),
 		feed: make(chan any, 64),

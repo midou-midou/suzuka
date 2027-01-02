@@ -43,7 +43,7 @@ func testE2EHdcScreenAsk(t *testing.T, dark bool) {
 	if dark {
 		scheme = "dark"
 	}
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	fx := hdcLoadFixture(t)
 	fx.Screens["p2"] = hdcTeachScreen
 	inner := hdcFakeHerdr(t, fx)

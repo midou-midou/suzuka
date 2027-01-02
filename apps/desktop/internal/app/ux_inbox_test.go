@@ -287,7 +287,7 @@ func TestSidebarWorkingCloseFoldsOpenThread(t *testing.T) {
 // it by hand is remembered (Discord: Alex, "进行中默认自动打开").
 func TestSidebarWorkingOpenByDefault(t *testing.T) {
 	defer func() { inbox = inboxState{} }()
-	t.Setenv("ALMA_NATIVE_PREFS", t.TempDir()+"/ui-prefs.json")
+	t.Setenv("SUZUKA_NATIVE_PREFS", t.TempDir()+"/ui-prefs.json")
 	inbox = inboxState{}
 	a, _ := liveApp()
 	now := time.Now().UTC().Format(time.RFC3339)

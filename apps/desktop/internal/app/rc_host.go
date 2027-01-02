@@ -576,22 +576,23 @@ func (a *App) rcHostName() string {
 // over it (the project sidebar's shorter strip).
 func (a *App) rcHostBar(c *ui.Context, p *theme.Palette, top float32) {
 	r := a.rcRoot()
-	if r.hds.reg == nil {
-		return
+	hasReg := r.hds.reg != nil
+	var st herdr.HostsState
+	if hasReg {
+		st = a.rcHosts()
 	}
-	st := a.rcHosts()
 	front := a.rcFront()
 	var cur *herdr.Host
-	if front.rc.parent != nil {
+	if hasReg && front.rc.parent != nil {
 		cur = front.rcHost(front.rc.host)
 	}
-	ui.Row(c.Key("rc-head")).Shrink(0).Height(28).Margin(top, 8, 4, 8).Gap(2).AlignItems(ui.Center).Children(func() {
+	ui.Row(c.Key("rc-head")).Shrink(0).Height(28).Margin(top, 8, 4, 8).Gap(4).AlignItems(ui.Center).Children(func() {
 		b := ui.ButtonBase(c.Key("rc-host")).Height(28).MinWidth(0).Shrink(1).Gap(4).Radius(6).Padding(0, 8).AlignItems(ui.Center).
 			Label(hdsHostName(cur))
 		if look := hdsLookOf(cur); look != nil && look.text != "" {
 			szTitleTip(c, p, b, look.text)
 		}
-		if b.Hovered() || r.rc.menu {
+		if b.Hovered() || (hasReg && r.rc.menu) {
 			b.Background(rowHover(p))
 		}
 		b.Transition(colorFade(hoverDuration))
@@ -600,21 +601,25 @@ func (a *App) rcHostBar(c *ui.Context, p *theme.Palette, top float32) {
 			// Herdr's head's look (hdsHeader): the same row on both sides.
 			ui.Text(c, hdsHostName(cur)).FontSize(w3Num(mgText, 13.5)).FontWeight(int(w3Num(500, 600))).LineHeight(18.9 / 13.5).TextColor(p.Foreground).
 				MinWidth(0).Shrink(1).MaxLines(1).Ellipsis("…")
-			if r.rc.pending != "" {
+			if hasReg && r.rc.pending != "" {
 				g5Spinner(c, 12, p.Foreground.Alpha(0.45)).Shrink(0)
 			} else {
 				ui.Icon(c, hdsIChevronDown).Size(w3Num(11, 12), w3Num(11, 12)).Shrink(0).TextColor(hdsPick(p.MutedForeground, p.Foreground.Alpha(0.45)))
 			}
 		})
-		if b.Clicked() {
+		if b.Clicked() && hasReg {
 			r.rc.menu = !r.rc.menu
 			if r.rc.menu {
 				r.rcPreload()
 				r.hdsLoadMachines(r.hdsLocal())
 			}
 		}
-		a.rcHostMenu(c, p, b, st)
-		r.hdmManage(c, p, "rc", st.Hosts, r.rcSelect)
+		if hasReg {
+			a.rcHostMenu(c, p, b, st)
+			r.hdmManage(c, p, "rc", st.Hosts, r.rcSelect)
+		}
+		ui.Spacer(c)
+		a.ux42Filter(c, p) // ux42_scope_picker.go: workspaces and projects on the right of the host bar
 	})
 }
 
@@ -725,7 +730,7 @@ func (a *App) rcView(c *ui.Context) bool {
 // sidebar draws them on its side), and a remote chat's parent's plugin
 // and prompt-app boxes.
 func (a *App) rcOverlays(c *ui.Context, p *theme.Palette) {
-	if a.rcRemote() || webBuild {
+	if a.rcRemote() {
 		a.rcBrowseDialog(c, p) // rc_browse.go
 	}
 	r := a.rcRoot()

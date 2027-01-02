@@ -21,7 +21,7 @@ import (
 // Headless Background Daemon setting (Settings → General → System):
 // manages the OS service (launchd LaunchAgent on macOS, systemd --user unit on
 // Linux) and performs live, zero-restart handoff between the app-owned sidecar
-// and the persistent background daemon on port 23001.
+// and the persistent background daemon on port 23015.
 
 type daemonAppState struct {
 	mu      sync.Mutex
@@ -133,7 +133,7 @@ var daemonOps = daemonController{
 // daemonRowShown reports whether the Background Daemon setting should be drawn
 // on General Settings (and indexed by settings search).
 func (a *App) daemonRowShown() bool {
-	return !webBuild && !a.rcRemote() && daemonOps.supported()
+	return !a.rcRemote() && daemonOps.supported()
 }
 
 func (a *App) daemonRefresh(force bool) {
@@ -187,7 +187,7 @@ func (a *App) settingsDaemonRow(c *ui.Context, p *theme.Palette) {
 
 	title := T("settings.daemon.title", "Background daemon")
 	desc := T("settings.daemon.desc",
-		"Keep alma-server running in the background ({{manager}}) after quitting Alma so chat channels, scheduled tasks, and mobile access stay active.",
+		"Keep alma-server running in the background ({{manager}}) after quitting Suzuka so chat channels, scheduled tasks, and mobile access stay active.",
 		"manager", mgr)
 	canToggle := !snap.busy && snap.loaded && (on || snap.available)
 	if !on && snap.loaded && !snap.available {
@@ -197,7 +197,7 @@ func (a *App) settingsDaemonRow(c *ui.Context, p *theme.Palette) {
 				"Not available when running from a temporary AppImage. Install the .deb or .rpm package to use background daemon mode.")
 		default:
 			desc = T("settings.daemon.devUnavailable",
-				"Requires a packaged Alma app build to register a background service.")
+				"Requires a packaged Suzuka app build to register a background service.")
 		}
 	}
 
@@ -427,9 +427,8 @@ func (a *App) daemonReattach(prevBase, newBase string) {
 		if a.socket != nil {
 			a.socket.Kick()
 			a.syncSocketsKick()
-			if c := a.client; c != nil && !webBuild && !a.nwExtra() {
+			if c := a.client; c != nil && !a.nwExtra() {
 				a.k2UpdateHostStart(c)
-				a.fa6CaptureHostStart(c)
 			}
 		}
 	})

@@ -467,7 +467,7 @@ func c1E2ESeedPresentation(t *testing.T, ws string) {
 		},
 		"createdAt": at, "updatedAt": at,
 	}
-	dir := filepath.Join(ws, ".alma", "presentations", "c1-deck")
+	dir := filepath.Join(ws, ".suzuka", "presentations", "c1-deck")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)
 	}

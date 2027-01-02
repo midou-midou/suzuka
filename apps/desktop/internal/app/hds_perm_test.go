@@ -12,7 +12,7 @@ import (
 )
 
 func TestHdsPermRememberPerAgentAndPrecedence(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 
 	// Nothing saved yet.
 	if got := hdsSavedPermMode("omp"); got != "" {
@@ -120,7 +120,7 @@ func TestHdsPermAgentResolution(t *testing.T) {
 }
 
 func TestHdsShowPermissionButtonToggle(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	a := New()
 	defer a.Close()
 	p := theme.Light()
@@ -197,7 +197,7 @@ func TestHdsShowPermissionButtonToggle(t *testing.T) {
 }
 
 func TestHdsClaudeAutoModeAndDeduplication(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	a := New()
 	defer a.Close()
 	p := theme.Light()

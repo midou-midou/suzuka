@@ -13,9 +13,9 @@ import (
 func (a *App) ux22WindowTitle() string {
 	t := a.threadByID(a.current)
 	if a.current == "" || t == nil {
-		return "Alma"
+		return "Suzuka"
 	}
-	title := a.threadName(t) + " — Alma"
+	title := a.threadName(t) + " — Suzuka"
 	switch {
 	case a.ux22NeedsInput(a.current):
 		return i18n.T("chat.windowTitleNeedsInput", "Needs input") + " · " + title

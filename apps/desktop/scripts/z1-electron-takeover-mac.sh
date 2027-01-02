@@ -5,7 +5,7 @@
 #   1. a throwaway self-signed code signing identity in a temporary keychain
 #      stands in for the Developer ID: both apps are signed with it, so
 #      Squirrel's check that the update satisfies the running app's
-#      designated requirement (identifier com.yetone.alma + the same
+#      designated requirement (identifier com.midou.suzuka + the same
 #      certificate) is the real one;
 #   2. packages the native app 0.5.0 (almapack, signed through a codesign
 #      wrapper that uses the temporary keychain, not notarized) with its
@@ -53,14 +53,14 @@ step() { echo "== $*"; }
 ok() { echo "ok: $*"; }
 L=$HOME/Library
 # Per-user paths outside the sandbox the apps may create (real HOME).
-watched=("$L/Caches/com.yetone.alma.ShipIt" "$L/Caches/com.yetone.alma" "$L/Caches/alma-updater"
-	"$L/Preferences/com.yetone.alma.plist" "$L/Saved Application State/com.yetone.alma.savedState"
-	"$L/WebKit/com.yetone.alma" "$L/HTTPStorages/com.yetone.alma" "$L/HTTPStorages/com.yetone.alma.binarycookies"
-	"$L/Application Support/alma" "$L/Application Support/alma-native" "$L/Logs/alma" "$L/Logs/Alma")
+watched=("$L/Caches/com.midou.suzuka.ShipIt" "$L/Caches/com.midou.suzuka" "$L/Caches/alma-updater"
+	"$L/Preferences/com.midou.suzuka.plist" "$L/Saved Application State/com.midou.suzuka.savedState"
+	"$L/WebKit/com.midou.suzuka" "$L/HTTPStorages/com.midou.suzuka" "$L/HTTPStorages/com.midou.suzuka.binarycookies"
+	"$L/Application Support/SuzukaData" "$L/Application Support/alma-native" "$L/Logs/alma" "$L/Logs/Alma")
 pre=()
 for w in "${watched[@]}"; do [ -e "$w" ] && pre+=("$w"); done
 existed() { local p; for p in "${pre[@]+"${pre[@]}"}"; do [ "$p" = "$1" ] && return 0; done; return 1; }
-realdata="$L/Application Support/alma"
+realdata="$L/Application Support/SuzukaData"
 realsum() { [ -d "$realdata" ] && find "$realdata" -maxdepth 2 -exec stat -f '%N %m %z' {} + 2>/dev/null | shasum | cut -c1-12 || echo none; }
 realbefore=$(realsum)
 kclist=$(security list-keychains -d user | tr -d '"' | xargs)
@@ -81,7 +81,7 @@ cleanup() {
 	security list-keychains -d user -s $kclist
 	for w in "${watched[@]}"; do
 		if [ -e "$w" ] && ! existed "$w"; then
-			case $w in *.plist) defaults delete com.yetone.alma >/dev/null 2>&1 || true ;; esac
+			case $w in *.plist) defaults delete com.midou.suzuka >/dev/null 2>&1 || true ;; esac
 			rm -rf "$w"
 			echo "removed $w (made by this run)"
 		fi
@@ -152,7 +152,7 @@ for h in caltool/CalTool simtool/SimTool haptictool/HapticTool; do
 	mkdir -p "$app/Contents/MacOS"
 	cp /usr/bin/true "$app/Contents/MacOS/${h#*/}"
 	plutil -create xml1 "$app/Contents/Info.plist"
-	plutil -insert CFBundleIdentifier -string "com.yetone.alma.z1e2e.${h%/*}" "$app/Contents/Info.plist"
+	plutil -insert CFBundleIdentifier -string "com.midou.suzuka.z1e2e.${h%/*}" "$app/Contents/Info.plist"
 	plutil -insert CFBundleExecutable -string "${h#*/}" "$app/Contents/Info.plist"
 	plutil -insert CFBundlePackageType -string APPL "$app/Contents/Info.plist"
 done
@@ -212,8 +212,8 @@ plist() { /usr/libexec/PlistBuddy -c "Print :$1" "$app/Contents/Info.plist" 2>/d
 
 step "run $old: seed its state, download $new, quit (Squirrel installs on quit)"
 (
-	export HOME=$h ALMA_PORT=$sport ALMA_DATA_DIR=$h/data Z1_SERVER_LOG=$h/server.log Z1_E2E_TAG=$tag
-	export Z1_USERDATA="$h/Library/Application Support/alma" Z1_LOG=$h/old.log Z1_SEED=1 Z1_INSTALL=quit
+	export HOME=$h SUZUKA_PORT=$sport SUZUKA_DATA_DIR=$h/data Z1_SERVER_LOG=$h/server.log Z1_E2E_TAG=$tag
+	export Z1_USERDATA="$h/Library/Application Support/SuzukaData" Z1_LOG=$h/old.log Z1_SEED=1 Z1_INSTALL=quit
 	"$app/Contents/MacOS/Alma" >"$h/old.out" 2>&1 &
 	echo $! >"$t/old.pid"
 )
@@ -221,14 +221,14 @@ waitfor 600 'the old app downloads' logsays 'quitting\|FAIL' "$h/old.log"
 cat "$h/old.log"
 logsays FAIL "$h/old.log" && { cat "$h/old.out"; fail 'the old app'; }
 waitfor 60 'the old app exits' sh -c "! kill -0 $(cat "$t/old.pid") 2>/dev/null"
-DIAG='tail -40 "$h/old.out"; for f in "$L/Caches/com.yetone.alma.ShipIt"/*; do echo "--- $f"; case $f in *.plist) plutil -p "$f";; *) tail -60 "$f";; esac; done; ls -la "$t/Applications"; log show --last 5m --style compact --predicate "process == \"ShipIt\" OR eventMessage CONTAINS \"ShipIt\"" 2>/dev/null | tail -60'
+DIAG='tail -40 "$h/old.out"; for f in "$L/Caches/com.midou.suzuka.ShipIt"/*; do echo "--- $f"; case $f in *.plist) plutil -p "$f";; *) tail -60 "$f";; esac; done; ls -la "$t/Applications"; log show --last 5m --style compact --predicate "process == \"ShipIt\" OR eventMessage CONTAINS \"ShipIt\"" 2>/dev/null | tail -60'
 waitfor 120 'ShipIt swaps in the native app' sh -c "[ \"\$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' '$app/Contents/Info.plist' 2>/dev/null)\" = $new ]"
 echo '-- feed requests:'
 cat "$t/http.log"
-[ -f "$L/Caches/com.yetone.alma.ShipIt/ShipIt_stderr.log" ] && tail -5 "$L/Caches/com.yetone.alma.ShipIt/ShipIt_stderr.log"
+[ -f "$L/Caches/com.midou.suzuka.ShipIt/ShipIt_stderr.log" ] && tail -5 "$L/Caches/com.midou.suzuka.ShipIt/ShipIt_stderr.log"
 
 step 'check the bundle'
-[ "$(plist CFBundleIdentifier)" = com.yetone.alma ] || fail "bundle id $(plist CFBundleIdentifier)"
+[ "$(plist CFBundleIdentifier)" = com.midou.suzuka ] || fail "bundle id $(plist CFBundleIdentifier)"
 [ "$(plist CFBundleVersion)" = $new ] || fail "CFBundleVersion $(plist CFBundleVersion)"
 [ "$(plist CFBundleURLTypes:0:CFBundleURLSchemes:0)" = alma ] || fail "URL scheme $(plist CFBundleURLTypes:0:CFBundleURLSchemes:0)"
 [ ! -e "$app/Contents/Frameworks/Electron Framework.framework" ] || fail 'Electron Framework is left in the bundle'
@@ -241,7 +241,7 @@ ls "$app/Contents/Resources" | head -20
 
 step 'start the native app (sandboxed HOME)'
 (
-	export HOME=$h ALMA_PORT=$sport ALMA_DATA_DIR=$h/data Z1_SERVER_LOG=$h/server.log Z1_E2E_TAG=$tag
+	export HOME=$h SUZUKA_PORT=$sport SUZUKA_DATA_DIR=$h/data Z1_SERVER_LOG=$h/server.log Z1_E2E_TAG=$tag
 	"$app/Contents/MacOS/$(plist CFBundleExecutable)" >"$h/native.out" 2>&1 &
 )
 waitfor 60 'the native app starts alma-server' logsays 'alma-server' "$h/server.log" || { cat "$h/native.out"; exit 1; }
@@ -254,7 +254,7 @@ import json, sys
 h = sys.argv[1] + '/Library/Application Support'
 ws = json.load(open(f'{h}/Alma/window-state.json'))['main']
 assert (ws['x'], ws['y'], ws['width'], ws['height']) == (77, 55, 1311, 822), ws
-p = json.load(open(f'{h}/alma-native/ui-prefs.json', encoding='utf-8'))
+p = json.load(open(f'{h}/suzuka-native/ui-prefs.json', encoding='utf-8'))
 assert p.get('alma.unreadThreadIds') == ['z1-a', 'z1-b'], p
 assert p.get('草稿') == '你好', p
 d = sys.argv[1] + '/data'

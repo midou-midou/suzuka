@@ -22,7 +22,7 @@ import (
 // remain stably rendered across sustained breathing ticks and repeated live
 // refreshes, while still reflecting state transitions cleanly.
 func TestLeadPanelIconsAndDotsStableAcrossRefreshes(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	a := New()
 	defer a.Close()
 	// Pin chronological order here so fixed screen-rect pixel probes below stay
@@ -219,7 +219,7 @@ func TestLeadDotReduceMotionStopsBreathing(t *testing.T) {
 // desaturated slate-blue ink, while finished cards recede with no rail and a
 // desaturated sage checkmark, without changing card height across transitions.
 func TestLeadPanelRunningVsDoneVisualDistinction(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	prevLang := i18n.Language()
 	i18n.SetLanguage("zh")
 	defer i18n.SetLanguage(prevLang)

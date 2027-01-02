@@ -129,26 +129,15 @@ func qwNtDeref(s *string) string {
 	return *s
 }
 
-var (
-	qwNtBlankLine = lazyre.New(`\n\s*\n`)
-	qwNtSpaces    = lazyre.New(`\s+`)
-)
-
-// qwNtReplyPreview is the first paragraph of the reply's text parts,
-// whitespace collapsed, clamped to 110 characters; "" for a tool-only turn.
+// qwNtReplyPreview builds a concise plain-text summary of the final reply
+// text parts (stripping Markdown syntax and pre-tool narration), clamped to
+// 110 characters; "" for a tool-only turn.
 func qwNtReplyPreview(parts []api.Part) string {
-	var texts []string
-	for _, p := range parts {
-		if p.Type == "text" {
-			texts = append(texts, p.Text)
-		}
-	}
-	text := strings.TrimSpace(strings.Join(texts, "\n"))
+	text := qwNtFinalReplyText(parts)
 	if text == "" {
 		return ""
 	}
-	first := qwNtBlankLine.Split(text, 2)[0]
-	return qwNtClamp(strings.TrimSpace(qwNtSpaces.ReplaceAllString(first, " ")))
+	return qwNtClamp(qwNtSummarizeMarkdown(text))
 }
 
 // qwNtClamp is fireBackgroundReplyNotification's clamp: 110 characters.
@@ -161,15 +150,15 @@ func qwNtClamp(s string) string {
 }
 
 // qwNtReplyBody is a finished reply's notification text: the
-// model-authored overview (already a whole-task summary), else the reply's
-// first paragraph; "" for nothing to notify. A reply that says only
+// model-authored overview (already a whole-task summary), else a plain-text
+// summary of the reply; "" for nothing to notify. A reply that says only
 // "(no output)" is hidden from the list (messages_row.go), so it notifies
 // nobody either.
 func qwNtReplyBody(msg *api.Message, overview string) string {
 	if msg != nil && n4IsSilentReply(msg, false) {
 		return ""
 	}
-	preview := qwNtClamp(strings.TrimSpace(qwNtSpaces.ReplaceAllString(overview, " ")))
+	preview := qwNtClamp(qwNtSummarizeMarkdown(overview))
 	if preview == "" && msg != nil {
 		preview = qwNtReplyPreview(msg.Message.Parts)
 	}
@@ -203,7 +192,7 @@ func (a *App) qwNtReplyNotification(threadID, messageID, overview string) {
 		}
 		title := strings.TrimSpace(th.Title)
 		if title == "" {
-			title = "Alma"
+			title = "Suzuka"
 		}
 		a.update(func() {
 			// focusedWindowShowsThread: the main window, focused, on it.

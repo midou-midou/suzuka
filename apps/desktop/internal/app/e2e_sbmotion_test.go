@@ -237,7 +237,7 @@ func TestE2ESbMotionProject(t *testing.T) {
 // and Project mode.
 func TestE2ESbMotionBadges(t *testing.T) {
 	x := sbmoE2E(t)
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	artPrefSet(sbPluginBadgePref, true) // the badge is off by default
 	aboutUpd = aboutUpdate{status: "update-available", version: "9.9.9"}
 	defer func() { aboutUpd = aboutUpdate{} }()

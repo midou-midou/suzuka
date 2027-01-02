@@ -255,13 +255,10 @@ func (a *App) w5FileActsOf(c *ui.Context, path, ws string) w5FileActs {
 			_ = a.rcOpenPath(path) // rc_files.go
 		}
 	}
-	downloadFile := func() { a.webDownloadPath(a.rcSide(), path) }
 	canReview := !localDir && (ws != "" || (c1ArtIsAbs(path) && !hdcRunsWhenOpened(path)))
 	openInSidebar := func() { a.w5ReviewInSidebar(path, rel, inWs, isDir) }
 	onOpen := openExternally
-	if webFileUI && !isDir {
-		onOpen = downloadFile
-	} else if localDir && hdcRunsWhenOpened(path) {
+	if localDir && hdcRunsWhenOpened(path) {
 		onOpen = func() {
 			if mygo.App.IsReady() {
 				a.rcReveal(path)
@@ -272,13 +269,9 @@ func (a *App) w5FileActsOf(c *ui.Context, path, ws string) w5FileActs {
 		// A chat with no folder has no Files tab, but its Outputs tab
 		// previews what it made: the card opened the default app instead
 		// (Discord: Lifesign). Looked up on the click, not every frame.
-		fallback := openExternally
-		if webFileUI {
-			fallback = downloadFile
-		}
 		onOpen = func() {
 			if !a.w5OpenInOutputs(path) {
-				fallback()
+				openExternally()
 			}
 		}
 	}
@@ -286,34 +279,21 @@ func (a *App) w5FileActsOf(c *ui.Context, path, ws string) w5FileActs {
 	arrowLabel := i18n.T("chat.endResource.openInApp", "Open in default app")
 	if canReview {
 		onOpen = openInSidebar
-		if webFileUI {
-			if !isDir {
-				onArrow = downloadFile
-				arrowLabel = webDownloadLabel()
-			}
-		} else {
-			onArrow = openExternally
-		}
+		onArrow = openExternally
 	}
 	return w5FileActs{rel: rel, inWs: inWs, isDir: isDir, open: onOpen, arrow: onArrow, arrowLabel: arrowLabel, menu: func(mn *ui.Menu) {
 		if canReview && mn.Item(i18n.T("chat.endResource.reviewInSidebar", "Preview in sidebar")).Chosen() {
 			openInSidebar()
 		}
-		if webFileUI {
-			if !isDir && mn.Item(webDownloadLabel()).Chosen() {
-				downloadFile()
-			}
-		} else {
-			if mn.Item(i18n.T("chat.endResource.openInApp", "Open in default app")).Chosen() {
-				openExternally()
-			}
-			reveal := i18n.T("chat.endResource.revealInFolder", "Show in Finder")
-			if runtime.GOOS != "darwin" {
-				reveal = i18n.T("chat.endResource.revealInExplorer", "Show in File Explorer")
-			}
-			if mn.Item(reveal).Chosen() && mygo.App.IsReady() {
-				a.rcReveal(path)
-			}
+		if mn.Item(i18n.T("chat.endResource.openInApp", "Open in default app")).Chosen() {
+			openExternally()
+		}
+		reveal := i18n.T("chat.endResource.revealInFolder", "Show in Finder")
+		if runtime.GOOS != "darwin" {
+			reveal = i18n.T("chat.endResource.revealInExplorer", "Show in File Explorer")
+		}
+		if mn.Item(reveal).Chosen() && mygo.App.IsReady() {
+			a.rcReveal(path)
 		}
 		mn.Separator()
 		if mn.Item(i18n.T("chat.endResource.copyPath", "Copy path")).Chosen() {

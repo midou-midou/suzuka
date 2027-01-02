@@ -200,7 +200,7 @@ func TestHdcUsageLimitBarSnoozedCountdownAndManualSnoozeBar(t *testing.T) {
 }
 
 func TestHdcUsageLimitSwitchModelContinuesAndNormalSwitchDoesNot(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	prevSettle := hdcSwitchContinueSettle
 	hdcSwitchContinueSettle = 0
 	defer func() { hdcSwitchContinueSettle = prevSettle }()

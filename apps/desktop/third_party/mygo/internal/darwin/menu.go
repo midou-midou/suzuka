@@ -166,13 +166,18 @@ func (b *Backend) buildItem(it *platform.MenuItem, owner int) id {
 }
 
 func applyItemState(item id, it *platform.MenuItem) {
-	if it.Type != platform.MenuItemSeparator && menuImage != nil {
+	if it.Type != platform.MenuItemSeparator {
 		var img id
-		if it.Icon != nil {
+		switch {
+		case it.Icon != nil && menuImage != nil:
 			img = menuImage(it.Icon)
+		case it.Symbol != "":
+			img = symbolImage(it.Symbol)
 		}
-		if send(item, "image") != img {
-			send(item, "setImage:", uintptr(img))
+		if img != 0 || (it.Role == "" && send(item, "image") != 0) {
+			if send(item, "image") != img {
+				send(item, "setImage:", uintptr(img))
+			}
 		}
 	}
 	send(item, "setEnabled:", boolArg(it.Enabled))
@@ -195,6 +200,31 @@ func applyItemState(item id, it *platform.MenuItem) {
 	if it.ToolTip != "" {
 		send(item, "setToolTip:", uintptr(nsString(it.ToolTip)))
 	}
+}
+
+// symbolImages caches retained SF Symbol NSImages by name on the main thread.
+var symbolImages = map[string]id{}
+
+// symbolImage returns a template NSImage for an SF Symbol name on macOS 11+,
+// or 0 if unavailable.
+func symbolImage(name string) id {
+	if name == "" {
+		return 0
+	}
+	if img, ok := symbolImages[name]; ok {
+		return img
+	}
+	nsImage := class("NSImage")
+	if !respondsTo(nsImage, "imageWithSystemSymbolName:accessibilityDescription:") {
+		return 0
+	}
+	img := send(nsImage, "imageWithSystemSymbolName:accessibilityDescription:", uintptr(nsString(name)), 0)
+	if img != 0 {
+		send(img, "setTemplate:", 1)
+		retain(img)
+	}
+	symbolImages[name] = img
+	return img
 }
 
 // menuImage is iconImage once LinkMenuIcons links it, when the app first

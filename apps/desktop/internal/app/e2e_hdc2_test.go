@@ -69,7 +69,7 @@ func hdc2LoadFixture(t *testing.T) (*hdcFixture, *hdc2Extra) {
 
 func hdc2E2ESetup(t *testing.T, dark bool) (*hdcE2E, *ui.Tester, map[string]*hdcSel) {
 	t.Helper()
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	fx, x := hdc2LoadFixture(t)
 	shotPNG, err := os.ReadFile(filepath.Join("testdata", "hdc2_shot.png"))
 	if err != nil {

@@ -120,10 +120,12 @@ func TestUx72SwitchDropsOpenProject(t *testing.T) {
 		cvLocalPath = old
 		ux39Scope, ux39Loaded = "", false
 		ux72Active, ux72Loaded = "", false
+		ux72LastThreads, ux72LastLoaded = nil, false
 		ux42 = ux42State{}
 	})
 	ux39Scope, ux39Loaded = "", true
 	ux72Active, ux72Loaded = "", true
+	ux72LastThreads, ux72LastLoaded = map[string]string{}, true
 
 	sp := func(s string) *string { return &s }
 	a := &App{unread: map[string]bool{}, states: map[string]*threadState{}, generating: map[string]bool{}, settingsTree: map[string]any{}}
@@ -140,6 +142,9 @@ func TestUx72SwitchDropsOpenProject(t *testing.T) {
 	a.current = "a" // a chat of Proj is open
 	a.sbProjBuild()
 	a.ux72Select(wb)
+	if a.current != "c" {
+		t.Fatalf("workspace B current = %q, want c", a.current)
+	}
 	var got []string
 	for _, i := range a.sbVisible() {
 		got = append(got, a.threads[i].ID)
@@ -154,6 +159,7 @@ func TestUx72SwitchDropsOpenProject(t *testing.T) {
 		}
 	}
 	// A one-off project filter still keeps the open chat in sight.
+	a.current = "a"
 	a.ux39Set("q")
 	got = got[:0]
 	for _, i := range a.sbVisible() {
@@ -464,5 +470,71 @@ func TestNwScopePerWindow(t *testing.T) {
 	second.ux39Set("p") // the same project in both is fine too
 	if first.ux39Active() != "p" || second.ux39Active() != "p" {
 		t.Fatal("both windows on A")
+	}
+}
+
+func TestUx72SwitchRestoresLastThread(t *testing.T) {
+	old := cvLocalPath
+	dir := t.TempDir()
+	cvLocalPath = func() string { return filepath.Join(dir, "ls.json") }
+	t.Cleanup(func() {
+		cvLocalPath = old
+		ux39Scope, ux39Loaded = "", false
+		ux72Active, ux72Loaded = "", false
+		ux72LastThreads, ux72LastLoaded = nil, false
+		ux42 = ux42State{}
+	})
+	ux39Scope, ux39Loaded = "", true
+	ux72Active, ux72Loaded = "", true
+	ux72LastThreads, ux72LastLoaded = map[string]string{}, true
+
+	sp := func(s string) *string { return &s }
+	a := &App{unread: map[string]bool{}, states: map[string]*threadState{}, generating: map[string]bool{}, settingsTree: map[string]any{}}
+	a.sb.workspaces = []api.Workspace{{ID: "p", Name: "ProjA"}, {ID: "q", Name: "ProjB"}}
+	a.threads = []api.Thread{
+		{ID: "a1", Title: "A1", WorkspaceID: sp("p")},
+		{ID: "a2", Title: "A2", WorkspaceID: sp("p")},
+		{ID: "b1", Title: "B1", WorkspaceID: sp("q")},
+		{ID: "b2", Title: "B2", WorkspaceID: sp("q")},
+	}
+	wa := a.ux72Create("WorkA")
+	a.ux72Move("p", wa)
+	wb := a.ux72Create("WorkB")
+	a.ux72Move("q", wb)
+	wc := a.ux72Create("Empty")
+
+	// Open a2 in WorkA, then switch to WorkB (first time -> falls back to b1).
+	a.ux72Select(wa)
+	a.openThread("a2")
+	a.ux72Select(wb)
+	if a.current != "b1" {
+		t.Fatalf("first visit to WorkB: current = %q, want b1", a.current)
+	}
+	a.openThread("b2")
+
+	// Switch back to WorkA -> restores a2.
+	a.ux72Select(wa)
+	if a.current != "a2" {
+		t.Fatalf("return to WorkA: current = %q, want a2", a.current)
+	}
+
+	// Switch to empty workspace -> clears to new chat.
+	a.ux72Select(wc)
+	if a.current != "" {
+		t.Fatalf("empty workspace: current = %q, want empty", a.current)
+	}
+
+	// Simulate restart (reload persisted map) and switch back to WorkB -> restores b2.
+	ux72LastThreads, ux72LastLoaded = nil, false
+	a.ux72Select(wb)
+	if a.current != "b2" {
+		t.Fatalf("persisted WorkB: current = %q, want b2", a.current)
+	}
+
+	// Notification follow opens a1 and switches sidebar to WorkA without overriding a1.
+	a.openThread("a1")
+	a.ntFollowThread("a1")
+	if a.ux72Cur() == nil || a.ux72Cur().ID != wa || a.current != "a1" {
+		t.Fatalf("ntFollowThread: space=%+v current=%q, want WorkA / a1", a.ux72Cur(), a.current)
 	}
 }

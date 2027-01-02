@@ -30,16 +30,9 @@ func TestPhotoSentUpright(t *testing.T) {
 			t.Fatal(err)
 		}
 		upCheck(t, "decoded"+name, img, 480, 640)
-		parts, err := d1CompressSlices(data)
-		if err != nil || len(parts) != 1 {
-			t.Fatal(len(parts), err)
-		}
-		upCheck(t, "sent"+name, decode(parts[0].Data), 480, 640)
-		small, _, err := cmpCompress(data)
-		if err != nil {
+		if thumb, err := cmpThumb(data); err != nil || thumb == nil {
 			t.Fatal(err)
 		}
-		upCheck(t, "appshot"+name, decode(small), 480, 640)
 		flat, err := gwFlatten(data, &gwAnno{cw: 480, ch: 640}, nil)
 		if err != nil {
 			t.Fatal(err)

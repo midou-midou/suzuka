@@ -55,7 +55,7 @@ func leadDetailKid(title, agent, state, reply string, ask any) map[string]any {
 
 func newLeadDetailRig(t *testing.T, p *theme.Palette, dark bool, child map[string]any, says, pr any) *leadDetailRig {
 	t.Helper()
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	g := &leadDetailRig{t: t, post: make(chan func(), 256), child: child, says: says, pr: pr}
 	srv := httptest.NewServer(http.HandlerFunc(g.serve))
 	t.Cleanup(srv.Close)

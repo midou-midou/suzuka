@@ -10,7 +10,7 @@ func TestRenderAndParseLaunchdPlist(t *testing.T) {
 	spec := Spec{
 		Program: "/Applications/Alma & Friends.app/Contents/Resources/alma-server/go/alma-server",
 		Port:    23009,
-		DataDir: "/Users/alice/Library/Application Support/alma",
+		DataDir: "/Users/alice/Library/Application Support/SuzukaData",
 		Env: map[string]string{
 			"HOME":                               "/Users/alice",
 			"ALMA_RESOURCES_PATH":                "/Applications/Alma & Friends.app/Contents/Resources/alma-server/resources",
@@ -18,7 +18,7 @@ func TestRenderAndParseLaunchdPlist(t *testing.T) {
 			"ALMA_NODE_BIN":                      "/Applications/Alma & Friends.app/Contents/Resources/alma-server/runtime/alma-server",
 			"ALMA_NODE_SERVER":                   "/Applications/Alma & Friends.app/Contents/Resources/alma-server/lib/server.mjs",
 			"ALMA_NATIVE_BUNDLE":                 "1",
-			"ALMA_KEYCHAIN_SERVICE":              "com.yetone.alma",
+			"SUZUKA_KEYCHAIN_SERVICE":              "com.midou.suzuka",
 			"PATH":                               "/custom/bin:/opt/homebrew/bin",
 			"ALMA_SAFE_STORAGE_KEY":              "SUPER_SECRET_MUST_NEVER_BE_WRITTEN",
 			"ALMA_SAFE_STORAGE_ELECTRON_KEY":     "ELECTRON_SECRET_MUST_NEVER_BE_WRITTEN",
@@ -53,18 +53,18 @@ func TestRenderAndParseLaunchdPlist(t *testing.T) {
 
 	// Must contain required launchd keys & XML-escaped paths.
 	for _, want := range []string{
-		"<string>com.yetone.alma.server</string>",
+		"<string>com.midou.suzuka.server</string>",
 		"Alma &amp; Friends.app",
 		"<key>RunAtLoad</key>\n\t<true/>",
 		"<key>SuccessfulExit</key>\n\t\t<false/>",
 		"<key>ALMA_DAEMON</key>\n\t\t<string>1</string>",
-		"<key>ALMA_PORT</key>\n\t\t<string>23009</string>",
-		"<key>ALMA_DATA_DIR</key>\n\t\t<string>/Users/alice/Library/Application Support/alma</string>",
+		"<key>SUZUKA_PORT</key>\n\t\t<string>23009</string>",
+		"<key>SUZUKA_DATA_DIR</key>\n\t\t<string>/Users/alice/Library/Application Support/SuzukaData</string>",
 		"<key>ALMA_TOOL_APPROVAL</key>\n\t\t<string>ask</string>",
-		"<key>ALMA_KEYCHAIN_SERVICE</key>\n\t\t<string>com.yetone.alma</string>",
+		"<key>SUZUKA_KEYCHAIN_SERVICE</key>\n\t\t<string>com.midou.suzuka</string>",
 		"/opt/homebrew/bin",
 		"/Users/alice/.local/bin",
-		"/Users/alice/Library/Application Support/alma/logs/daemon.log",
+		"/Users/alice/Library/Application Support/SuzukaData/logs/daemon.log",
 	} {
 		if !strings.Contains(plist, want) {
 			t.Errorf("plist missing %q:\n%s", want, plist)
@@ -82,7 +82,7 @@ func TestRenderAndParseLaunchdPlist(t *testing.T) {
 	if dataDir != spec.DataDir {
 		t.Errorf("parsed dataDir = %q, want %q", dataDir, spec.DataDir)
 	}
-	wantLog := "/Users/alice/Library/Application Support/alma/logs/daemon.log"
+	wantLog := "/Users/alice/Library/Application Support/SuzukaData/logs/daemon.log"
 	if logPath != wantLog {
 		t.Errorf("parsed logPath = %q, want %q", logPath, wantLog)
 	}
@@ -91,8 +91,8 @@ func TestRenderAndParseLaunchdPlist(t *testing.T) {
 func TestRenderAndParseSystemdUnit(t *testing.T) {
 	spec := Spec{
 		Program: "/opt/alma/alma-server/go/alma-server",
-		Port:    23001,
-		DataDir: "/home/alice/.config/alma 100%",
+		Port:    23015,
+		DataDir: "/home/alice/.config/suzuka 100%",
 		Env: map[string]string{
 			"HOME":                  "/home/alice",
 			"ALMA_RESOURCES_PATH":   "/opt/alma/alma-server/resources",
@@ -118,14 +118,14 @@ func TestRenderAndParseSystemdUnit(t *testing.T) {
 		"[Service]",
 		"Type=simple",
 		"\nWorkingDirectory=/home/alice\n",
-		`ExecStart="/opt/alma/alma-server/go/alma-server" "serve" "--daemon" "--port" "23001" "--data-dir" "/home/alice/.config/alma 100%%"`,
+		`ExecStart="/opt/alma/alma-server/go/alma-server" "serve" "--daemon" "--port" "23015" "--data-dir" "/home/alice/.config/suzuka 100%%"`,
 		`Environment="ALMA_DAEMON=1"`,
-		`Environment="ALMA_DATA_DIR=/home/alice/.config/alma 100%%"`,
-		`Environment="ALMA_PORT=23001"`,
+		`Environment="SUZUKA_DATA_DIR=/home/alice/.config/suzuka 100%%"`,
+		`Environment="SUZUKA_PORT=23015"`,
 		"Restart=on-failure",
 		"RestartSec=3",
-		"StandardOutput=append:/home/alice/.config/alma 100%%/logs/daemon.log",
-		"StandardError=append:/home/alice/.config/alma 100%%/logs/daemon.log",
+		"StandardOutput=append:/home/alice/.config/suzuka 100%%/logs/daemon.log",
+		"StandardError=append:/home/alice/.config/suzuka 100%%/logs/daemon.log",
 		"[Install]",
 		"WantedBy=default.target",
 	} {
@@ -142,13 +142,13 @@ func TestRenderAndParseSystemdUnit(t *testing.T) {
 	if prog != spec.Program {
 		t.Errorf("parsed program = %q, want %q", prog, spec.Program)
 	}
-	if port != 23001 {
-		t.Errorf("parsed port = %d, want 23001", port)
+	if port != 23015 {
+		t.Errorf("parsed port = %d, want 23015", port)
 	}
 	if dataDir != spec.DataDir {
 		t.Errorf("parsed dataDir = %q, want %q", dataDir, spec.DataDir)
 	}
-	wantLog := "/home/alice/.config/alma 100%/logs/daemon.log"
+	wantLog := "/home/alice/.config/suzuka 100%/logs/daemon.log"
 	if logPath != wantLog {
 		t.Errorf("parsed logPath = %q, want %q", logPath, wantLog)
 	}
@@ -157,9 +157,9 @@ func TestRenderAndParseSystemdUnit(t *testing.T) {
 func TestRenderSystemdUnitSpecialPaths(t *testing.T) {
 	spec := Spec{
 		Program:    "/opt/alma app/alma-server",
-		Port:       23001,
+		Port:       23015,
 		WorkingDir: "/home/chen y/work 50%/$dir",
-		DataDir:    "/home/chen y/.config/alma $100%",
+		DataDir:    "/home/chen y/.config/suzuka $100%",
 		Env: map[string]string{
 			"HOME": "/home/chen y",
 		},
@@ -172,10 +172,10 @@ func TestRenderSystemdUnitSpecialPaths(t *testing.T) {
 
 	for _, want := range []string{
 		"\nWorkingDirectory=/home/chen y/work 50%%/$dir\n",
-		`ExecStart="/opt/alma app/alma-server" "serve" "--daemon" "--port" "23001" "--data-dir" "/home/chen y/.config/alma $$100%%"`,
-		`Environment="ALMA_DATA_DIR=/home/chen y/.config/alma $100%%"`,
-		"\nStandardOutput=append:/home/chen y/.config/alma $100%%/logs/daemon.log\n",
-		"\nStandardError=append:/home/chen y/.config/alma $100%%/logs/daemon.log\n",
+		`ExecStart="/opt/alma app/alma-server" "serve" "--daemon" "--port" "23015" "--data-dir" "/home/chen y/.config/suzuka $$100%%"`,
+		`Environment="SUZUKA_DATA_DIR=/home/chen y/.config/suzuka $100%%"`,
+		"\nStandardOutput=append:/home/chen y/.config/suzuka $100%%/logs/daemon.log\n",
+		"\nStandardError=append:/home/chen y/.config/suzuka $100%%/logs/daemon.log\n",
 	} {
 		if !strings.Contains(unit, want) {
 			t.Errorf("systemd unit missing %q:\n%s", want, unit)
@@ -189,22 +189,22 @@ func TestRenderSystemdUnitSpecialPaths(t *testing.T) {
 	if prog != spec.Program {
 		t.Errorf("parsed program = %q, want %q", prog, spec.Program)
 	}
-	if port != 23001 {
-		t.Errorf("parsed port = %d, want 23001", port)
+	if port != 23015 {
+		t.Errorf("parsed port = %d, want 23015", port)
 	}
 	if dataDir != spec.DataDir {
 		t.Errorf("parsed dataDir = %q, want %q", dataDir, spec.DataDir)
 	}
-	wantLog := "/home/chen y/.config/alma $100%/logs/daemon.log"
+	wantLog := "/home/chen y/.config/suzuka $100%/logs/daemon.log"
 	if logPath != wantLog {
 		t.Errorf("parsed logPath = %q, want %q", logPath, wantLog)
 	}
 }
 
 func TestParseLaunchctlPrint(t *testing.T) {
-	runningOut := `gui/501/com.yetone.alma.server = {
+	runningOut := `gui/501/com.midou.suzuka.server = {
 	active count = 1
-	path = /Users/alice/Library/LaunchAgents/com.yetone.alma.server.plist
+	path = /Users/alice/Library/LaunchAgents/com.midou.suzuka.server.plist
 	state = running
 	pid = 48123
 }`
@@ -213,7 +213,7 @@ func TestParseLaunchctlPrint(t *testing.T) {
 		t.Fatalf("running: got (%v, %v, %d), want (true, true, 48123)", loaded, running, pid)
 	}
 
-	stoppedOut := `gui/501/com.yetone.alma.server = {
+	stoppedOut := `gui/501/com.midou.suzuka.server = {
 	active count = 0
 	state = not running
 }`

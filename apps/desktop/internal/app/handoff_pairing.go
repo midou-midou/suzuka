@@ -48,7 +48,7 @@ func hoLoopback(host string) bool {
 // access to the owner's running host, never a public share.
 func hoParsePairing(link string) (hoPairing, bool) {
 	u, err := url.Parse(strings.TrimSpace(link))
-	if err != nil || u.Scheme != "alma" || u.Host != "connect" {
+	if err != nil || (u.Scheme != "alma" && u.Scheme != "suzuka") || u.Host != "connect" {
 		return hoPairing{}, false
 	}
 	q := u.Query()
@@ -219,7 +219,7 @@ func hoHostID(code string) string {
 func (s *hoStore) remember(link, label string) (hoHost, error) {
 	p, ok := hoParsePairing(link)
 	if !ok {
-		return hoHost{}, errors.New("Not an end-to-end encrypted Alma pairing link.")
+		return hoHost{}, errors.New("Not an end-to-end encrypted Suzuka pairing link.")
 	}
 	if !s.sealer.available() {
 		return hoHost{}, errors.New("This computer has no OS-level encryption, so the host was not remembered.")

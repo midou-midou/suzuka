@@ -1,11 +1,12 @@
 {
-  "name": "Alma",
-  "identifier": "com.yetone.alma.native",
+  "name": "Suzuka",
+  "identifier": "com.midou.suzuka",
+  "urlSchemes": ["suzuka"],
   "version": "0.1.0",
   "out": "build",
   "macos": {
     "infoPlist": {
-      "NSMicrophoneUsageDescription": "Alma needs access to the microphone for speech-to-text transcription using Whisper.",
+      "NSMicrophoneUsageDescription": "Suzuka needs access to the microphone for speech-to-text transcription using Whisper.",
       "CFBundleDocumentTypes": [
         {
           "CFBundleTypeName": "Folder",

@@ -211,7 +211,7 @@ func updCanRestart(b updBusy) (bool, string) {
 	case b.herdrWorking > 0:
 		return false, "an agent is working"
 	case b.appUsed:
-		return false, "Alma is in use"
+		return false, "Suzuka is in use"
 	case b.inputKnown && b.inputIdle < updIdleInput:
 		return false, "the computer is in use"
 	}

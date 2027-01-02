@@ -13,7 +13,7 @@ import (
 // picked in the sidebar changed the route while the dock's terminal (and
 // the floating composer) stayed on the chat before (Discord: xsw).
 func TestHdsFillFollowsSidebarPick(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	a := New()
 	t.Cleanup(a.Close)
 	a.settingsTree = map[string]any{}

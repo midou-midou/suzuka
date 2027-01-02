@@ -14,7 +14,7 @@ import (
 // The address bar lists the recent pages as it takes the focus, narrows
 // them as an address is typed, and ↓ Enter opens one (Discord: EC).
 func TestBpHistoryAddressBar(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	saved := bpHist
 	defer func() { bpHist = saved }()
 	bpHist = bpHistoryState{loaded: true, list: []bpVisit{

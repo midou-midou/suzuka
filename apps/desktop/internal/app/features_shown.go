@@ -33,8 +33,6 @@ const (
 	featCrystal    = "crystal"
 	featPromptApps = "promptApps"
 	featGallery    = "gallery"
-	featLiveCoding = "liveCoding"
-	featCapture    = "capture"
 	featTimeClues  = "timeClues"
 	featReferences = "references"
 	featGoals      = "goals"
@@ -69,8 +67,6 @@ var featGroups = []featGroup{
 	{"settings.features.more", "More menu", []featItem{
 		{featPromptApps, "promptApps.title", "Prompt Apps"},
 		{featGallery, "gallery.title", "Gallery"},
-		{featLiveCoding, "liveCoding.title", "Live Coding"},
-		{featCapture, "capture.title", "Capture Window"},
 		{featTimeClues, "timeClues.title", "Time clues"},
 		{featReferences, "references.scratch.title", "References"},
 	}},

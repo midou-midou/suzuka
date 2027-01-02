@@ -267,7 +267,7 @@ func (a *App) bgdPicture(c *ui.Context, p *theme.Palette, live bool) {
 				g.Opacity(.42 + .58*g.AnimateWith(bgdLiveKey{}, boolf(live), 280*time.Millisecond, hdcEaseOut))
 				g.Children(func() {
 					ui.Box(c.Key("name")).Padding(2, 6).Radius(5).Background(p.Foreground).Children(func() {
-						ui.Text(c, "Alma").FontSize(9.5).LineHeight(1.25).FontWeight(600).TextColor(p.Card).NoWrap()
+						ui.Text(c, "Suzuka").FontSize(9.5).LineHeight(1.25).FontWeight(600).TextColor(p.Card).NoWrap()
 					})
 					for i := range 2 {
 						ui.Column(c.Key("tab" + strconv.Itoa(i))).Width(46).Height(17).Justify(ui.SpaceBetween).Children(func() {
@@ -297,21 +297,21 @@ func (a *App) bgdBody(c *ui.Context, p *theme.Palette, ts *threadState, id, stat
 	if name == "" {
 		name = T("browserGuide.browser", "your browser")
 	}
-	title, text := T("browserGuide.title", "Let Alma use your browser"), T("browserGuide.lead", "Alma works in a tab group of its own and leaves your tabs alone.")
+	title, text := T("browserGuide.title", "Let Suzuka use your browser"), T("browserGuide.lead", "Suzuka works in a tab group of its own and leaves your tabs alone.")
 	switch {
 	case state == bgdReady:
 		title, text = T("browserGuide.connected", "Connected to {{browser}}", "browser", name), ""
 	case !local:
-		text = T("browserGuide.elsewhere", "Alma is running on another computer. Open it there to add the browser extension.")
+		text = T("browserGuide.elsewhere", "Suzuka is running on another computer. Open it there to add the browser extension.")
 		if h := a.rcHostName(); h != "" {
-			text = T("browserGuide.elsewhereNamed", "Alma is running on {{host}}. Open it there to add the browser extension.", "host", h)
+			text = T("browserGuide.elsewhereNamed", "Suzuka is running on {{host}}. Open it there to add the browser extension.", "host", h)
 		}
 	case state == bgdAway:
 		title = T("browserGuide.awayTitle", "Open {{browser}} to go on", "browser", name)
-		text = T("browserGuide.awayText", "Alma's extension is in it and connects by itself.")
+		text = T("browserGuide.awayText", "Suzuka's extension is in it and connects by itself.")
 	case state == bgdOutdated:
 		title = T("browserGuide.outdatedTitle", "Reload the extension once")
-		text = T("browserGuide.outdatedText", "Press the reload button on Alma's card. After that it updates by itself.")
+		text = T("browserGuide.outdatedText", "Press the reload button on Suzuka's card. After that it updates by itself.")
 	}
 	ui.Column(c.Key("body")).Padding(14, 16, 14, 16).Children(func() {
 		ui.Row(c.Key("head")).Gap(8).AlignItems(ui.Center).Children(func() {
@@ -492,7 +492,7 @@ func bgdSwitchPic(c *ui.Context, p *theme.Palette) {
 // bgdFolder is the extension's folder, to drag onto the page.
 func (a *App) bgdFolder(c *ui.Context, p *theme.Palette, path string) ui.Element {
 	tile := ui.Row(c.Key("tile")).Height(38).Gap(9).Padding(0, 12, 0, 10).Radius(9).Border(1, p.Border).AlignItems(ui.Center).Shrink(0).
-		Cursor(ui.CursorGrab).Tooltip(path).Label(i18n.T("browserGuide.folder", "Alma's extension folder"))
+		Cursor(ui.CursorGrab).Tooltip(path).Label(i18n.T("browserGuide.folder", "Suzuka's extension folder"))
 	bg := p.Card
 	if tile.Hovered() {
 		bg = p.Muted
@@ -547,7 +547,7 @@ func (a *App) bgdPanelOpen() {
 		x, y = wa.X+(wa.Width-bgdPanelW)/2, wa.Y+wa.Height-bgdPanelH-56
 	}
 	w := bgdNewWindow(mygo.WindowOptions{
-		Title: "Alma", X: x, Y: y, Width: bgdPanelW, Height: bgdPanelH,
+		Title: "Suzuka", X: x, Y: y, Width: bgdPanelW, Height: bgdPanelH,
 		Hidden: true, Frameless: true, Transparent: true, BackgroundColor: "#00000000",
 		AlwaysOnTop: true, SkipTaskbar: true, Panel: true, DisableShadow: true,
 		DisableResize: true, DisableMinimize: true, DisableMaximize: true, DisableFullScreen: true,

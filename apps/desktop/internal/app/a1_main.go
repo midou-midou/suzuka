@@ -146,32 +146,15 @@ func (s *a1State) a1SuggDue(lang string, now time.Time) bool {
 // UI language), no retry on error.
 func (a *App) a1SuggFetch() {
 	s := a.a1()
-	cl := a.client
 	lang := czLang()
-	if cl == nil || !s.a1SuggDue(lang, time.Now()) {
+	if !s.a1SuggDue(lang, time.Now()) {
 		return
 	}
-	s.suggLoading, s.suggAt, s.suggLang = true, time.Now(), lang
-	s.suggSeq++
-	seq := s.suggSeq
-	go func() {
-		list, err := cl.A1ActivitySuggestions(a.ctx, false, lang)
-		a.update(func() {
-			if s.suggSeq != seq {
-				return
-			}
-			s.suggLoading = false
-			if err == nil {
-				var keep []string
-				for _, t := range list {
-					if strings.TrimSpace(t) != "" {
-						keep = append(keep, t)
-					}
-				}
-				s.sugg = keep
-			}
-		})
-	}()
+	s.suggAt, s.suggLang = time.Now(), lang
+	s.sugg = []string{
+		i18n.T("chat.planPrompt", "Help me plan a project"),
+		i18n.T("chat.learnPrompt", "Help me learn a new skill"),
+	}
 }
 
 type a1SuggHKey struct{}
@@ -299,7 +282,7 @@ func (a *App) a1SuggPill(c *ui.Context, p *theme.Palette, text string, delay tim
 // a1SubmitSuggestion is handlePillClick: submit(text, {attachments: []}).
 func (a *App) a1SubmitSuggestion(text string) {
 	if a.client == nil || a.socket == nil {
-		a.showToast("Not connected to the Alma server yet")
+		a.showToast("Not connected to the Suzuka server yet")
 		return
 	}
 	if a.cmp.submitting || a.pickModel() == "" || strings.TrimSpace(text) == "" {

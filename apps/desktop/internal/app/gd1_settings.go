@@ -60,7 +60,7 @@ func (a *App) gd1RemoteLaunchFields(c *ui.Context, p *theme.Palette, hostCount i
 		ui.Row(c.Key("gd1-client-only")).AlignItems(ui.Center).Justify(ui.SpaceBetween).Gap(sgRowGapX).Children(func() {
 			ui.Column(c).Shrink(1).MinWidth(0).Children(func() {
 				ui.Text(c, T("remoteHandoff.clientOnly", "Use this computer only as a client")).FontSize(textSm).LineHeight(lhSm).TextColor(p.Foreground).TextAlign(ui.Start)
-				hint := T("remoteHandoff.clientOnlyHint", "Alma here runs no agents or local services and connects straight to a remembered host.")
+				hint := T("remoteHandoff.clientOnlyHint", "Suzuka here runs no agents or local services and connects straight to a remembered host.")
 				if needsHost {
 					hint = T("remoteHandoff.clientOnlyNeedsHost", "Remember a host first.")
 				}
@@ -80,7 +80,7 @@ func (a *App) gd1RemoteLaunchFields(c *ui.Context, p *theme.Palette, hostCount i
 		})
 		if cur.ClientOnly != st.startedClientOnly {
 			ui.Row(c.Key("gd1-restart")).AlignItems(ui.Center).Justify(ui.SpaceBetween).Gap(sgRowGapX).Radius(radiusMd).Background(p.Muted).Padding(sgFieldY, sgListItemPad).Children(func() {
-				ui.Text(c, T("remoteHandoff.restartToApply", "Restart Alma to apply")).FontSize(textXs).LineHeight(lhXs).TextColor(p.MutedForeground).TextAlign(ui.Start)
+				ui.Text(c, T("remoteHandoff.restartToApply", "Restart Suzuka to apply")).FontSize(textXs).LineHeight(lhXs).TextColor(p.MutedForeground).TextAlign(ui.Start)
 				if g5Button(c.Key("gd1-restart-now"), p, g5Btn{v: g5Outline, sm: true}, T("remoteHandoff.restart", "Restart now")).Clicked() {
 					a.gd1Relaunch(gd1Argv()[1:])
 				}
@@ -135,7 +135,7 @@ func (a *App) gd1SaveFields(st *gd1FieldsState, cur gd1RemoteLaunch, patch map[s
 // gd1Notice is RemoteLaunchNotice's toast: the launch could not reach the
 // remembered host and opened this computer's Alma instead.
 func (a *App) gd1Notice(hostID, host, errMsg string, retryFailed bool) {
-	title := i18n.T("remoteHandoff.unreachable", "Couldn’t reach {{host}}, opened this computer’s Alma instead", "host", host)
+	title := i18n.T("remoteHandoff.unreachable", "Couldn’t reach {{host}}, opened this computer’s Suzuka instead", "host", host)
 	if retryFailed {
 		title = i18n.T("remoteHandoff.retryFailed", "Still can’t reach {{host}}", "host", host)
 	}

@@ -96,7 +96,7 @@ func (t *gwmTrail) ensureOverlay() *mygo.Window {
 	}
 	var ov *mygo.Window
 	ov = mygo.NewWindow(mygo.WindowOptions{
-		Title: "Alma", Width: 100, Height: 100, Hidden: true,
+		Title: "Suzuka", Width: 100, Height: 100, Hidden: true,
 		Frameless: true, Transparent: true, DisableResize: true, DisableMove: true,
 		DisableShadow: true, SkipTaskbar: true, DisableFullScreen: true,
 		Content: ui.View(func(c *ui.Context) { t.draw(c) }),

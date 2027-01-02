@@ -537,7 +537,6 @@ func (a *App) provPatch(st *provState, id string, patch map[string]any, local fu
 		a.update(func() {
 			delete(st.updating, id)
 			if err == nil {
-				a.gb1ProvPatched(st, id, patch) // gb1_analytics.go: provider_builtin_activated
 			}
 			if err != nil && onErr != nil {
 				onErr()

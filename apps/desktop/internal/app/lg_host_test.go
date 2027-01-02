@@ -155,7 +155,7 @@ func (f *lgRemoteServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 
 func lgNewRemotePair(t *testing.T, remote *lgRemoteServer) (*App, *App, chan func()) {
 	t.Helper()
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	srv := httptest.NewServer(remote)
 	t.Cleanup(srv.Close)
 

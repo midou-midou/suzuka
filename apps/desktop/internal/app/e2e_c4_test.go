@@ -14,7 +14,7 @@ import (
 // full navigation closing the tab's menu, download toasts, background
 // popups, and the haptics hooks.
 func TestE2EC4Browser(t *testing.T) {
-	t.Setenv("ALMA_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_DATA_DIR", t.TempDir())
 	e := artE2ESetup(t, false)
 	a := e.a
 	e.wait(t, "dock ready", a.artReady)

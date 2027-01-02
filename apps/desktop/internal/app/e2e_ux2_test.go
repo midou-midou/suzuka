@@ -23,7 +23,7 @@ func TestE2EUx2(t *testing.T) {
 	if base == "" {
 		t.Skip("ALMA_E2E_URL not set")
 	}
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	uxDraftPersist = true // the unit tests' init turns it off
 	defer func() { uxDraftPersist = false }()
 	llm := slowLLMN(t, 10)

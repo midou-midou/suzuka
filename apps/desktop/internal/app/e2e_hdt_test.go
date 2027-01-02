@@ -139,7 +139,7 @@ func hdtFakeHost(t *testing.T, f *hdtFixtures, onRPC ...func(method string, para
 // 2x, and the pump that runs its posted work.
 func hdtE2E(t *testing.T, w, h int, view func(a *App, c *ui.Context, p *theme.Palette)) (*App, *pump, *ui.Tester) {
 	theme.RegisterFonts()
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	p := &pump{ch: make(chan func(), 1024)}
 	a := &App{}
 	a.post = p.post

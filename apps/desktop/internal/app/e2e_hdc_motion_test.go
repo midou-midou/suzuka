@@ -48,7 +48,7 @@ func (m *hdcMoE2E) sentKeys() []string {
 // the test feeds it.
 func hdcMoSetup(t *testing.T) *hdcMoE2E {
 	t.Helper()
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	fx := hdcLoadFixture(t)
 	m := &hdcMoE2E{feed: make(chan any, 16)}
 	if err := json.Unmarshal(fx.Chats["p1"], &m.chat); err != nil {

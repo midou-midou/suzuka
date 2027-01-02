@@ -160,7 +160,7 @@ func x4FakeDeb(t *testing.T, dir string) string {
 		{name: "opt/alma/resources", typ: tar.TypeDir, mode: 0o755, mt: 1700000000},
 		{name: "opt/alma/resources/a.txt", typ: tar.TypeReg, mode: 0o644, data: []byte("abc"), mt: 1700000000},
 		{name: "opt/alma/resources/link", typ: tar.TypeSymlink, mode: 0o777, link: "a.txt", mt: 1700000000},
-		{name: "usr/share/applications/alma.desktop", typ: tar.TypeReg, mode: 0o644, data: []byte("[Desktop Entry]\nType=Application\nName=Alma\nExec=/opt/alma/alma\nMimeType=x-scheme-handler/alma;\n"), mt: 1700000000},
+		{name: "usr/share/applications/alma.desktop", typ: tar.TypeReg, mode: 0o644, data: []byte("[Desktop Entry]\nType=Application\nName=Alma\nExec=/opt/alma/alma\nMimeType=x-scheme-handler/suzuka;\n"), mt: 1700000000},
 	}
 	control := []x4Entry{
 		{name: "control", typ: tar.TypeReg, mode: 0o644, data: []byte("Package: alma\nVersion: 1.2.3~beta.1\nArchitecture: amd64\nDescription: Alma\n Alma is a desktop application.\n"), mt: 1700000000},
@@ -205,7 +205,7 @@ func TestX4LinuxPackages(t *testing.T) {
 			if !strings.Contains(got, "Exec=/opt/alma/alma %U\n") {
 				t.Errorf("deb desktop Exec not patched: %q", got)
 			}
-			for _, mime := range []string{"inode/directory;", "text/plain;", "x-scheme-handler/alma;"} {
+			for _, mime := range []string{"inode/directory;", "text/plain;", "x-scheme-handler/suzuka;"} {
 				if !strings.Contains(got, mime) {
 					t.Errorf("deb desktop missing %s: %q", mime, got)
 				}
@@ -283,7 +283,7 @@ func TestX4LinuxPackages(t *testing.T) {
 			if !strings.Contains(f.body, "Exec=/opt/alma/alma %U\n") {
 				t.Errorf("rpm desktop Exec not patched: %q", f.body)
 			}
-			for _, mime := range []string{"inode/directory;", "text/plain;", "x-scheme-handler/alma;"} {
+			for _, mime := range []string{"inode/directory;", "text/plain;", "x-scheme-handler/suzuka;"} {
 				if !strings.Contains(f.body, mime) {
 					t.Errorf("rpm desktop missing %s: %q", mime, f.body)
 				}
@@ -409,12 +409,12 @@ func TestX4UpstreamSeries(t *testing.T) {
 }
 
 func TestX4PatchDesktopEntry(t *testing.T) {
-	in := "[Desktop Entry]\nType=Application\nName=Alma\nExec=alma %U\nIcon=alma\nCategories=Utility;\nTerminal=false\nMimeType=x-scheme-handler/alma;\n"
+	in := "[Desktop Entry]\nType=Application\nName=Alma\nExec=alma %U\nIcon=alma\nCategories=Utility;\nTerminal=false\nMimeType=x-scheme-handler/suzuka;\n"
 	got := x4PatchDesktopEntry(in)
 	if !strings.Contains(got, "Exec=alma %U\n") {
 		t.Fatalf("Exec modified unexpectedly: %q", got)
 	}
-	if !strings.Contains(got, "MimeType=x-scheme-handler/alma;inode/directory;text/plain;\n") {
+	if !strings.Contains(got, "MimeType=x-scheme-handler/suzuka;inode/directory;text/plain;\n") {
 		t.Fatalf("MimeType = %q", got)
 	}
 	// Idempotent: patching twice never duplicates entries or %U.
@@ -428,7 +428,7 @@ func TestX4PatchDesktopEntry(t *testing.T) {
 	if !strings.Contains(patched, "Exec=/opt/alma/alma %U\n") {
 		t.Fatalf("main Exec missing %%U: %q", patched)
 	}
-	if !strings.Contains(patched, "MimeType=inode/directory;text/plain;x-scheme-handler/alma;\n") {
+	if !strings.Contains(patched, "MimeType=inode/directory;text/plain;x-scheme-handler/suzuka;\n") {
 		t.Fatalf("missing inserted MimeType: %q", patched)
 	}
 	if !strings.Contains(patched, "[Desktop Action New]\nName=New\nExec=/opt/alma/alma --new\n") {
@@ -438,7 +438,7 @@ func TestX4PatchDesktopEntry(t *testing.T) {
 	// Directory helper updates *.desktop in place.
 	dir := t.TempDir()
 	p := filepath.Join(dir, "alma.desktop")
-	x4Write(t, p, "[Desktop Entry]\nExec=alma\nMimeType=x-scheme-handler/alma;\n")
+	x4Write(t, p, "[Desktop Entry]\nExec=alma\nMimeType=x-scheme-handler/suzuka;\n")
 	if err := x4PatchDesktopFilesInDir(dir); err != nil {
 		t.Fatal(err)
 	}

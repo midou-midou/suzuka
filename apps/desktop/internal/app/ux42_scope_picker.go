@@ -65,7 +65,9 @@ func (a *App) ux42Projects(q string) []*api.Workspace {
 func (a *App) ux42Pick(id string, shift bool) {
 	switch {
 	case id == "":
+		a.ux72RememberCurrent()
 		a.ux39SetAll(nil)
+		a.ux72SyncThread()
 	case id == "+new":
 		ux42.editing, ux42.edit, ux42.editFocused = "+new", "", false
 		return
@@ -88,7 +90,9 @@ func (a *App) ux42Pick(id string, shift bool) {
 		a.ux39SetAll(out)
 		return
 	default:
+		a.ux72RememberCurrent()
 		a.ux39SetAll([]string{id})
+		a.ux72SyncThread()
 	}
 	ux42.open = false
 }
@@ -132,28 +136,45 @@ func (a *App) ux42Label() string {
 	return i18n.T("sidebar.contextMenu.projectsCount", "{{count}} projects", "count", fmt.Sprint(len(sc)))
 }
 
-// ux42Filter is the footer's trigger and its list.
+const ux42TriggerMaxW float32 = 112
+
+// ux42Filter is the host bar's workspace/project trigger and its list.
 func (a *App) ux42Filter(c *ui.Context, p *theme.Palette) {
 	label := a.ux42Label()
 	if label == "" && len(a.ux42Projects("")) < 2 && len(a.ux72Spaces()) == 0 && !ux42.open {
 		return
 	}
 	title := i18n.T("sidebar.contextMenu.spaceTitle", "Workspaces and projects")
-	ui.Box(c).Width(4.875).Shrink(0)
-	b := ui.ButtonBase(c.Key("ux42-trigger")).Shrink(0).Gap(4.875).AlignItems(ui.Center).Label(title).Tooltip(title)
+	tip := title
+	if sp := a.ux72Cur(); sp != nil && sp.Name != "" {
+		tip = sp.Name
+	} else if label != "" {
+		tip = label
+	}
+	b := ui.ButtonBase(c.Key("ux42-trigger")).MinWidth(0).Gap(4.875).AlignItems(ui.Center).Label(title).Tooltip(tip)
 	if label != "" {
 		icon := luFolderTree
 		if a.ux72Cur() != nil {
 			icon = luLayers
 		}
-		a.sbmoPillLook(c, p, b, icon, label)
+		bg, fg := p.Foreground.Alpha(0.05), p.MutedForeground.Alpha(0.8)
+		if b.Hovered() || ux42.open {
+			bg, fg = p.Foreground.Alpha(0.08), p.Foreground
+		}
+		b.MaxWidth(ux42TriggerMaxW).Shrink(1).Padding(3.25, 8.125).Radius(999).Background(bg).Clip().Transition(colorFade(hoverDuration))
+		fg = fadeColor(b, fgKey{}, fg, hoverDuration)
+		b.Children(func() {
+			ui.Icon(c, icon).Size(12, 12).TextColor(fg).Shrink(0)
+			ui.Text(c, label).FontSize(11).FontWeight(500).LetterSpacing(0.11).LineHeight(lhXs).TextColor(fg).
+				MinWidth(0).Shrink(1).MaxLines(1).Ellipsis("…")
+		})
 	} else {
 		fg := p.MutedForeground.Alpha(0.8)
 		if b.Hovered() || ux42.open {
 			fg = p.Foreground
 			b.Background(p.Foreground.Alpha(0.08))
 		}
-		b.Size(22.75, 22.75).Radius(999).Justify(ui.Center).Transition(colorFade(hoverDuration)).Children(func() {
+		b.Shrink(0).Size(22.75, 22.75).Radius(999).Justify(ui.Center).Transition(colorFade(hoverDuration)).Children(func() {
 			ui.Icon(c, luLayers).Size(12, 12).TextColor(fg)
 		})
 	}
@@ -214,9 +235,10 @@ func (a *App) ux42Popover(c *ui.Context, p *theme.Palette, trig ui.Element) {
 	}
 	unread := a.ux42Unread()
 	ui.PopoverBase(c, trig, &shown, func(panel ui.Element) {
-		panel.Margin(0, 0, 4, 0)
+		panel.AttachTo(trig, ui.AnchorBottomEnd, ui.AnchorTopEnd)
+		panel.Margin(3.25, 0, 0, 0)
 		popShadow(panel.Width(234).Radius(radiusMd).Clip().Background(p.Popover).Border(1, p.Border), p)
-		st.pres.radix(panel, open, 0, slide, 0, 1)
+		st.pres.radix(panel, open, 0, -slide, 1, 0)
 		panel.Children(func() {
 			ui.Row(c).Padding(0, 9.75).AlignItems(ui.Center).BorderWidth(0, 0, 1, 0).BorderColor(p.Border).Children(func() {
 				ui.Icon(c, luSearch).Size(13, 13).Shrink(0).TextColor(p.Foreground).Opacity(0.5)

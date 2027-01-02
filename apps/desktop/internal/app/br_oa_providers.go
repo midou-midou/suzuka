@@ -170,7 +170,7 @@ func (a *App) brOaProviderAuth(c *ui.Context, p *theme.Palette, st *provState, p
 func (a *App) brOaLegacy(c *ui.Context, p *theme.Palette, st *provState, prov *api.ProvConfig, typ string) {
 	ui.Column(c.Key("br-oa-legacy")).Gap(sgIconX).Children(func() {
 		a.provOAuthStub(c, p, st, prov, typ)
-		provHintText(c, p, "Signing in needs a newer Alma server (oauth sign-in routes).")
+		provHintText(c, p, "Signing in needs a newer Suzuka server (oauth sign-in routes).")
 	})
 }
 

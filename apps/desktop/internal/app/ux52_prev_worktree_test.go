@@ -14,8 +14,8 @@ import (
 // ⌘⇧L's worktree is the one worked in last, in the open chat's project,
 // other than the open chat's own.
 func TestUx52PrevWorktree(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
-	t.Setenv("ALMA_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_DATA_DIR", t.TempDir())
 	a, _ := liveApp()
 	sp := func(s string) *string { return &s }
 	a.sb.workspaces = []api.Workspace{

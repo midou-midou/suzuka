@@ -69,7 +69,7 @@ func TestChatSendingFirstMessageOfANewChat(t *testing.T) {
 // A new chat's first message as Claude Code writes it down: a paste in tags,
 // pictures by number instead of by path.
 func TestChatSendingFirstMessageReworded(t *testing.T) {
-	path := `"/Users/y/Library/Application Support/alma/herdr/uploads/20261219-122725-bb5f939c.png"`
+	path := `"/Users/y/Library/Application Support/SuzukaData/herdr/uploads/20261219-122725-bb5f939c.png"`
 	for _, c := range []struct{ sent, said string }{
 		{"please merge\n\nhttps://github.com/a/b/pull/42", `<pasted_content id=\"cb24\">\nplease merge\n\nhttps://github.com/a/b/pull/42\n</pasted_content id=\"cb24\">`},
 		{path + " /home/y/alma/herdr/uploads/1/b.JPG", "[Image #1] [Image #2]"},

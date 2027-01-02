@@ -24,7 +24,7 @@ func TestHdsSwitcherTrack(t *testing.T) {
 	}
 	for _, on := range []bool{false, true} {
 		for _, dark := range []bool{false, true} {
-			t.Setenv("ALMA_NATIVE_PREFS", t.TempDir()+"/ui-prefs.json")
+			t.Setenv("SUZUKA_NATIVE_PREFS", t.TempDir()+"/ui-prefs.json")
 			a := New()
 			a.hds.reg = herdr.NewRegistry("http://127.0.0.1:1", hdmRemote(), hdsPrefs{})
 			a.settingsTree = map[string]any{"ui": map[string]any{"sidebarSwitcherTrack": on}}
@@ -75,7 +75,7 @@ func TestHdsSwitcherTrack(t *testing.T) {
 // keep sharing the width in thirds.
 func TestHdsSwitcherHugsLeft(t *testing.T) {
 	for _, on := range []bool{false, true} {
-		t.Setenv("ALMA_NATIVE_PREFS", t.TempDir()+"/ui-prefs.json")
+		t.Setenv("SUZUKA_NATIVE_PREFS", t.TempDir()+"/ui-prefs.json")
 		hdsNoOtherComputer(t)
 		a := New()
 		a.hds.reg = herdr.NewRegistry("http://127.0.0.1:1", hdmRemote(), hdsPrefs{})
@@ -130,7 +130,7 @@ func hdsNoOtherComputer(t *testing.T) {
 // computer is added; Herdr off as well, Alma alone has no toggle at all.
 func TestHdsDesktopTabNeedsAnotherComputer(t *testing.T) {
 	hdsNoOtherComputer(t)
-	t.Setenv("ALMA_NATIVE_PREFS", t.TempDir()+"/ui-prefs.json")
+	t.Setenv("SUZUKA_NATIVE_PREFS", t.TempDir()+"/ui-prefs.json")
 	a := New()
 	defer a.Close()
 	a.hds.reg = herdr.NewRegistry("http://127.0.0.1:1", hdmRemote(), hdsPrefs{})
@@ -161,7 +161,7 @@ func TestHdsDesktopTabNeedsAnotherComputer(t *testing.T) {
 // each from its left edge, and the thumb covers the half shown.
 func TestHdsTwoTabsShareTheRow(t *testing.T) {
 	hdsNoOtherComputer(t)
-	t.Setenv("ALMA_NATIVE_PREFS", t.TempDir()+"/ui-prefs.json")
+	t.Setenv("SUZUKA_NATIVE_PREFS", t.TempDir()+"/ui-prefs.json")
 	a := New()
 	defer a.Close()
 	a.hds.reg = herdr.NewRegistry("http://127.0.0.1:1", hdmRemote(), hdsPrefs{})
@@ -214,7 +214,7 @@ func TestHdsSwitcherTrackKeepsWords(t *testing.T) {
 		t.Fatalf("Alex's 232pt sidebar: short %v, sum %v; want a short third and room for all", short, sum)
 	}
 	for _, w := range []int{240, 300} {
-		t.Setenv("ALMA_NATIVE_PREFS", t.TempDir()+"/ui-prefs.json")
+		t.Setenv("SUZUKA_NATIVE_PREFS", t.TempDir()+"/ui-prefs.json")
 		a := New()
 		a.hds.reg = herdr.NewRegistry("http://127.0.0.1:1", hdmRemote(), hdsPrefs{})
 		a.settingsTree = map[string]any{"ui": map[string]any{"sidebarSwitcherTrack": true}}

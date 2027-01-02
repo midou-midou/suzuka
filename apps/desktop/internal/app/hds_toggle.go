@@ -126,7 +126,7 @@ func (a *App) hdsToggle(c *ui.Context, p *theme.Palette, top float32) {
 			gw = a.hds.togW
 		}
 		segs := []hdsSegDef{
-			{hdsSideAlma, "Alma", "Alma", hdsAlmaIcon(), nil, almaUnread},
+			{hdsSideAlma, "Suzuka", "Suzuka", hdsAlmaIcon(), nil, almaUnread},
 			{hdsSideHerdr, "Herdr", "Herdr", hdsBitmapSource(hdsHerdrBM), nil, waiting},
 		}
 		// hds_off.go: Use Alma only drops Herdr's tab, Herdr only Alma's.

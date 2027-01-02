@@ -1,7 +1,6 @@
 package app
 
 import (
-	"strings"
 	"testing"
 
 	"suzuka/apps/desktop/internal/herdr"
@@ -48,12 +47,5 @@ func TestWinMacGates(t *testing.T) {
 	if k := hdtSimLocalKey("darwin", herdr.KeyPress{Ctrl: true, Code: "KeyS"}); hdtSimShortcut(k, false) != "" {
 		t.Error("⌃S on macOS took Screenshot")
 	}
-	for _, goos := range []string{"windows", "linux"} {
-		if h := activitySensitiveAppsHint(goos); strings.Contains(h, "bundle") {
-			t.Errorf("%s sensitive-apps hint names bundle IDs: %q", goos, h)
-		}
-		if strings.Contains(activitySensitiveAppsPlaceholder(goos), "com.apple") {
-			t.Errorf("%s placeholder is macOS bundle IDs", goos)
-		}
-	}
+
 }

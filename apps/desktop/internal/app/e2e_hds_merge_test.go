@@ -26,7 +26,7 @@ func TestE2EHdsMerge(t *testing.T) {
 	if base == "" {
 		t.Skip("ALMA_E2E_URL not set")
 	}
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	cl := api.NewClient(base)
 	ctx := context.Background()
 	set := func(on bool) {

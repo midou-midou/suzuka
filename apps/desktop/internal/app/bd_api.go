@@ -48,7 +48,7 @@ type bdBoard struct {
 	Parallel    int      `json:"parallel"`
 	Pause       string   `json:"pause"`                // hours auto-run starts nothing, "14:00-18:00, 20:00-02:00"
 	ArchiveDone bool     `json:"archiveDone"`          // a card moved to Done has its chat archived
-	ProjectDir  string   `json:"projectDir,omitempty"` // the project folder whose .alma/boards.json keeps it; "" = Alma's own file
+	ProjectDir  string   `json:"projectDir,omitempty"` // the project folder whose .suzuka/boards.json keeps it; "" = Alma's own file
 	Counts      bdCounts `json:"counts"`
 
 	Issues      *bdIssues    `json:"issues,omitempty"`      // its repo's issues come in as cards (bd_issues.go); nil = off

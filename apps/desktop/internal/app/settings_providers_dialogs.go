@@ -251,7 +251,6 @@ func (a *App) provCreateCustom(st *provState) {
 				a.showError(err.Error())
 				return
 			}
-			a.gb1Track("provider_custom_added", map[string]any{"provider_name": body["name"]}) // gb1_analytics.go
 			*d = provCustomDlg{apiFormat: "openai-chat", pres: d.pres}
 			if pr != nil {
 				st.active = pr.ID

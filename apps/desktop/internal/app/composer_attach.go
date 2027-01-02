@@ -1,12 +1,11 @@
 package app
 
 import (
-	"bytes"
 	"fmt"
 	"image"
 	"image/draw"
-	_ "image/gif" // decoders compressAndUploadImage's <img> reads
-	"image/jpeg"
+	_ "image/gif"
+	_ "image/jpeg"
 	_ "image/png"
 	"log"
 	"mime"
@@ -29,7 +28,7 @@ import (
 // PromptInputTextarea's image paste, and PromptInputAttachments' chips
 // (src/components/ai-elements/prompt-input.tsx).
 
-const cmpMaxBytes = 10 << 20 // DEFAULT_MAX_SIZE_MB
+const cmpMaxBytes = 50 << 20 // matches server /api/attachments/image 50MB limit
 
 // cmpMediaType is getFileMediaType: the type by extension.
 func cmpMediaType(name string) string {
@@ -112,14 +111,14 @@ func (a *App) cmpAddPath(key, path string) {
 	if st.IsDir() {
 		// A folder is no attachment: its path goes into the message, for the
 		// agent to work in (Discord: ivan_lu). It was dropped without a word.
-		if !a.rcRemote() && !webFileUI {
+		if !a.rcRemote() {
 			a.update(func() { a.draft[key] = cmpDraftWithPath(a.draft[key], path) })
 		}
 		return
 	}
 	mt := cmpMediaType(name)
-	if !cmpBitmap(mt) && (a.rcRemote() || webFileUI) {
-		a.rcAttachFile(key, path, name, mt, st.Size()) // remote chat or browser tab (rc_files.go)
+	if !cmpBitmap(mt) && a.rcRemote() {
+		a.rcAttachFile(key, path, name, mt, st.Size()) // remote chat (rc_files.go)
 		return
 	}
 	if !cmpBitmap(mt) {
@@ -129,7 +128,7 @@ func (a *App) cmpAddPath(key, path string) {
 		return
 	}
 	if st.Size() > cmpMaxBytes {
-		a.update(func() { a.showError(fmt.Sprintf("File %q exceeds 10MB limit", name)) })
+		a.update(func() { a.showError(fmt.Sprintf("File %q exceeds 50MB limit", name)) })
 		return
 	}
 	data, err := os.ReadFile(path)
@@ -137,13 +136,11 @@ func (a *App) cmpAddPath(key, path string) {
 		a.update(func() { a.showError(fmt.Sprintf("Failed to attach %q. Please try again.", name)) })
 		return
 	}
-	a.cmpAddImage(key, name, data, "image/jpeg", st.Size())
+	a.cmpAddImage(key, name, data, mt, st.Size())
 }
 
-// cmpAddImage is compressAndUploadImage: down to 2000×2000 at most (a
-// long image as 1024×1536 slices, d1_image_slices.go), JPEG at 0.9, uploaded to the attachment cache; the chip shows the result.
-// mediaType is what the draft records (a drop says image/jpeg, a paste
-// keeps the clipboard's type).
+// cmpAddImage uploads the image at its original resolution without compression
+// or slicing, generating only an 80px thumbnail for the composer chip.
 func (a *App) cmpAddImage(key, name string, data []byte, mediaType string, size int64) {
 	cl := a.client
 	if cl == nil {
@@ -161,53 +158,39 @@ func (a *App) cmpAddImage(key, name string, data []byte, mediaType string, size 
 		})
 	}
 	go func() {
-		// d1_image_slices.go (ecab774a): a long image is cut into readable
-		// slices, attached in order; one slice keeps the original name.
 		data, mt := data, mediaType
 		if !imgDecodable(data) { // ux_heic.go: HEIC, AVIF…
 			if j, err := osTranscodeJPEG(data); err == nil {
 				data, mt = j, "image/jpeg"
 			}
 		}
-		parts, err := d1CompressSlices(data)
+		thumb, err := cmpThumb(data)
 		if err != nil {
 			fail() // not an image it can read: retrying would not help
 			return
 		}
-		a.cmpUploadParts(cl, key, &ph, name, mt, size, parts)
+		if mt == "" || mt == "application/octet-stream" {
+			mt = cmpMediaType(name)
+		}
+		a.cmpUploadImage(cl, key, &ph, name, mt, int64(len(data)), data, thumb)
 	}()
 }
 
-// cmpUploadParts uploads an image's compressed parts and puts them where
-// its chip *php is (read on the UI thread only); when one fails, the chip stays, marked, and a click on
-// it uploads again (ux_attretry.go).
-func (a *App) cmpUploadParts(cl *api.Client, key string, php **cmpAtt, name, mt string, size int64, parts []d1ImagePart) {
-	// A long image cut in parts stays one chip (Lifesign took two chips for
-	// one paste attached twice): the parts go out in its place on send.
-	at := &cmpAtt{name: name, mediaType: mt, size: size}
-	for i, part := range parts {
-		up, err := cl.CmpUploadImage(a.ctx, part.Data, part.MediaType)
-		if err != nil {
-			a.update(func() {
-				ph := *php
-				a.attUploadFailed(key, ph, name, parts, func() { a.cmpUploadParts(cl, key, &ph, name, mt, size, parts) })
-			})
-			return
-		}
-		if i == 0 {
-			at.dataURL = up.URL
-			if len(parts) == 1 {
-				// What was uploaded: JPEG, or PNG for a transparent image.
-				at.mediaType = part.MediaType
-			}
-			if part.Thumb != nil {
-				at.thumb = ui.NewBitmap(part.Thumb)
-			}
-		}
-		if len(parts) > 1 {
-			at.mediaType = parts[0].MediaType
-			at.slices = append(at.slices, cmpSlice{name: d1SliceName(name, i, len(parts), part.MediaType), url: up.URL, mediaType: part.MediaType})
-		}
+// cmpUploadImage uploads the original image bytes and puts them where
+// its chip *php is (read on the UI thread only); when it fails, the chip stays,
+// marked, and a click on it uploads again (ux_attretry.go).
+func (a *App) cmpUploadImage(cl *api.Client, key string, php **cmpAtt, name, mt string, size int64, data []byte, thumb image.Image) {
+	up, err := cl.CmpUploadImage(a.ctx, data, mt)
+	if err != nil {
+		a.update(func() {
+			ph := *php
+			a.attUploadFailed(key, ph, name, thumb, func() { a.cmpUploadImage(cl, key, &ph, name, mt, size, data, thumb) })
+		})
+		return
+	}
+	at := &cmpAtt{name: name, mediaType: mt, size: size, dataURL: up.URL}
+	if thumb != nil {
+		at.thumb = ui.NewBitmap(thumb)
 	}
 	atts := []*cmpAtt{at}
 	a.update(func() {
@@ -246,38 +229,27 @@ func (a *App) cmpRemoveAtt(key, id string) {
 	a.ux24Landed(key) // ux24_upload.go: the last upload taken out
 }
 
-// cmpCompress scales an image into 1024×1024 (aspect kept, box filter as
-// canvas drawImage's smoothing approximates) and encodes JPEG q80; it
-// also returns a 80px thumbnail for the chip (size-10 at 2x).
-func cmpCompress(data []byte) ([]byte, image.Image, error) {
+// cmpThumb decodes an image (honoring EXIF orientation) and returns an 80px
+// centered square thumbnail for the composer attachment chip.
+func cmpThumb(data []byte) (image.Image, error) {
 	src, _, err := ui.DecodeUpright(data)
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 	b := src.Bounds()
 	w, h := b.Dx(), b.Dy()
 	if w <= 0 || h <= 0 {
-		return nil, nil, fmt.Errorf("empty image")
+		return nil, fmt.Errorf("empty image")
 	}
-	nw, nh := w, h
-	if nw > 1024 || nh > 1024 {
-		if w >= h {
-			nw, nh = 1024, max(1, h*1024/w)
-		} else {
-			nw, nh = max(1, w*1024/h), 1024
-		}
+	side := min(w, h)
+	x0, y0 := b.Min.X+(w-side)/2, b.Min.Y+(h-side)/2
+	sq := src
+	if si, ok := src.(interface {
+		SubImage(image.Rectangle) image.Image
+	}); ok {
+		sq = si.SubImage(image.Rect(x0, y0, x0+side, y0+side))
 	}
-	scaled := cmpScale(src, nw, nh)
-	var buf bytes.Buffer
-	if err := jpeg.Encode(&buf, scaled, &jpeg.Options{Quality: 80}); err != nil {
-		return nil, nil, err
-	}
-	// object-cover thumbnail: the centered square, 80px.
-	side := min(nw, nh)
-	x0, y0 := (nw-side)/2, (nh-side)/2
-	sq := scaled.SubImage(image.Rect(x0, y0, x0+side, y0+side))
-	thumb := cmpScale(sq, min(80, side), min(80, side))
-	return buf.Bytes(), thumb, nil
+	return cmpScale(sq, min(80, side), min(80, side)), nil
 }
 
 // cmpScale is an area-average resize into an RGBA of nw×nh.

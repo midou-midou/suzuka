@@ -113,15 +113,15 @@ func TestSettingsDaemonToggleOnAndOffHandoff(t *testing.T) {
 			return []string{"ALMA_SAFE_STORAGE_KEY=mock"}
 		},
 		appVersion:      func() string { return "0.4.2752" },
-		keychainService: func() string { return "com.yetone.alma" },
+		keychainService: func() string { return "com.midou.suzuka" },
 		buildSpec: func(p int, appVersion, keychainService string) (daemon.Spec, error) {
 			return daemon.Spec{
 				Program: "/Applications/Alma.app/Contents/Resources/alma-server/go/alma-server",
 				Port:    p,
-				DataDir: "/Users/test/Library/Application Support/alma",
+				DataDir: "/Users/test/Library/Application Support/SuzukaData",
 				Env: map[string]string{
 					"ALMA_VERSION":          appVersion,
-					"ALMA_KEYCHAIN_SERVICE": keychainService,
+					"SUZUKA_KEYCHAIN_SERVICE": keychainService,
 				},
 			}, nil
 		},
@@ -214,7 +214,7 @@ func TestSettingsDaemonEnableRollbackOnFailure(t *testing.T) {
 		checkAvailable:       func() error { return nil },
 		ensureSafeStorageKey: func() []string { return nil },
 		appVersion:           func() string { return "0.4.2752" },
-		keychainService:      func() string { return "com.yetone.alma" },
+		keychainService:      func() string { return "com.midou.suzuka" },
 		buildSpec: func(p int, appVersion, keychainService string) (daemon.Spec, error) {
 			return daemon.Spec{Program: "/Applications/Alma.app/alma-server", Port: p}, nil
 		},

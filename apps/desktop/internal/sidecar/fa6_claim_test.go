@@ -13,8 +13,8 @@ import (
 	"time"
 )
 
-// X: DgdOahd58462: with port 23001 held by a server that did not answer,
-// the app started its own, which moved up a port, and waited on 23001 for
+// X: DgdOahd58462: with port 23015 held by a server that did not answer,
+// the app started its own, which moved up a port, and waited on 23015 for
 // as long as the other lived: a spinner until a reboot.
 
 // fa6StartBound is StartWith that must return within d.
@@ -47,7 +47,7 @@ func fa6StartBound(t *testing.T, d time.Duration, opts Options) *Server {
 func fa6Stray(t *testing.T, exe string, port int, env ...string) (*exec.Cmd, <-chan struct{}) {
 	t.Helper()
 	cmd := exec.Command(exe)
-	cmd.Env = append(append(os.Environ(), "SIDECAR_FAKE_SERVER=1", "ALMA_PORT="+strconv.Itoa(port)), env...)
+	cmd.Env = append(append(os.Environ(), "SIDECAR_FAKE_SERVER=1", "SUZUKA_PORT="+strconv.Itoa(port)), env...)
 	if err := cmd.Start(); err != nil {
 		t.Fatal(err)
 	}

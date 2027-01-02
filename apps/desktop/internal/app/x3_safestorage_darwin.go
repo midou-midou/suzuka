@@ -38,7 +38,7 @@ func x3SafeStorageGCMKey(string) ([]byte, error) { return nil, errors.ErrUnsuppo
 
 // x3SafeStorageCBCKey is Electron Alma's safeStorage key, from the login
 // Keychain's "alma Safe Storage" item (account "alma Key"), read in this
-// process: the app has Electron Alma's identity (com.yetone.alma, the same
+// process: the app has Electron Alma's identity (com.midou.suzuka, the same
 // team), so the item's access list lets it in without /usr/bin/security's
 // prompt; where macOS still asks, it asks for Alma.
 func x3SafeStorageCBCKey() ([]byte, error) {

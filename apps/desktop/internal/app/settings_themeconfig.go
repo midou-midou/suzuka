@@ -147,7 +147,7 @@ func (a *App) tcEnsureSelectedCustoms(tree map[string]any) {
 // window forward so the user can describe the theme they want to design.
 func (a *App) tcCreateWithAI() {
 	prompt := i18n.T("settings.themeConfig.createWithAIPrompt",
-		"Use the theme-creator skill to guide me step by step through creating a custom Alma theme.")
+		"Use the theme-creator skill to guide me step by step through creating a custom Suzuka theme.")
 	if a.draft == nil {
 		a.draft = map[string]string{}
 	}

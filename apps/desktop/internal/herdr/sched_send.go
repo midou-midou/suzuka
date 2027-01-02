@@ -19,7 +19,7 @@ import (
 
 // ErrScheduledSendOld is the answer of a host whose Alma has no
 // scheduled send yet (HTTP 404).
-var ErrScheduledSendOld = &ChatAgentError{Msg: "Update Alma on that computer to schedule a send.", Code: "not_found"}
+var ErrScheduledSendOld = &ChatAgentError{Msg: "Update Suzuka on that computer to schedule a send.", Code: "not_found"}
 
 // ScheduledSendBody is the PUT body: text goes out at at (a time already
 // past sends as soon as the agent is idle, which is Send now).

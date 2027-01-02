@@ -561,7 +561,7 @@ func (a *App) hdsArchivePreviewBody(c *ui.Context, p *theme.Palette, sel hdsSel,
 
 func hdsArchivePreviewUnavailMsg(phase, code string) string {
 	if phase == "outdated" {
-		return i18n.T("herdr.archive.previewOutdated", "Update Alma on that computer to preview past chats.")
+		return i18n.T("herdr.archive.previewOutdated", "Update Suzuka on that computer to preview past chats.")
 	}
 	if code == "not_found" {
 		return i18n.T("herdr.archive.previewNotFound", "This archived chat is no longer in the list.")

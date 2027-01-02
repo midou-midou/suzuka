@@ -40,7 +40,7 @@ func TestInteractionFrames(t *testing.T) {
 	if os.Getenv("MYGO_PERF") == "" || os.Getenv("MYGO_FRAME_STATS") != "all" {
 		t.Skip("MYGO_PERF=1 MYGO_FRAME_STATS=all not set")
 	}
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	fl := &frLog{}
 	log.SetOutput(fl)
 	defer log.SetOutput(os.Stderr)

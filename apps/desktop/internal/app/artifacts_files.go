@@ -471,7 +471,7 @@ func (a *App) artWorkspaceIsRemote(s *artState) bool {
 // download a local copy via artSide(s); SSH remote workspaces on a local
 // backend have no local path to open.
 func (a *App) artCanReveal(s *artState) bool {
-	return !webFileUI && (!a.artWorkspaceIsRemote(s) || a.artSide(s).remote)
+	return !a.artWorkspaceIsRemote(s) || a.artSide(s).remote
 }
 
 // artPathIsDir reports whether path is already known to be a directory
@@ -575,7 +575,7 @@ func (a *App) artOpenPending(s *artState) {
 	a.w5ArtAfterReveal(s, raw) // w5_resources.go: an end card's preview folds the explorer
 	if st.view.path == p && !st.view.missing && !st.editing {
 		// A link opens what the file holds now. The open one was kept: a
-		// file outside the workspace (~/.config/alma/MEMORY.md) has no
+		// file outside the workspace (~/.config/suzuka/MEMORY.md) has no
 		// watcher, and after the AI changed it and took the change back
 		// its link still showed the version first read (Discord: 南京最清纯).
 		st.selected = p

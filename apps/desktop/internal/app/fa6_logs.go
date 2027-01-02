@@ -33,7 +33,7 @@ var (
 
 // fa6UserData is Electron's userData, which the server's data shares.
 func fa6UserData() string {
-	if d := os.Getenv("ALMA_DATA_DIR"); d != "" {
+	if d := os.Getenv("SUZUKA_DATA_DIR"); d != "" {
 		return d
 	}
 	return x3ElectronUserData()
@@ -124,6 +124,12 @@ func fa6OpenLogs() {
 // the instance that holds the lock. ALMA_FA6_NO_LOGFILE=1 keeps the console
 // only.
 func Fa6Logs() {
+	if os.Getenv("SUZUKA_DEV_LOGS") == "1" {
+		// Development diagnostics go to the terminal only.
+		log.SetOutput(os.Stderr)
+		mygo.SetNativeLog(fa6NativeLog(""))
+		return
+	}
 	dir := fa6UserData()
 	if dir == "" || os.Getenv("ALMA_FA6_NO_LOGFILE") == "1" {
 		mygo.SetNativeLog(fa6NativeLog(""))

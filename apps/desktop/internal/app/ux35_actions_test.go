@@ -38,7 +38,7 @@ func TestUx35Detect(t *testing.T) {
 }
 
 func TestUx35SaveDelete(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	const p = "/proj"
 	if ux35Save(p, -1, "x", "  ") {
 		t.Fatal("saved an action with no command")

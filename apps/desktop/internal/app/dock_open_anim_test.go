@@ -114,7 +114,7 @@ func TestDockContentDoesNotReflowWhileClosing(t *testing.T) {
 // A dock whose saved tab no longer exists (Tools, removed) opens on its
 // default tab rather than on an empty body.
 func TestArtSavedTabDropsRemovedTab(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", t.TempDir()+"/ui-prefs.json")
+	t.Setenv("SUZUKA_NATIVE_PREFS", t.TempDir()+"/ui-prefs.json")
 	artSaveTab("ws-old", "tools")
 	if got := artSavedTab("ws-old"); got != "" {
 		t.Errorf("saved removed tab read back as %q, want none", got)

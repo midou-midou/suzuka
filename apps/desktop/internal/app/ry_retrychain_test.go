@@ -116,7 +116,7 @@ func TestRyRetryChainLeavesOtherRowsAlone(t *testing.T) {
 // The chat list draws the three attempts as one reply: one "4 tools used",
 // no tool-only reply per attempt, and the background reply after it apart.
 func TestRyRetryChainChatList(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", t.TempDir()+"/ui-prefs.json")
+	t.Setenv("SUZUKA_NATIVE_PREFS", t.TempDir()+"/ui-prefs.json")
 	a, ts := liveApp()
 	ts.data.Messages = ryMsgs(t)
 	tt := ui.NewTester(a.View, 1280, 900)

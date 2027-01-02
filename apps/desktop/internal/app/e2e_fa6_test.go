@@ -79,7 +79,7 @@ func TestE2EFa6WindowCapture(t *testing.T) {
 	}
 	home := t.TempDir()
 	t.Setenv("HOME", home)
-	t.Setenv("ALMA_DATA_DIR", home+"/data")
+	t.Setenv("SUZUKA_DATA_DIR", home+"/data")
 	for _, title := range []string{"Quarterly revenue forecast", "Trip to Lisbon", "Refactor the auth middleware"} {
 		b, _ := json.Marshal(map[string]any{"title": title})
 		if resp, err := http.Post(base+"/api/threads", "application/json", bytes.NewReader(b)); err == nil {
@@ -261,7 +261,7 @@ func TestE2EFa6Power(t *testing.T) {
 
 	home := t.TempDir()
 	t.Setenv("HOME", home)
-	t.Setenv("ALMA_DATA_DIR", home+"/data")
+	t.Setenv("SUZUKA_DATA_DIR", home+"/data")
 	defer func(i func() (time.Duration, bool), k func(bool) func(), w func(), every, upd time.Duration) {
 		fa6IdleTime, fa6KeepAwake, fa6WakeDisplay, fa6PowerEvery, k2UpdEvery = i, k, w, every, upd
 	}(fa6IdleTime, fa6KeepAwake, fa6WakeDisplay, fa6PowerEvery, k2UpdEvery)

@@ -17,7 +17,7 @@ import (
 // under a veil of the scheme's background.
 func TestThemeBackgroundImage(t *testing.T) {
 	dir := t.TempDir()
-	t.Setenv("ALMA_DATA_DIR", filepath.Join(dir, "data"))
+	t.Setenv("SUZUKA_DATA_DIR", filepath.Join(dir, "data"))
 
 	src := filepath.Join(dir, "red.png")
 	img := image.NewRGBA(image.Rect(0, 0, 64, 40))

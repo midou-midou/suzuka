@@ -189,12 +189,12 @@ func x4HasEntry(entries []x4Entry, name string) bool {
 var x4DesktopMimeTypes = []string{
 	"inode/directory",
 	"text/plain",
-	"x-scheme-handler/alma",
+	"x-scheme-handler/suzuka",
 }
 
 // x4PatchDesktopEntry updates a FreeDesktop .desktop file so Exec passes %U
 // (if no file/URL placeholder is already present) and MimeType includes
-// inode/directory, text/plain, and x-scheme-handler/alma.
+// inode/directory, text/plain, and x-scheme-handler/suzuka.
 func x4PatchDesktopEntry(raw string) string {
 	lines := strings.Split(strings.ReplaceAll(raw, "\r\n", "\n"), "\n")
 	hasTrailingNewline := len(lines) > 0 && lines[len(lines)-1] == ""

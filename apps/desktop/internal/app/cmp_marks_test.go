@@ -123,7 +123,7 @@ func TestCmpLinkCaret(t *testing.T) {
 // ALMA_SHOTS=<dir> saves an agent's composer with a link, a command and a
 // mention in its draft, light and dark.
 func TestCmpMarksShots(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	a := New()
 	defer a.Close()
 	for _, tc := range []struct{ name, agent, text string }{

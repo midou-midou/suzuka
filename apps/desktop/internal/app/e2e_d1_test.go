@@ -301,7 +301,7 @@ func TestE2ED1HdsBrowse(t *testing.T) {
 	if base == "" {
 		t.Skip("ALMA_E2E_URL not set")
 	}
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	if err := api.NewClient(base).UpdateSettings(context.Background(), map[string]any{
 		"onboarding": map[string]any{"dismissed": true, "permissionsDismissed": true},
 	}); err != nil {
@@ -373,7 +373,7 @@ func TestE2ED1LongImage(t *testing.T) {
 	if base == "" {
 		t.Skip("ALMA_E2E_URL not set")
 	}
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	if err := api.NewClient(base).UpdateSettings(context.Background(), map[string]any{
 		"onboarding": map[string]any{"dismissed": true, "permissionsDismissed": true},
 	}); err != nil {
@@ -401,24 +401,17 @@ func TestE2ED1LongImage(t *testing.T) {
 	var buf bytes.Buffer
 	_ = png.Encode(&buf, img)
 	_ = os.WriteFile(fp, buf.Bytes(), 0o644)
-	want := len(d1PlanImageSlices(w, h))
-	if want < 2 {
-		t.Fatalf("plan has %d slices", want)
-	}
 	go a.cmpAddPath("", fp)
-	p.until(t, "slices uploaded", 20*time.Second, tt, func() bool {
+	p.until(t, "image uploaded", 20*time.Second, tt, func() bool {
 		at := a.cmp.atts[""]
-		return len(at) == 1 && !at[0].uploading && len(at[0].slices) == want
+		return len(at) == 1 && !at[0].uploading && at[0].dataURL != ""
 	})
-	// One chip for one image (Lifesign); its slices go out in its place.
 	parts := cmpParts("", a.cmp.atts[""])
-	if len(parts) != want {
-		t.Fatalf("sent %d parts, want %d", len(parts), want)
+	if len(parts) != 1 {
+		t.Fatalf("sent %d parts, want 1", len(parts))
 	}
-	for i, pt := range parts {
-		if name := d1SliceName("chat log.png", i, want, "image/jpeg"); pt.Filename != name || pt.MediaType != "image/jpeg" || pt.URL == "" {
-			t.Errorf("slice %d: %q %q %q, want %q image/jpeg", i, pt.Filename, pt.MediaType, pt.URL, name)
-		}
+	if pt := parts[0]; pt.Filename != "chat log.png" || pt.MediaType != "image/png" || pt.URL == "" {
+		t.Errorf("part: %q %q %q, want %q image/png", pt.Filename, pt.MediaType, pt.URL, "chat log.png")
 	}
 	tt.Move(700, 60)
 	tt.Advance(800 * time.Millisecond)

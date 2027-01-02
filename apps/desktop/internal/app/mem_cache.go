@@ -647,10 +647,6 @@ func (a *App) cleanupAppCaches() {
 	delete(gapResyncMaps, a)
 	gapResyncMu.Unlock()
 
-	gwlMu.Lock()
-	delete(gwlStates, a)
-	gwlMu.Unlock()
-
 	hdGlueMu.Lock()
 	delete(hdGlues, a)
 	hdGlueMu.Unlock()
@@ -773,7 +769,6 @@ func (a *App) cleanupAppCaches() {
 		st.mu.Unlock()
 	}
 	daemonAppStates.Delete(a)
-	fa6CapHosts.Delete(a)
 	k2UpdHosts.Delete(a)
 
 	// UI-thread-only registries.
@@ -786,7 +781,6 @@ func (a *App) cleanupAppCaches() {
 	delete(e1PptFrames, a)
 	delete(e1TermCache, a)
 	delete(gwStates, a)
-	delete(gwcStates, a)
 	delete(hdcMds, a)
 	delete(ltStores, a)
 	delete(ltModels, a)

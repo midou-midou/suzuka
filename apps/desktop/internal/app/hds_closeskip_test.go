@@ -19,7 +19,7 @@ import (
 // the confirm off once the tab is closed (Discord: jym); a workspace's close
 // has no such box. Shots go to $HDS_SHOTS.
 func TestHdsCloseDontAskAgain(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	if !hdsCloseConfirmOn() {
 		t.Fatal("closing a tab asks first by default")
 	}

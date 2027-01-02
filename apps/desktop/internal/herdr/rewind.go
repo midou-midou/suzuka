@@ -62,7 +62,7 @@ type RewindResult struct {
 }
 
 // ErrRewindOld: the computer's Alma has no rewind yet.
-var ErrRewindOld = errors.New("Update Alma on that computer to rewind its chats.")
+var ErrRewindOld = errors.New("Update Suzuka on that computer to rewind its chats.")
 
 // RewindPoints asks what the pane's chat can be rewound to.
 func (b *ChatBackend) RewindPoints(ctx context.Context, paneID string) (RewindInfo, error) {

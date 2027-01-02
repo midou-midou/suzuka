@@ -170,7 +170,7 @@ func bdFilesE2E(t *testing.T, dark bool) {
 	if dark {
 		scheme = "dark"
 	}
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	if err := api.NewClient(base).UpdateSettings(context.Background(), map[string]any{
 		"onboarding": map[string]any{"dismissed": true, "permissionsDismissed": true},
 	}); err != nil {

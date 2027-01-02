@@ -11,8 +11,8 @@ import (
 // ⌘⌥C copies the open thread as a reference, which a composer shows as
 // the thread's chip.
 func TestUx17CopyThreadRef(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
-	t.Setenv("ALMA_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_DATA_DIR", t.TempDir())
 	a, _ := liveApp()
 	a.threads[0].Title = "Fix [the] build (CI)"
 	tt := ui.NewTester(a.View, 1100, 760)

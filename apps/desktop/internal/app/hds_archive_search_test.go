@@ -21,7 +21,7 @@ import (
 // them after a pause, and a chat found by its messages opens at the words,
 // even when they are pages back (X: @nomad223001).
 func TestHdsArchiveSearch(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	var (
 		mu     sync.Mutex
 		asked  []map[string]any

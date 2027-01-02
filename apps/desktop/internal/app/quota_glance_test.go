@@ -336,3 +336,166 @@ func TestQuotaOldServer(t *testing.T) {
 		t.Errorf("asked %d times, off %v busy %v armed %v", asked.Load(), f.off, f.busy, f.armed)
 	}
 }
+
+func TestQuotaPicks(t *testing.T) {
+	grouped := func(group, name string, used float64) api.GatewayQuotaWindow {
+		return api.GatewayQuotaWindow{Name: name, Group: group, Used: used}
+	}
+	agy := quotaAcct("agy:1", "agy",
+		grouped("Gemini Models", "Weekly", 27),
+		grouped("Gemini Models", "5 hours", 23),
+		grouped("Claude and GPT models", "Weekly", 34),
+		grouped("Claude and GPT models", "5 hours", 0),
+	)
+	codex := quotaAcct("codex:1", "codex", quotaWin("5 hours", 0), quotaWin("7 days", 26))
+	list := quotaOrder([]api.QuotaAccount{codex, agy})
+
+	// Single window pinned per account -> no tag needed.
+	pins := []string{
+		quotaWinPinID("codex:1", codex.Windows[0]),
+		quotaWinPinID("agy:1", agy.Windows[2]),
+	}
+	picks := quotaPicks(list, pins)
+	if len(picks) != 2 {
+		t.Fatalf("got %d picks, want 2", len(picks))
+	}
+	if picks[0].text != "100%" || picks[0].tag != "" {
+		t.Errorf("codex pick: text=%q tag=%q, want 100%% and empty tag", picks[0].text, picks[0].tag)
+	}
+	if picks[1].text != "66%" || picks[1].tag != "" {
+		t.Errorf("agy pick: text=%q tag=%q, want 66%% and empty tag", picks[1].text, picks[1].tag)
+	}
+
+	// Multiple windows from the same account -> compact disambiguator tags.
+	pins = []string{
+		quotaWinPinID("codex:1", codex.Windows[0]),
+		quotaWinPinID("codex:1", codex.Windows[1]),
+		quotaWinPinID("agy:1", agy.Windows[0]),
+		quotaWinPinID("agy:1", agy.Windows[2]),
+	}
+	picks = quotaPicks(list, pins)
+	if len(picks) != 4 {
+		t.Fatalf("got %d picks, want 4", len(picks))
+	}
+	wantTags := []string{"5h", "7d", "Gemini", "Claude"}
+	wantTexts := []string{"100%", "74%", "73%", "66%"}
+	for i := range picks {
+		if picks[i].tag != wantTags[i] || picks[i].text != wantTexts[i] {
+			t.Errorf("pick[%d]: tag=%q text=%q, want tag=%q text=%q", i, picks[i].tag, picks[i].text, wantTags[i], wantTexts[i])
+		}
+	}
+
+	// toggleWindowPin removes parent account pin; toggleAccountPin removes child window pins.
+	store, path := filepath.Join(t.TempDir(), "local.json"), cvLocalPath
+	cvLocalPath = func() string { return store }
+	t.Cleanup(func() { localFiles.flush(); cvLocalPath = path })
+	g := &quotaGlance{}
+	g.toggleAccountPin(&agy)
+	if got := g.pinned(); len(got) != 1 || got[0] != "agy:1" {
+		t.Fatalf("after account pin: %v", got)
+	}
+	g.toggleWindowPin("agy:1", agy.Windows[2])
+	wantWin := quotaWinPinID("agy:1", agy.Windows[2])
+	if got := g.pinned(); len(got) != 1 || got[0] != wantWin {
+		t.Fatalf("after window pin: %v, want [%s]", got, wantWin)
+	}
+	g.toggleAccountPin(&agy)
+	if got := g.pinned(); len(got) != 1 || got[0] != "agy:1" {
+		t.Fatalf("after re-pinning account: %v", got)
+	}
+}
+
+func TestQuotaPanelWidth(t *testing.T) {
+	prev := i18n.Language()
+	i18n.SetLanguage("en")
+	t.Cleanup(func() { i18n.SetLanguage(prev) })
+	agy := quotaAcct("agy:1", "agy",
+		api.GatewayQuotaWindow{Name: "Weekly", Group: "Gemini Models", Used: 27, ResetsAt: time.Now().Add(48 * time.Hour).UTC().Format(time.RFC3339)},
+		api.GatewayQuotaWindow{Name: "5 hours", Group: "Claude and GPT models", Used: 34, ResetsAt: time.Now().Add(2 * time.Hour).UTC().Format(time.RFC3339)},
+	)
+	list := quotaOrder([]api.QuotaAccount{agy})
+	var lay quotaPanelLayout
+	var measured float32
+	tt := ui.NewTester(func(c *ui.Context) {
+		lay = measureQuotaPanel(c, list, time.Now())
+		measured, _ = c.MeasureText(0, ui.Span{Text: gwQuotaWindowName(agy.Windows[1]), Size: 11})
+	}, 800, 200)
+	tt.Frame()
+	if lay.nameW < measured {
+		t.Errorf("nameW %.1f < measured %.1f (label would truncate)", lay.nameW, measured)
+	}
+	if lay.panelW <= quotaPanelMinW {
+		t.Errorf("panelW %.1f did not expand beyond min %.1f for long labels", lay.panelW, float32(quotaPanelMinW))
+	}
+}
+
+func TestQuotaWindowPinUI(t *testing.T) {
+	prev := i18n.Language()
+	i18n.SetLanguage("en")
+	t.Cleanup(func() { i18n.SetLanguage(prev) })
+	store, path := filepath.Join(t.TempDir(), "local.json"), cvLocalPath
+	cvLocalPath = func() string { return store }
+	t.Cleanup(func() { localFiles.flush(); cvLocalPath = path })
+
+	a := New()
+	f := &quotaFrom{
+		at: time.Now(),
+		accounts: []api.QuotaAccount{
+			quotaAcct("codex:1", "codex",
+				quotaWin("5 hours", 0),
+				quotaWin("7 days", 26),
+			),
+			quotaAcct("agy:1", "agy",
+				api.GatewayQuotaWindow{Name: "Weekly", Group: "Gemini Models", Used: 27},
+				api.GatewayQuotaWindow{Name: "Weekly", Group: "Claude and GPT models", Used: 34},
+			),
+		},
+	}
+	tt := ui.NewTester(func(c *ui.Context) {
+		p := a.palette(c)
+		ui.Column(c).Size(800, 520).Justify(ui.End).Children(func() {
+			row := ui.Row(c).Width(320).Height(40).AlignItems(ui.Center)
+			row.Children(func() {
+				a.quotaMarks(c, p, f, row.LayoutBounds().W, 40)
+			})
+		})
+	}, 800, 520)
+	frames := func(n int) {
+		for range n {
+			tt.Advance(16 * time.Millisecond)
+		}
+	}
+	frames(5)
+	// Default: codex 74% (tightest) and agy 73% (Gemini group has most left).
+	if !tt.HasText("74%") || !tt.HasText("73%") {
+		t.Fatalf("default marks missing; texts=%q", tt.Texts())
+	}
+
+	// Open popover and verify full long window name is present.
+	if err := tt.Click("73%"); err != nil {
+		t.Fatal(err)
+	}
+	frames(25)
+	if !tt.HasText("Claude and GPT models · Weekly") {
+		t.Fatalf("popover missing full window label; texts=%q", tt.Texts())
+	}
+
+	// Hover the Claude and GPT models row and pin it.
+	at, ok := tt.Find("Claude and GPT models · Weekly")
+	if !ok {
+		t.Fatal("could not find Claude and GPT models · Weekly")
+	}
+	tt.Move(at.X+at.W/2, at.Y+at.H/2)
+	frames(5)
+	if err := tt.Click("Show in the sidebar"); err != nil {
+		t.Fatal(err)
+	}
+	frames(10)
+
+	// Close popover and verify footer shows 66% (the pinned Claude & GPT metric) alone.
+	tt.Key(0, ui.KeyEscape)
+	frames(35)
+	if !tt.HasText("66%") || tt.HasText("73%") || tt.HasText("74%") {
+		t.Fatalf("footer did not switch to pinned window 66%%; texts=%q", tt.Texts())
+	}
+}

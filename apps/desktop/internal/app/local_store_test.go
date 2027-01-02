@@ -19,7 +19,7 @@ func lsDelayed(t testing.TB, delay time.Duration) (prefs, local string) {
 	t.Helper()
 	dir := t.TempDir()
 	prefs, local = filepath.Join(dir, "ui-prefs.json"), filepath.Join(dir, "native-local-storage.json")
-	t.Setenv("ALMA_NATIVE_PREFS", prefs)
+	t.Setenv("SUZUKA_NATIVE_PREFS", prefs)
 	was := cvLocalPath
 	cvLocalPath = func() string { return local }
 	LocalFlush()

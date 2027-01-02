@@ -13,8 +13,8 @@ import (
 // ⌘⇧X opens the new chat's project picker with its search focused; Enter
 // takes the first match, Escape closes it, and ⌘⇧X again closes it too.
 func TestUx17WorkspacePicker(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
-	t.Setenv("ALMA_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_DATA_DIR", t.TempDir())
 	a, _ := liveApp()
 	a.cmpInit()
 	a.cmp.models = []api.CmpModel{{ProviderID: "p", ProviderName: "P", ProviderType: "openai", ID: "m", Name: "M",
@@ -85,8 +85,8 @@ func TestUx17WorkspacePickerNewChatListRoom(t *testing.T) {
 		{"compact", 900, 640},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
-			t.Setenv("ALMA_DATA_DIR", t.TempDir())
+			t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+			t.Setenv("SUZUKA_DATA_DIR", t.TempDir())
 			a, _ := liveApp()
 			a.cmpInit()
 			a.cmp.models = []api.CmpModel{{ProviderID: "p", ProviderName: "P", ProviderType: "openai", ID: "m", Name: "M",

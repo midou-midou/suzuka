@@ -20,7 +20,7 @@ var ux22KeepAwake = func() (release func()) {
 	if !mygo.App.IsReady() {
 		return nil
 	}
-	return mygo.Power.KeepAwake("Alma's agents are working" /* as pmset -g assertions lists it */, false)
+	return mygo.Power.KeepAwake("Suzuka's agents are working" /* as pmset -g assertions lists it */, false)
 }
 
 // ux22KeepAwakeOn is the saved general.keepAwakeWhileAgentsWork, default

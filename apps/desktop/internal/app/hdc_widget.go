@@ -325,9 +325,7 @@ func (a *App) hdcWidgetNote(c *ui.Context, p *theme.Palette, key string, sel *hd
 			ui.Text(c, text).Shrink(1).MinWidth(0).FontSize(13).LineHeight(1.4).TextColor(fg)
 		})
 		if here && row.Clicked() {
-			if webFileUI {
-				a.webDownloadPath(a.hdcSide(), s.path)
-			} else if mygo.App.IsReady() {
+			if mygo.App.IsReady() {
 				_ = a.sideOpenPath(a.hdcSide(), s.path)
 			}
 		}

@@ -170,10 +170,6 @@ func (a *App) hdcFileCard(c *ui.Context, p *theme.Palette, abs string) {
 		}
 	}
 	open := func() {
-		if webFileUI {
-			a.webDownloadPath(a.hdcSide(), abs)
-			return
-		}
 		if mygo.App.IsReady() {
 			_ = a.sideOpenPath(a.hdcSide(), abs) // a remote pane's file is on its computer
 		}
@@ -186,24 +182,14 @@ func (a *App) hdcFileCard(c *ui.Context, p *theme.Palette, abs string) {
 	revealLabel := fileRevealLabel() // hdc_linkmenu.go
 	onArrow := reveal
 	arrowLabel := revealLabel
-	if webFileUI {
-		onArrow = open
-		arrowLabel = webDownloadLabel()
-	}
 	a.w5CardShell(c, p, func() { ui.Image(c, msgFileIcon(kind)).Size(18, 18) }, title, abs, nil, sub,
 		i18n.T("chat.endResource.openResource", "Open {{filename}}", "filename", title), open, onArrow, arrowLabel,
 		func(mn *ui.Menu) {
-			if webFileUI {
-				if mn.Item(webDownloadLabel()).Chosen() {
-					open()
-				}
-			} else {
-				if mn.Item(i18n.T("chat.endResource.openInApp", "Open in default app")).Chosen() {
-					open()
-				}
-				if mn.Item(revealLabel).Chosen() {
-					reveal()
-				}
+			if mn.Item(i18n.T("chat.endResource.openInApp", "Open in default app")).Chosen() {
+				open()
+			}
+			if mn.Item(revealLabel).Chosen() {
+				reveal()
 			}
 			mn.Separator()
 			if mn.Item(i18n.T("chat.endResource.copyPath", "Copy path")).Chosen() {

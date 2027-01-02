@@ -51,9 +51,8 @@ func TestHEICDecodesThroughTheSystem(t *testing.T) {
 	if _, err := msgDecodeSafe(heic); err != nil {
 		t.Fatalf("a HEIC in a message does not draw: %v", err)
 	}
-	parts, err := d1CompressSlices(j)
-	if err != nil || len(parts) != 1 {
-		t.Fatalf("slices %d %v", len(parts), err)
+	if thumb, err := cmpThumb(j); err != nil || thumb == nil {
+		t.Fatalf("thumb %v", err)
 	}
 	if _, err := osTranscodeJPEG([]byte("not an image")); err == nil {
 		t.Fatal("garbage transcoded")

@@ -34,7 +34,7 @@ func i955Doc(sections, paras int) string {
 }
 
 func i955Preview(t *testing.T, doc string, w int) (*App, *artState, *ui.Tester) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	a := New()
 	s := a.artS()
 	s.files.view = artFileView{path: "docs/plan.md", kind: artKindText, content: &api.ArtFileContent{Content: doc}}

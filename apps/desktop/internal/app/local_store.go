@@ -33,7 +33,7 @@ var localFiles localSaver
 // later writes what data gives to path within localWriteDelay. data is
 // called then, off the UI thread, and must take its store's lock itself.
 func (s *localSaver) later(path string, data func() []byte) {
-	if path == "" || webBuild { // a browser tab has no disk
+	if path == "" {
 		return
 	}
 	s.mu.Lock()

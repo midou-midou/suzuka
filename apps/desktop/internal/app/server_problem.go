@@ -19,10 +19,10 @@ func (a *App) ServerProblem(p sidecar.Problem) {
 	T := i18n.T
 	a.update(func() {
 		title := T("serverProblem.staleTitle", "The update didn't finish")
-		desc := T("serverProblem.stale", "Alma's server is still {{version}}. Quit Alma and install the latest version over it.", "version", p.Stale)
+		desc := T("serverProblem.stale", "Suzuka's server is still {{version}}. Quit Suzuka and install the latest version over it.", "version", p.Stale)
 		if p.Missing {
-			title = T("serverProblem.missingTitle", "Alma's server is missing")
-			desc = T("serverProblem.missing", "An antivirus may have removed it. Quit Alma and install the latest version over it.")
+			title = T("serverProblem.missingTitle", "Suzuka's server is missing")
+			desc = T("serverProblem.missing", "An antivirus may have removed it. Quit Suzuka and install the latest version over it.")
 		}
 		it := a.pushToast(toastError, title, desc)
 		it.action = T("serverProblem.download", "Download")

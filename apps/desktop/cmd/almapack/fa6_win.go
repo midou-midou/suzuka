@@ -24,7 +24,7 @@ import (
 //     install, as Electron's own per-machine update does.
 //   - customInstall: z1Install (Electron's files in a per-user folder) and,
 //     after a per-machine takeover, the user's taskbar pin and an
-//     all-users desktop shortcut pointed at the new Alma.exe. The app stamps
+//     all-users desktop shortcut pointed at the new Suzuka.exe. The app stamps
 //     the shortcuts with its AppUserModelID when it starts
 //     (internal/app/fa6_aumid_windows.go).
 //   - customUnInstall: the app's open-at-login Run value (and Task
@@ -92,24 +92,24 @@ func fa6NSIS(takeover bool, identifier string) string {
 // install and removes them cleanly on uninstall.
 const fa6OpenWithNSIS = `
 !macro fa6OpenWithInstall
-  WriteRegStr HKCU "Software\Classes\Directory\shell\OpenWithAlma" "" "Open with Alma"
-  WriteRegStr HKCU "Software\Classes\Directory\shell\OpenWithAlma" "Icon" '"$INSTDIR\Alma.exe",0'
-  WriteRegStr HKCU "Software\Classes\Directory\shell\OpenWithAlma\command" "" '"$INSTDIR\Alma.exe" "%1"'
-  WriteRegStr HKCU "Software\Classes\Directory\Background\shell\OpenWithAlma" "" "Open with Alma"
-  WriteRegStr HKCU "Software\Classes\Directory\Background\shell\OpenWithAlma" "Icon" '"$INSTDIR\Alma.exe",0'
-  WriteRegStr HKCU "Software\Classes\Directory\Background\shell\OpenWithAlma\command" "" '"$INSTDIR\Alma.exe" "%V"'
-  WriteRegStr HKCU "Software\Classes\*\shell\OpenWithAlma" "" "Open with Alma"
-  WriteRegStr HKCU "Software\Classes\*\shell\OpenWithAlma" "Icon" '"$INSTDIR\Alma.exe",0'
-  WriteRegStr HKCU "Software\Classes\*\shell\OpenWithAlma\command" "" '"$INSTDIR\Alma.exe" "%1"'
-  WriteRegStr HKCU "Software\Classes\Applications\Alma.exe\shell\open\command" "" '"$INSTDIR\Alma.exe" "%1"'
+  WriteRegStr HKCU "Software\Classes\Directory\shell\OpenWithSuzuka" "" "Open with Alma"
+  WriteRegStr HKCU "Software\Classes\Directory\shell\OpenWithSuzuka" "Icon" '"$INSTDIR\Suzuka.exe",0'
+  WriteRegStr HKCU "Software\Classes\Directory\shell\OpenWithSuzuka\command" "" '"$INSTDIR\Suzuka.exe" "%1"'
+  WriteRegStr HKCU "Software\Classes\Directory\Background\shell\OpenWithSuzuka" "" "Open with Alma"
+  WriteRegStr HKCU "Software\Classes\Directory\Background\shell\OpenWithSuzuka" "Icon" '"$INSTDIR\Suzuka.exe",0'
+  WriteRegStr HKCU "Software\Classes\Directory\Background\shell\OpenWithSuzuka\command" "" '"$INSTDIR\Suzuka.exe" "%V"'
+  WriteRegStr HKCU "Software\Classes\*\shell\OpenWithSuzuka" "" "Open with Alma"
+  WriteRegStr HKCU "Software\Classes\*\shell\OpenWithSuzuka" "Icon" '"$INSTDIR\Suzuka.exe",0'
+  WriteRegStr HKCU "Software\Classes\*\shell\OpenWithSuzuka\command" "" '"$INSTDIR\Suzuka.exe" "%1"'
+  WriteRegStr HKCU "Software\Classes\Applications\Suzuka.exe\shell\open\command" "" '"$INSTDIR\Suzuka.exe" "%1"'
   System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
 !macroend
 
 !macro fa6OpenWithUnInstall
-  DeleteRegKey HKCU "Software\Classes\Directory\shell\OpenWithAlma"
-  DeleteRegKey HKCU "Software\Classes\Directory\Background\shell\OpenWithAlma"
-  DeleteRegKey HKCU "Software\Classes\*\shell\OpenWithAlma"
-  DeleteRegKey HKCU "Software\Classes\Applications\Alma.exe"
+  DeleteRegKey HKCU "Software\Classes\Directory\shell\OpenWithSuzuka"
+  DeleteRegKey HKCU "Software\Classes\Directory\Background\shell\OpenWithSuzuka"
+  DeleteRegKey HKCU "Software\Classes\*\shell\OpenWithSuzuka"
+  DeleteRegKey HKCU "Software\Classes\Applications\Suzuka.exe"
   System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
 !macroend
 `
@@ -161,7 +161,7 @@ func fa6MachineNSISFor(guid, product string) string {
 //
 // fa6MachineInstall, in the install section, after a cleanup: the user's
 // taskbar pin (Electron's uninstaller leaves it, pointing at the removed
-// exe) and the desktop shortcut go to $INSTDIR\Alma.exe.
+// exe) and the desktop shortcut go to $INSTDIR\Suzuka.exe.
 const fa6MachineNSIS = `
 Var fa6Machine
 Var fa6MachineDesktop
@@ -249,18 +249,18 @@ Var fa6MachineDesktop
 !macro fa6MachineInstall
   ${If} $fa6Machine == "1"
     SetOutPath "$INSTDIR"
-    ${If} ${FileExists} "$APPDATA\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\Alma.lnk"
-      CreateShortCut "$APPDATA\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\Alma.lnk" "$INSTDIR\Alma.exe"
+    ${If} ${FileExists} "$APPDATA\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\Suzuka.lnk"
+      CreateShortCut "$APPDATA\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\Suzuka.lnk" "$INSTDIR\Suzuka.exe"
     ${EndIf}
     ${If} $fa6MachineDesktop == "1"
-      CreateShortCut "$DESKTOP\Alma.lnk" "$INSTDIR\Alma.exe"
+      CreateShortCut "$DESKTOP\Suzuka.lnk" "$INSTDIR\Suzuka.exe"
     ${EndIf}
   ${EndIf}
 !macroend
 `
 
 // fa6SignServer signs the bundled Node, runtime\alma-server.exe, with the
-// command that signs Alma.exe (ALMA_WIN_SIGN_COMMAND, or almapack's own
+// command that signs Suzuka.exe (ALMA_WIN_SIGN_COMMAND, or almapack's own
 // -x4-win-sign with WIN_CSC_LINK): z1PatchExe removes Node's signature, and
 // mygo signs only the app's executable, its installer and uninstaller.
 func (p *packer) fa6SignServer(file string) error {

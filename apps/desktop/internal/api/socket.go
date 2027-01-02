@@ -173,8 +173,8 @@ var ErrNotConnected = &Error{Status: 0, Message: "thread socket not connected"}
 
 // Send writes {"type": typ, "data": data}.
 func (s *Socket) Send(ctx context.Context, typ string, data any) error {
-	if Gb1OnSend != nil {
-		Gb1OnSend(s, typ, data)
+	if SocketSendTestHook != nil {
+		SocketSendTestHook(s, typ, data)
 	}
 	b, err := json.Marshal(map[string]any{"type": typ, "data": data})
 	if err != nil {
@@ -231,8 +231,8 @@ func (s *Socket) SendWait(ctx context.Context, back <-chan struct{}, typ string,
 	case <-wait.Done():
 		return ErrNotConnected
 	}
-	if Gb1OnSend != nil {
-		Gb1OnSend(s, typ, data)
+	if SocketSendTestHook != nil {
+		SocketSendTestHook(s, typ, data)
 	}
 	lost := uint64(0) // the connection a write failed on
 	for {

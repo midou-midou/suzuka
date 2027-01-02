@@ -65,7 +65,7 @@ func (a *App) asAttach(res asdaemon.Capture, requestID string, img []byte, icon 
 		}
 	}
 	var thumb ui.ImageSource
-	if _, t, err := cmpCompress(img); err == nil && t != nil {
+	if t, err := cmpThumb(img); err == nil && t != nil {
 		thumb = ui.NewBitmap(t)
 	}
 	ctx := &asCtx{

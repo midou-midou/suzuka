@@ -88,7 +88,7 @@ func (a *App) msgRecovery(c *ui.Context, p *theme.Palette, m *api.Message) {
 				ui.Row(c).Justify(ui.Center).Children(func() {
 					ui.Column(c).Margin(6.5, 0, 0, 0).MaxWidth(546).Radius(8.125).
 						Border(1, p.Border.Alpha(.5)).Background(p.Muted.Alpha(.2)).Padding(9.75, 13).Children(func() {
-						ui.Text(c, i18n.T("chat.recovery.detail", "Alma restarted while this task was running, so it continued from where it stopped. Nothing you need to do.")).
+						ui.Text(c, i18n.T("chat.recovery.detail", "Suzuka restarted while this task was running, so it continued from where it stopped. Nothing you need to do.")).
 							FontSize(textXs).LineHeight(lhXs).TextColor(p.MutedForeground)
 					})
 				})

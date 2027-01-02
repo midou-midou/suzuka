@@ -17,7 +17,7 @@ func TestFa6CLIWrapper(t *testing.T) {
 	bun := filepath.Join(bundle, "resources", "bun", "bun")
 
 	path, content, ok := fa6CLIWrapper(bundle, "/h", "", "linux", "")
-	if !ok || path != filepath.Join("/h", ".local", "bin", "alma") || content != "#!/bin/bash\nexec \""+fa6ShellQuote(bun)+"\" \""+fa6ShellQuote(cli)+"\" \"$@\"\n" {
+	if !ok || path != filepath.Join("/h", ".local", "bin", "suzuka") || content != "#!/bin/bash\nexec \""+fa6ShellQuote(bun)+"\" \""+fa6ShellQuote(cli)+"\" \"$@\"\n" {
 		t.Errorf("posix: %q %q", path, content)
 	}
 	// cli-wrapper.ts posixCliWrapperContent('/m/bun', '/m/cli', '/a/Al"ma.AppImage')
@@ -32,7 +32,7 @@ func TestFa6CLIWrapper(t *testing.T) {
 		t.Errorf("AppImage:\n%s\nwant\n%s", got, want)
 	}
 	path, content, _ = fa6CLIWrapper(bundle, "/h", `C:\L`, "windows", "")
-	if path != filepath.Join(`C:\L`, "Alma", "bin", "alma.cmd") || content != "@echo off\r\n\""+filepath.Join(bundle, "resources", "bun", "bun.exe")+"\" \""+cli+"\" %*\r\n" {
+	if path != filepath.Join(`C:\L`, "suzuka", "bin", "suzuka.cmd") || content != "@echo off\r\n\""+filepath.Join(bundle, "resources", "bun", "bun.exe")+"\" \""+cli+"\" %*\r\n" {
 		t.Errorf("windows: %q %q", path, content)
 	}
 	if !fa6PathHas(`C:\a;c:\l\alma\bin\;D:\x`, `C:\L\Alma\bin`) || fa6PathHas(`C:\a`, `C:\L\Alma\bin`) {

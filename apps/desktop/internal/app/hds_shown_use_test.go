@@ -73,7 +73,7 @@ func TestHdsUseOf(t *testing.T) {
 // both, so Herdr's tab is there.
 func TestHdsToggleShowsOtherComputersUse(t *testing.T) {
 	hdsNoOtherComputer(t)
-	t.Setenv("ALMA_NATIVE_PREFS", t.TempDir()+"/ui-prefs.json")
+	t.Setenv("SUZUKA_NATIVE_PREFS", t.TempDir()+"/ui-prefs.json")
 	a := New()
 	defer a.Close()
 	a.hds.reg = herdr.NewRegistry("http://127.0.0.1:1", hdmRemote(), hdsPrefs{})

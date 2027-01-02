@@ -75,34 +75,34 @@ func (a *App) a2Downloaded(ok bool) bool {
 func a2ReadyCopy(lang, version string) (title, body string) {
 	switch l := strings.ToLower(lang); {
 	case strings.HasPrefix(l, "zh"):
-		return "Alma v" + version + " 已下载好", "重启 Alma 即可完成更新。"
+		return "Suzuka v" + version + " 已下载好", "重启 Suzuka 即可完成更新。"
 	case strings.HasPrefix(l, "ja"):
-		return "Alma v" + version + " のダウンロードが完了しました", "Alma を再起動すると更新が完了します。"
+		return "Suzuka v" + version + " のダウンロードが完了しました", "Suzuka を再起動すると更新が完了します。"
 	}
-	return "Alma v" + version + " is ready", "Restart Alma to finish updating."
+	return "Suzuka v" + version + " is ready", "Restart Suzuka to finish updating."
 }
 
 // a2SilentCopy is announceSilentInstall's copy.
 func a2SilentCopy(lang, version string) (title, body string) {
 	switch l := strings.ToLower(lang); {
 	case strings.HasPrefix(l, "zh"):
-		title = "Alma 正在更新"
+		title = "Suzuka 正在更新"
 		if version != "" {
-			title = "Alma 正在更新到 v" + version
+			title = "Suzuka 正在更新到 v" + version
 		}
 		return title, "正在后台安装，窗口会消失几秒钟，装好后自动重新打开。"
 	case strings.HasPrefix(l, "ja"):
-		title = "Alma を更新中"
+		title = "Suzuka を更新中"
 		if version != "" {
-			title = "Alma を v" + version + " に更新中"
+			title = "Suzuka を v" + version + " に更新中"
 		}
 		return title, "バックグラウンドでインストールしています。数秒間ウィンドウが消え、完了後に自動で再起動します。"
 	}
-	title = "Alma is updating"
+	title = "Suzuka is updating"
 	if version != "" {
-		title = "Alma is updating to v" + version
+		title = "Suzuka is updating to v" + version
 	}
-	return title, "Installing in the background — the window disappears for a few seconds and Alma reopens by itself."
+	return title, "Installing in the background — the window disappears for a few seconds and Suzuka reopens by itself."
 }
 
 func (a *App) a2AnnounceReady(version string) {

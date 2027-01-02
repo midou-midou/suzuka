@@ -17,7 +17,6 @@ import (
 	"github.com/egoist/mygo/ui"
 	"github.com/egoist/mygo/ui/markdown"
 
-	"suzuka/apps/desktop/internal/i18n"
 	"suzuka/apps/desktop/internal/theme"
 )
 
@@ -467,89 +466,4 @@ func igBars(c *ui.Context, p *theme.Palette, items []*igItem, column bool) {
 			})
 		}
 	})
-}
-
-// ---- Strudel ----
-
-// msgLiveCodingOpen opens the Live Coding window with code, and plays it
-// when play: the Live Coding window's area sets it (gwlOpenLiveCoding,
-// and its engine's evaluate-and-play). Unset, the palette's
-// open-live-coding opens the window as it is.
-var msgLiveCodingOpen func(a *App, code string, play bool)
-
-func (a *App) msgOpenLiveCoding(code string, play bool) {
-	if msgLiveCodingOpen != nil {
-		msgLiveCodingOpen(a, code, play)
-		return
-	}
-	if fn := palHooks["open-live-coding"]; fn != nil {
-		fn(a)
-	}
-}
-
-// msgStrudelBlock is StrudelBlock: the music card of a strudel or tidal
-// block. Its audio plays in the Live Coding window, which has the engine.
-func (a *App) msgStrudelBlock(dark bool) func(c *ui.Context, b *markdown.CodeBlockView) {
-	return func(c *ui.Context, b *markdown.CodeBlockView) {
-		p := paletteLight
-		if dark {
-			p = paletteDark
-		}
-		code := strings.TrimRight(b.Code(), "\n")
-		if a.polStrudelBlock(c, b, code, dark) { // inline playback (pol_strudel.go)
-			return
-		}
-		st := mdBlockState("strudel", code)
-		muted50 := p.MutedForeground.Alpha(0.5)
-		ui.Column(c).AlignSelf(ui.Stretch).Margin(13, 0).Background(p.Card).Border(1, p.Border).Radius(6.5).Clip().Children(func() {
-			// header: px-3 py-2 border-b bg-muted/30
-			ui.Row(c).Padding(6.5, 9.75).Background(p.Muted.Alpha(0.3)).BorderWidth(0, 0, 1, 0).BorderColor(p.Border).
-				Justify(ui.SpaceBetween).AlignItems(ui.Center).Children(func() {
-				ui.Row(c).Gap(6.5).AlignItems(ui.Center).Children(func() {
-					ui.Box(c).Size(6.5, 6.5).Radius(3.25).Background(muted50)
-					ui.Text(c, i18n.T("liveCoding.musicSnippet", "Music Snippet")).FontSize(textXs).LineHeight(lhXs).FontWeight(500).TextColor(p.MutedForeground).Unselectable()
-				})
-				ui.Row(c).Gap(3.25).AlignItems(ui.Center).Children(func() {
-					icon := luCopy
-					label := i18n.T("common.copy", "Copy")
-					if mdCopied(c, st) {
-						icon, label = luCheck, i18n.T("codeBlock.copied", "Copied!")
-					}
-					if (ghostIcon{w: 19.5, radius: radiusMd, icon: 9.75, fg: p.MutedForeground}).build(c, p, icon, label).Clicked() {
-						mdCopy(c, st, code)
-					}
-					if (ghostIcon{w: 19.5, radius: radiusMd, icon: 9.75, fg: p.MutedForeground}).build(c, p, mdIcExternalLink, i18n.T("liveCoding.openInEditor", "Open in Editor")).Clicked() {
-						a.msgOpenLiveCoding(code, false)
-					}
-				})
-			})
-			// the code: max-h-64 p-3 bg-background/50 text-sm, wrapped
-			ui.Column(c).Background(p.Background.Alpha(0.5)).MaxHeight(208).Clip().Padding(9.75-3.25, 9.75, 9.75, 9.75).Children(func() {
-				b.Body(c)
-			})
-			// footer: border-t bg-muted/30 px-3 py-2 gap-3
-			ui.Row(c).Padding(6.5, 9.75).Gap(9.75).Background(p.Muted.Alpha(0.3)).BorderWidth(1, 0, 0, 0).BorderColor(p.Border).AlignItems(ui.Center).Children(func() {
-				label := i18n.T("liveCoding.play", "Play")
-				btn := ui.ButtonBase(c).Size(26, 26).Shrink(0).Radius(13).Border(1, p.Input).Background(p.Background).
-					Label(label).Tooltip(label).Disabled(b.Open).Justify(ui.Center).AlignItems(ui.Center)
-				if btn.Hovered() {
-					btn.Background(p.Muted)
-				}
-				if b.Open {
-					btn.Opacity(0.5)
-				}
-				btn.Children(func() { ui.Icon(c, mdIcPlay).Size(13, 13).Margin(0, 0, 0, 1.625).TextColor(p.Foreground) })
-				if btn.Clicked() && !b.Open {
-					a.msgOpenLiveCoding(code, true)
-				}
-				// The spectrum: flat until the engine plays.
-				ui.Box(c).Grow(1).Height(26).Radius(radiusMd).Background(p.Background.Alpha(0.3)).Draw(func(pt *ui.Painter, r ui.Rect) {
-					n := int(r.W / 4)
-					for i := 0; i < n; i++ {
-						pt.Fill(ui.Rect{X: r.X + float32(i)*4 + 1, Y: r.Y + r.H - 3, W: 2, H: 2}, muted50.Alpha(0.4), 1)
-					}
-				})
-			})
-		})
-	}
 }

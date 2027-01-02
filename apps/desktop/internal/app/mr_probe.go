@@ -211,7 +211,7 @@ func (a *App) mobileRelayProbeBlock(c *ui.Context, p *theme.Palette, st *mobileR
 			row(key, label, ab.OK, value, detail)
 		}
 		ability("push", T("settings.mobileRelay.probe.push", "Phone notifications"), r.Push,
-			T("settings.mobileRelay.probe.pushMissing", "This relay has no push keys, so it can't notify your phone. Notifications reach the official Alma apps only through the Alma relay."))
+			T("settings.mobileRelay.probe.pushMissing", "This relay has no push keys, so it can't notify your phone. Notifications reach the official Suzuka apps only through the Suzuka relay."))
 		ability("turn", T("settings.mobileRelay.probe.turn", "TURN (remote screen)"), r.Turn,
 			T("settings.mobileRelay.probe.turnMissing", "This relay hands out no TURN servers. On networks where the phone can't reach this computer directly, the remote screen may not connect."))
 		for _, h := range mobileRelayProbeHints(r) {

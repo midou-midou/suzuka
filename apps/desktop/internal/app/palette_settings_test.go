@@ -13,7 +13,7 @@ import (
 
 // palSetApp is an App whose settings are loaded, without a server.
 func palSetApp(t *testing.T) (*App, *ui.Tester) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	a := New()
 	a.post = func(fn func()) { fn() }
 	a.settingsTree = map[string]any{

@@ -19,7 +19,7 @@ import (
 )
 
 func TestPromptOptimizeChatFlowAndUndo(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 
 	var gotReq api.PromptOptimizeRequest
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -106,7 +106,7 @@ func TestPromptOptimizeChatFlowAndUndo(t *testing.T) {
 }
 
 func TestPromptOptimizeCancelAndErrorHandling(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 
 	started := make(chan struct{}, 1)
 	shutdown := make(chan struct{})
@@ -207,7 +207,7 @@ func TestPromptOptimizeCancelAndErrorHandling(t *testing.T) {
 }
 
 func TestPromptOptimizeHerdrComposerFlow(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 
 	var gotMode string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

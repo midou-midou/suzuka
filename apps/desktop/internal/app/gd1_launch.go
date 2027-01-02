@@ -24,6 +24,7 @@ import (
 	"github.com/egoist/mygo/transfer"
 
 	"suzuka/apps/desktop/internal/api"
+	"suzuka/apps/desktop/internal/i18n"
 	"suzuka/apps/desktop/internal/sidecar"
 )
 
@@ -378,7 +379,7 @@ func (a *App) gd1OpenLaunchTarget() {
 		return
 	}
 	if err := a.gd1OpenRemoteHost(hostID); err != nil {
-		log.Printf("[RemoteLaunch] %s unreachable, opening this computer's Alma: %v", hostID, err)
+		log.Printf("[RemoteLaunch] %s unreachable, opening this computer's Suzuka: %v", hostID, err)
 		a.gd1ShowLocal()
 		host := gd1LabelOf(hosts, hostID)
 		if host == "" {
@@ -645,7 +646,7 @@ func (a *App) gd1ConnectClientOnly(hostID, firstErr string) {
 			a.gd1Quit()
 			return true
 		}})
-		opts := mygo.MessageOptions{Type: mygo.MessageInfo, Title: "Alma", Message: copy.noHostMessage, Detail: copy.noHostDetail,
+		opts := mygo.MessageOptions{Type: mygo.MessageInfo, Title: "Suzuka", Message: copy.noHostMessage, Detail: copy.noHostDetail,
 			DefaultButton: 0, CancelButton: len(actions) - 1}
 		if hostID != "" {
 			if label == "" {
@@ -717,7 +718,50 @@ func (a *App) gd1ClientOnlyMenu() {
 	hosts := &mygo.MenuItem{Label: copy.hostsMenu, Submenu: items}
 	var top []*mygo.MenuItem
 	if runtime.GOOS == "darwin" {
-		top = []*mygo.MenuItem{{Role: mygo.RoleAppMenu}, {Role: mygo.RoleEditMenu}, {Role: mygo.RoleViewMenu}, hosts, {Role: mygo.RoleWindowMenu}}
+		a.menusSyncLocale(i18n.Language(), i18n.Tag())
+		T := i18n.T
+		top = []*mygo.MenuItem{
+			{
+				Role: mygo.RoleAppMenu,
+				Submenu: []*mygo.MenuItem{
+					{Role: mygo.RoleAbout},
+					mygo.Separator(),
+					{Role: mygo.RoleServices},
+					mygo.Separator(),
+					{Role: mygo.RoleHide},
+					{Role: mygo.RoleHideOthers},
+					{Role: mygo.RoleUnhide},
+					mygo.Separator(),
+					{Role: mygo.RoleQuit},
+				},
+			},
+			{Role: mygo.RoleFileMenu},
+			{Role: mygo.RoleEditMenu},
+			{Role: mygo.RoleViewMenu},
+			hosts,
+			{Role: mygo.RoleWindowMenu},
+			{
+				Role: mygo.RoleHelp,
+				Submenu: []*mygo.MenuItem{
+					{
+						Label:  T("menuBar.help.openLogsFolder", "Open Logs Folder"),
+						Symbol: "doc.text.magnifyingglass",
+						Click:  func(*mygo.MenuItem, *mygo.Window) { go fa6OpenLogs() },
+					},
+					mygo.Separator(),
+					{
+						Label:  T("menuBar.help.sendFeedback", "Send Feedback…"),
+						Symbol: "exclamationmark.bubble",
+						Click:  func(*mygo.MenuItem, *mygo.Window) { openExternal(aboutFeedbackURL) },
+					},
+					{
+						Label:  T("menuBar.help.discordCommunity", "Discord Community…"),
+						Symbol: "bubble.left.and.bubble.right",
+						Click:  func(*mygo.MenuItem, *mygo.Window) { openExternal(aboutDiscordURL) },
+					},
+				},
+			},
+		}
 	} else {
 		top = []*mygo.MenuItem{{Role: mygo.RoleFileMenu}, {Role: mygo.RoleEditMenu}, {Role: mygo.RoleViewMenu}, hosts}
 	}

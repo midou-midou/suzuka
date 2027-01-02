@@ -350,7 +350,7 @@ func hdNewTabRunAt(t *testing.T, delay time.Duration, before func(*testing.T, *a
 
 func hdNewTabRunWith(t *testing.T, h *hdNewTabHost, before func(*testing.T, *artE2E)) {
 	delay := h.delay
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	fake := hdNewTabFake(t, h)
 	p := &pump{ch: make(chan func(), 4096)}
 	a := New()

@@ -51,7 +51,7 @@ func RemoteHostOfflineError(relayURL string) string {
 	if u, err := url.Parse(relayURL); err == nil && u.Host != "" {
 		relay = u.Host
 	}
-	return "The computer isn't connected to " + relay + ". On it, turn on Remote Access in Alma, or run `alma-server status` (pair with `alma-server pair --token …`). If it uses another relay now, add it again with its new pairing link."
+	return "The computer isn't connected to " + relay + ". On it, turn on Remote Access in Suzuka, or run `alma-server status` (pair with `alma-server pair --token …`). If it uses another relay now, add it again with its new pairing link."
 }
 
 // The client's states (E2EClientState).

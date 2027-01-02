@@ -24,11 +24,11 @@ import (
 
 const (
 	// LaunchdLabel is the macOS LaunchAgent label and plist basename.
-	LaunchdLabel = "com.yetone.alma.server"
+	LaunchdLabel = "com.midou.suzuka.server"
 	// SystemdUnitName is the Linux systemd user unit filename.
-	SystemdUnitName = "alma-server.service"
+	SystemdUnitName = "suzuka-server.service"
 	// DefaultPort is the default Alma API port.
-	DefaultPort = 23001
+	DefaultPort = 23015
 )
 
 // ErrUnsupported is returned on platforms without a managed background daemon
@@ -49,7 +49,7 @@ type Spec struct {
 	Program string
 	// Args are optional arguments passed before "serve" (e.g. lib/server.mjs when running Node directly).
 	Args []string
-	// Port is the loopback TCP port (default 23001).
+	// Port is the loopback TCP port (default 23015).
 	Port int
 	// DataDir is the desktop user data directory (default DefaultDataDir()).
 	DataDir string
@@ -115,22 +115,22 @@ func DefaultDataDir() string {
 }
 
 func defaultDataDirFor(goos, home string, getenv func(string) string) string {
-	if d := strings.TrimSpace(getenv("ALMA_DATA_DIR")); d != "" {
+	if d := strings.TrimSpace(getenv("SUZUKA_DATA_DIR")); d != "" {
 		return d
 	}
 	switch goos {
 	case "darwin":
-		return filepath.Join(home, "Library", "Application Support", "alma")
+		return filepath.Join(home, "Library", "Application Support", "SuzukaData")
 	case "windows":
 		if a := getenv("APPDATA"); a != "" {
-			return filepath.Join(a, "alma")
+			return filepath.Join(a, "suzuka")
 		}
-		return filepath.Join(home, "AppData", "Roaming", "alma")
+		return filepath.Join(home, "AppData", "Roaming", "suzuka")
 	default:
 		if x := getenv("XDG_CONFIG_HOME"); x != "" {
-			return filepath.Join(x, "alma")
+			return filepath.Join(x, "suzuka")
 		}
-		return filepath.Join(home, ".config", "alma")
+		return filepath.Join(home, ".config", "suzuka")
 	}
 }
 
@@ -264,9 +264,9 @@ func SanitizeEnv(spec Spec, goos, home string) map[string]string {
 		port = DefaultPort
 	}
 	out["ALMA_DAEMON"] = "1"
-	out["ALMA_PORT"] = strconv.Itoa(port)
+	out["SUZUKA_PORT"] = strconv.Itoa(port)
 	if spec.DataDir != "" {
-		out["ALMA_DATA_DIR"] = spec.DataDir
+		out["SUZUKA_DATA_DIR"] = spec.DataDir
 	}
 	if out["ALMA_TOOL_APPROVAL"] == "" {
 		out["ALMA_TOOL_APPROVAL"] = "ask"
@@ -449,11 +449,11 @@ func ParseLaunchdPlist(data []byte) (program string, port int, dataDir string, l
 			}
 		}
 	}
-	if port == 0 && envMap["ALMA_PORT"] != "" {
-		port, _ = strconv.Atoi(envMap["ALMA_PORT"])
+	if port == 0 && envMap["SUZUKA_PORT"] != "" {
+		port, _ = strconv.Atoi(envMap["SUZUKA_PORT"])
 	}
 	if dataDir == "" {
-		dataDir = envMap["ALMA_DATA_DIR"]
+		dataDir = envMap["SUZUKA_DATA_DIR"]
 	}
 	return program, port, dataDir, logPath
 }
@@ -580,11 +580,11 @@ func ParseSystemdUnit(text string) (program string, port int, dataDir string, lo
 			logPath = strings.ReplaceAll(v, "%%", "%")
 		}
 	}
-	if port == 0 && envMap["ALMA_PORT"] != "" {
-		port, _ = strconv.Atoi(envMap["ALMA_PORT"])
+	if port == 0 && envMap["SUZUKA_PORT"] != "" {
+		port, _ = strconv.Atoi(envMap["SUZUKA_PORT"])
 	}
 	if dataDir == "" {
-		dataDir = envMap["ALMA_DATA_DIR"]
+		dataDir = envMap["SUZUKA_DATA_DIR"]
 	}
 	return program, port, dataDir, logPath
 }
@@ -664,7 +664,7 @@ func writeFileAtomic(path string, content []byte, perm os.FileMode) error {
 	return nil
 }
 
-// parseLaunchctlPrint parses `launchctl print gui/<uid>/com.yetone.alma.server` output.
+// parseLaunchctlPrint parses `launchctl print gui/<uid>/com.midou.suzuka.server` output.
 func parseLaunchctlPrint(out string) (loaded, running bool, pid int) {
 	if strings.TrimSpace(out) == "" {
 		return false, false, 0

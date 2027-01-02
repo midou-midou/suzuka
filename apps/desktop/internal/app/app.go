@@ -104,7 +104,6 @@ type App struct {
 
 	memExtract *api.MemoryExtraction // why nothing was extracted (memory_notice.go)
 
-
 	backendErr string
 	bkOverdue  atomic.Bool // the backend's deadline passed (bk_wait.go)
 	connected  bool
@@ -166,7 +165,7 @@ type App struct {
 	hdcChangedShown, hdcChangedAll, hdcChangedFlip map[string]bool
 
 	gd1        gd1State        // the launch target and client-only mode (gd1_launch.go)
-	openPath   openPathState   // single-folder / single-file "Open with Alma" queue (open_path.go)
+	openPath   openPathState   // single-folder / single-file "Open with Suzuka" queue (open_path.go)
 	updRestore updRestoreState // post-update route/view restore (upd_restore.go)
 
 	cvs cvSplitState // split panes (chatview_split.go)
@@ -242,7 +241,7 @@ type App struct {
 	// ux25SettleTimer is set once the hourly auto-settle pass is running.
 	ux25SettleTimer bool
 
-	gb1 gb1State // analytics: the route last pageviewed, the loading watchdog (gb1_analytics.go)
+	gb1 gb1State
 
 	// sb is the sidebar's own state (sidebar_state.go).
 	sb sbState
@@ -444,7 +443,6 @@ func (a *App) Connect(base string) {
 		go a.loadSettings(client)
 	}
 	sock.OnClose = func(error) { a.update(func() { a.connected = false; a.genSnapSeen = false }) }
-	gb1Bind(a, client, sock) // gb1_analytics.go: whose window an event is from
 	a.cancelSettingsLoad()
 	a.update(func() {
 		a.client = client
@@ -461,18 +459,10 @@ func (a *App) Connect(base string) {
 	if a.nwExtra() {
 		return // nw_window.go: the hosts below are the first window's
 	}
-	if webBuild {
-		// web_js.go: a browser tab hosts nothing for the server (no
-		// in-app browser, capture, updater or plugin windows of its own).
-		a.hdsConnect(base)
-		a.w4TtsToastsStart(client)
-		return
-	}
 	a.brPlStart(client)  // /ws/plugins plugin UI host (br_pl_channel.go)
 	a.brIabStart(client) // /ws/iab-host in-app browser host (br_iab.go)
 	a.hdsConnect(base)   // herdr: computers, alerts, badge (hds_state.go)
 	a.k2UpdateHostStart(client)
-	a.fa6CaptureHostStart(client)
 	a.w4TtsToastsStart(client) // TTS download toasts (w4_tts.go)
 }
 
@@ -646,8 +636,7 @@ func (a *App) loadSettingsRun(c *api.Client, seq uint64, reqCtx context.Context,
 		a.settingsTree = tree
 		a.tcEnsureSelectedCustoms(tree)
 		herdrApplySkipPerms(tree) // herdr_skipperms.go
-		// gb1_analytics.go: analyticsEnabled opt-in/out
-		a.gb1OnSettings(tree)
+
 		a.asOnSettings(tree) // Appshots: prewarm + restore the hotkey (as_service.go)
 		a.a2OnSettings(tree) // a2_update.go: auto-download turned on
 		a.c3LoginSync(false) // c3_login.go: the login item, read back from the OS
@@ -781,6 +770,7 @@ func (a *App) openThread(id string) {
 	a.sbLeaveFresh(a.current, id) // sb_fresh.go: an untouched + chat goes
 	a.cv.page = ""
 	a.current = id
+	a.ux72RememberThread(id)
 	a.rsRead(id)  // rs_readsync.go: read on every device
 	ux36Held = "" // ux36_mark_unread.go: opening a thread reads it
 	if id == "" {
@@ -946,7 +936,6 @@ func (a *App) setMessages(ts *threadState, next *api.ThreadWithMessages, reason 
 				ids[i] = m.ID
 			}
 			log.Printf("ERROR thread_messages_vanish_guard_triggered thread=%s reason=%s lost=%v", ts.id, reason, ids)
-			a.gb1VanishGuard(ts.id, lost) // gb1_analytics.go
 			next = ts.ledger.RestoreLost(ts.data, next, lost)
 		}
 	}

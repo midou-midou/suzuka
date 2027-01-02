@@ -164,7 +164,7 @@ func TestLeadLinksGitRoot(t *testing.T) {
 // chat's folder are where its references are looked for; one on another
 // computer has none here. A miss says where it looked.
 func TestLeadLinksAlmaChat(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	i18n.SetLanguage("en")
 	t.Cleanup(func() { i18n.SetLanguage("en") })
 	lead, kidAlma, kidHerdr := t.TempDir(), t.TempDir(), t.TempDir()

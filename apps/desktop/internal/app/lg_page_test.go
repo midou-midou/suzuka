@@ -89,7 +89,7 @@ func (f *lgFakeServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 // from a chat of the second, the page shows the second's, whatever squad was
 // looked at last, and the deploy dialog names its folder (X: @0x0000001b).
 func TestLegionOpensAtTheProjectInView(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	a := New()
 	defer a.cancel()
 	a.client = api.NewClient("http://127.0.0.1:1")
@@ -145,7 +145,7 @@ func TestLegionOpensAtTheProjectInView(t *testing.T) {
 // orders), and Deploy opens the commander's chat; a
 // legion_changed event then shows the operation.
 func TestLegionAssembleAndDeploy(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	fs := &lgFakeServer{bodies: map[string]map[string]any{}}
 	srv := httptest.NewServer(fs)
 	defer srv.Close()
@@ -279,7 +279,7 @@ func TestLegionOpenLead(t *testing.T) {
 // With no project yet, the empty page says to add one and gives the button
 // for it (Discord: Ray).
 func TestLegionNoProjectOffersAddProject(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	srv := httptest.NewServer(&lgFakeServer{bodies: map[string]map[string]any{}})
 	defer srv.Close()
 	a := New()

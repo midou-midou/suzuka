@@ -18,7 +18,7 @@ import (
 // parked page, drawn after the dock, was stacked over it. Filled or not,
 // the page on screen is B's, over A's parked one.
 func TestBrowserFillShowsOwnPageOverParked(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", t.TempDir()+"/ui-prefs.json")
+	t.Setenv("SUZUKA_NATIVE_PREFS", t.TempDir()+"/ui-prefs.json")
 	a, _ := liveApp()
 	a.threads = append(a.threads, api.Thread{ID: "t2", Title: "B", UpdatedAt: time.Now().UTC().Format(time.RFC3339)})
 	a.state("t2").data = &api.ThreadWithMessages{Thread: a.threads[1]}

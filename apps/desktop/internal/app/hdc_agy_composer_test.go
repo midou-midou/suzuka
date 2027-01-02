@@ -19,7 +19,7 @@ import (
 // chip after them, where it showed only the paperclip (X: @liukaybee).
 // ALMA_SHOTS=<dir> saves the composer, light and dark.
 func TestHdcAgyComposerRow(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	a := New()
 	defer a.Close()
 	opts := herdr.AgentLaunch{Efforts: herdr.AgyEfforts, Models: []herdr.AgentModelOption{

@@ -131,19 +131,6 @@ func fa2NumStepped(in ui.Element, lo, hi, step float64, draft func(string)) (flo
 	return n, ok
 }
 
-// fa2ActivityStep is ActivityRecorderSettings' NumberField step={...} per
-// setting (shown units: ms, %, MB).
-var fa2ActivityStep = map[string]float64{
-	"snapshotDebounceMs":    100,
-	"heartbeatIntervalMs":   1000,
-	"idleThresholdMs":       5000,
-	"typingPauseMs":         100,
-	"visualCheckIntervalMs": 500,
-	"jpegQuality":           5,
-	"ocrEveryN":             1,
-	"maxStorageMB":          100,
-}
-
 // fa2NetStep is NetworkSettings' NumberField step: the LLM timeouts
 // (shown in seconds) step by 10, the others by 1.
 func fa2NetStep(path string) float64 {

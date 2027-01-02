@@ -161,7 +161,7 @@ func (a *App) cvTitleCenter(c *ui.Context, p *theme.Palette) {
 			return
 		}
 		col.Children(func() {
-			h := ui.Text(c.Key("cv-home-h1"), i18n.T("app.name", "Alma")).FontSize(textSm).LineHeight(lhSm).FontWeight(500).TextColor(p.Foreground)
+			h := ui.Text(c.Key("cv-home-h1"), i18n.T("app.name", "Suzuka")).FontSize(textSm).LineHeight(lhSm).FontWeight(500).TextColor(p.Foreground)
 			ui.MarkBlock(h, false) // z6: an <h1>, a capture candidate even while faded out
 			v := h.AnimateWith(cvTitleKey{}, boolf(collapsed), cvTitleDur, twEaseOut)
 			if v < 1 {
@@ -196,7 +196,6 @@ func (a *App) cvTitleCenter(c *ui.Context, p *theme.Palette) {
 						tt := ui.Text(c, m1TitleText(c, t.ID, title)).FontSize(textSm).LineHeight(lhSm).FontWeight(500).TextColor(p.Foreground).
 							MaxLines(1).Ellipsis("…").TextAlign(ui.Center).Grow(1)
 						m1TitleDecorate(c, p, tt, t.ID, title, true, true) // m1_title.go: .thread-title-thinking, the caret
-						a.gwcRedact(tt, p.Foreground, gwcCenter)
 					})
 				}
 			}

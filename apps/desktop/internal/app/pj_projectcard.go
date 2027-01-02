@@ -553,7 +553,7 @@ func (a *App) pjCardBody(c *ui.Context, p *theme.Palette, ws *api.Workspace) {
 				}
 				b.Children(func() {
 					ui.Icon(c, pjiWand2).Size(8.9, 8.9).TextColor(fg)
-					t := ui.Text(c, T("projectCard.draftOpenConsult", "Have Alma draft it in Consult")).FontSize(textXs).FontWeight(500).LineHeight(1.625).TextColor(fg)
+					t := ui.Text(c, T("projectCard.draftOpenConsult", "Have Suzuka draft it in Consult")).FontSize(textXs).FontWeight(500).LineHeight(1.625).TextColor(fg)
 					if b.Hovered() {
 						t.Underline()
 					}

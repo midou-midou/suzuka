@@ -171,7 +171,7 @@ func (a *App) plReloadList(st *plState, then func()) {
 // window forward so the user can describe the plugin they want to build.
 func (a *App) plCreateWithAI() {
 	prompt := g4T("settings.plugins.createWithAIPrompt",
-		"Use the plugin-creator skill to guide me step by step through creating a custom Alma plugin.")
+		"Use the plugin-creator skill to guide me step by step through creating a custom Suzuka plugin.")
 	if a.draft == nil {
 		a.draft = map[string]string{}
 	}

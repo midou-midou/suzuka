@@ -23,7 +23,7 @@ func palSetE2E(t *testing.T, dark bool) (*App, *ui.Tester, *pump, *api.Client) {
 	if base == "" {
 		t.Skip("ALMA_E2E_URL not set")
 	}
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	c := api.NewClient(base)
 	if err := c.UpdateSettings(context.Background(), map[string]any{
 		"general": map[string]any{"theme": map[bool]string{false: "light", true: "dark"}[dark]},

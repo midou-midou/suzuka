@@ -7,7 +7,7 @@ import (
 
 // "Don't ask again" on the delete confirm sticks; Settings turns it back on.
 func TestSbDelConfirmPref(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	if !sbDelConfirmOn() {
 		t.Fatal("deleting a chat asks first by default")
 	}

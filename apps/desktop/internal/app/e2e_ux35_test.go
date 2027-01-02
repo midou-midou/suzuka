@@ -23,7 +23,7 @@ func TestE2EUx35Actions(t *testing.T) {
 	if base == "" {
 		t.Skip("ALMA_E2E_URL not set")
 	}
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	ctx := context.Background()
 	c := api.NewClient(base)
 	dir, _ := os.MkdirTemp("", "ux35-e2e-")

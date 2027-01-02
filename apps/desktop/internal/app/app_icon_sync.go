@@ -21,18 +21,25 @@ import (
 // AppImage's resources vanish at quit) and returns its path, or "" for the
 // default icon.
 func appIconFile(key string) string {
-	if key != "alt1" {
+	var name string
+	var data []byte
+	switch key {
+	case "alt1":
+		name, data = "alma-alt1.png", menusIconAlt1
+	case "dark":
+		name, data = "alma-dark.png", menusIconDark
+	default:
 		return ""
 	}
 	dir := filepath.Join(filepath.Dir(recentPath()), "app-icon")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return ""
 	}
-	p := filepath.Join(dir, "alma-alt1.png")
-	if b, err := os.ReadFile(p); err == nil && string(b) == string(menusIconAlt1) {
+	p := filepath.Join(dir, name)
+	if b, err := os.ReadFile(p); err == nil && string(b) == string(data) {
 		return p
 	}
-	if os.WriteFile(p, menusIconAlt1, 0o644) != nil {
+	if os.WriteFile(p, data, 0o644) != nil {
 		return ""
 	}
 	return p
@@ -230,8 +237,11 @@ func appDesktopExec(content string) string {
 // LaunchServices re-registers the default icon.
 func appIconBundleStamp(key string) string {
 	name := "alma"
-	if key == "alt1" {
+	switch key {
+	case "alt1":
 		name = "alma-alt1"
+	case "dark":
+		name = "alma-dark"
 	}
 	build := "0"
 	if exe, err := os.Executable(); err == nil {

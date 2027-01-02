@@ -23,7 +23,7 @@ import (
 func updRestoreTestEnv(t *testing.T) (setNow func(time.Time)) {
 	t.Helper()
 	dir := t.TempDir()
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(dir, "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(dir, "ui-prefs.json"))
 
 	prevLocal := cvLocalPath
 	cvLocalPath = func() string { return filepath.Join(dir, "native-local-storage.json") }

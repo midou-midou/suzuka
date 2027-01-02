@@ -115,7 +115,7 @@ func (s *z2SpeechSource) Close() {
 }
 
 // z2WhisperModel puts ggml-<id>.bin in the server's modelsDir: from
-// ~/.cache/alma-e2e when it is there, else by the server's own download
+// ~/.cache/suzuka-e2e when it is there, else by the server's own download
 // (which then fills the cache).
 func z2WhisperModel(t *testing.T, base, id string) {
 	t.Helper()

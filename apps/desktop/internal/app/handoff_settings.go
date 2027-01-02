@@ -105,7 +105,7 @@ func (a *App) hoSettingsBlock(c *ui.Context, p *theme.Palette, mr *mobileRelaySt
 
 		a.gd1RemoteLaunchFields(c, p, len(st.hosts))
 
-		ph := T("remoteHandoff.placeholder", "Paste your own host's encrypted Alma pairing link")
+		ph := T("remoteHandoff.placeholder", "Paste your own host's encrypted Suzuka pairing link")
 		g5Input(c.Key("ho-link"), p, &st.link, ph).Password().Label(ph)
 
 		lph := T("remoteHandoff.labelPlaceholder", "Name (optional), e.g. Office Mac")
@@ -126,7 +126,7 @@ func (a *App) hoSettingsBlock(c *ui.Context, p *theme.Palette, mr *mobileRelaySt
 			}
 		})
 		errLine()
-		xs(T("remoteHandoff.security", "The pairing link is a key to your host; never share it. Alma keeps only the link, encrypted by the system keychain; remove the host with ×."), p.MutedForeground)
+		xs(T("remoteHandoff.security", "The pairing link is a key to your host; never share it. Suzuka keeps only the link, encrypted by the system keychain; remove the host with ×."), p.MutedForeground)
 	})
 }
 

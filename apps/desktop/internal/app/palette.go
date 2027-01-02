@@ -213,7 +213,7 @@ func recentPath() string {
 		if err != nil {
 			return ""
 		}
-		dir = filepath.Join(d, "alma")
+		dir = filepath.Join(d, "suzuka")
 	}
 	return filepath.Join(dir, "native-palette-recent.json")
 }
@@ -886,8 +886,6 @@ func (a *App) paletteAction(it *paletteActionItem) {
 		a.palRun("toggle-quick-chat", it.tr)
 	case "action:gallery":
 		a.palRun("open-gallery", it.tr)
-	case "action:live-coding":
-		a.palRun("open-live-coding", it.tr)
 	case "action:legion":
 		a.lgOpen() // lg_page.go
 	default:

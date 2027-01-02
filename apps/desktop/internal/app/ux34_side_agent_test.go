@@ -155,7 +155,7 @@ func ux34AgentSnapshot() map[string]any {
 
 func newUx34AgentRig(t *testing.T, dark bool) *ux34AgentRig {
 	t.Helper()
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	ux34Sides = map[string]*ux34Side{}
 	t.Cleanup(func() {
 		ux34Sides = nil

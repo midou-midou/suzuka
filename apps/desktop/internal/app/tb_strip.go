@@ -221,7 +221,7 @@ func (a *App) cvCrumb(c *ui.Context, p *theme.Palette, t *api.Thread, proj, sliv
 			b.Transition(colorFade(hoverDuration))
 			fg = fadeColor(b, fgKey{}, fg, hoverDuration)
 			b.Children(func() {
-				a.gwcRedact(ui.Text(c, name).FontSize(cvCrumbFs).LineHeight(cvCrumbLH).TextColor(fg).MaxLines(1).Ellipsis("…").Shrink(1).MinWidth(0), fg, gwcBar)
+				ui.Text(c, name).FontSize(cvCrumbFs).LineHeight(cvCrumbLH).TextColor(fg).MaxLines(1).Ellipsis("…").Shrink(1).MinWidth(0)
 			})
 			mrTipBase(c, b, "cv-crumb-proj", .5, 0, 0, -slide, func(tip ui.Element) {
 				tbTipLook(c, p, tip, b, label, "")
@@ -244,7 +244,6 @@ func (a *App) cvCrumb(c *ui.Context, p *theme.Palette, t *api.Thread, proj, sliv
 		tt := ui.Text(c.Key("cv-crumb-title"), text).FontSize(cvCrumbFs).LineHeight(cvCrumbLH).FontWeight(500).
 			TextColor(p.Foreground).MaxLines(1).Ellipsis("…").Shrink(1000).MinWidth(least)
 		m1TitleDecorate(c, p, tt, t.ID, title, true, false) // m1_title.go: the pulse while it thinks, the caret
-		a.gwcRedact(tt, p.Foreground, gwcBar)
 	})
 	// A right click on the title opens the thread's menu, as on its row
 	// in the sidebar: Rename, Regenerate title… (Discord: lxcontract).

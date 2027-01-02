@@ -11,7 +11,7 @@ import (
 
 // Cases from origin src/lib/toolOutputMarkers.test.ts.
 const (
-	y1Spill   = "\n...[alma compacted 48213 chars — INCOMPLETE MODEL-VISIBLE OUTPUT; source EOF/page counts are NOT read coverage. Full output (1200 lines, 51234 bytes) saved to /Users/me/.config/alma/tool-overflow/Bash-stdout-abc.log. For full coverage, Read this existing archive with offset/limit through every page; grep/sed only establishes excerpt coverage. Do not re-fetch]...\n"
+	y1Spill   = "\n...[alma compacted 48213 chars — INCOMPLETE MODEL-VISIBLE OUTPUT; source EOF/page counts are NOT read coverage. Full output (1200 lines, 51234 bytes) saved to /Users/me/.config/suzuka/tool-overflow/Bash-stdout-abc.log. For full coverage, Read this existing archive with offset/limit through every page; grep/sed only establishes excerpt coverage. Do not re-fetch]...\n"
 	y1Plain   = "\n...[alma compacted 228 chars — INCOMPLETE MODEL-VISIBLE OUTPUT; no complete-read claim; rerun narrower commands or use BashOutput filter]...\n"
 	y1Storage = "\n\n[TRUNCATED for storage: 2600000 → 50000 chars; full output saved to /tmp/tool-overflow/storage-output-x.log — read it with Read offset/limit or grep]"
 )

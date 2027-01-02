@@ -7,7 +7,7 @@ import (
 )
 
 // SzSkillsIn is GET /api/skills?workspacePath=… — the skills visible from
-// one project, its own .alma/skills included (useSkills(workspacePath)).
+// one project, its own .suzuka/skills included (useSkills(workspacePath)).
 func (c *Client) SzSkillsIn(ctx context.Context, workspacePath string) ([]SKSkill, error) {
 	if workspacePath == "" {
 		return c.SKSkills(ctx)

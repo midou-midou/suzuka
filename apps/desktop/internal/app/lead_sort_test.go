@@ -77,7 +77,7 @@ func TestLeadThreadSortOrders(t *testing.T) {
 }
 
 func TestLeadThreadSortPersistsPreference(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	h1 := &leadHub{}
 	if got := h1.threadSort(); got != leadSortRunning {
 		t.Fatalf("default threadSort = %q, want %q", got, leadSortRunning)
@@ -94,7 +94,7 @@ func TestLeadThreadSortPersistsPreference(t *testing.T) {
 }
 
 func TestLeadPanelSortMenuReordersCards(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	i18n.SetLanguage("en")
 	a := New()
 	defer a.Close()

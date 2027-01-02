@@ -35,7 +35,7 @@ func lgLum(img image.Image, x, y int) float64 {
 // segmented control's pill. The label stands out from its own fill, light
 // and dark.
 func TestLegionSegmentReadable(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	for name, p := range map[string]*theme.Palette{"light": theme.Light(), "dark": theme.Dark()} {
 		var sq map[string]any
 		if err := json.Unmarshal([]byte(lgFakeSquad), &sq); err != nil {

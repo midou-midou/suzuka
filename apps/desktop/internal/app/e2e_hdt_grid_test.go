@@ -195,7 +195,7 @@ func hdtGridRun(t *testing.T, mode string, deaf bool) {
 
 func hdtGridRunAt(t *testing.T, mode string, cols0, rows0 int, deafs ...bool) {
 	deaf := len(deafs) == 0 || deafs[0]
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	h := &hdtGridHost{cols: cols0, rows: rows0, deaf: deaf}
 	fake := hdtGridFake(t, h)
 	p := &pump{ch: make(chan func(), 4096)}

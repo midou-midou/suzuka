@@ -542,7 +542,7 @@ func (a *App) ux34SubmitBlank(parentID, draftKey, text string) bool {
 		return true
 	}
 	if a.client == nil || a.socket == nil {
-		a.showToast(i18n.T("chat.notConnectedYet", "Not connected to the Alma server yet"))
+		a.showToast(i18n.T("chat.notConnectedYet", "Not connected to the Suzuka server yet"))
 		return false
 	}
 	if _, ok := ux34SideCommand(text); ok {

@@ -14,7 +14,7 @@ import (
 	"suzuka/apps/desktop/internal/api"
 )
 
-// Discord (南京最清纯): the AI changed MEMORY.md (~/.config/alma, outside
+// Discord (南京最清纯): the AI changed MEMORY.md (~/.config/suzuka, outside
 // the workspace: no watcher), was stopped and took the change back, and
 // its link opened the version the panel had read first. A link reads the
 // file again.

@@ -121,7 +121,7 @@ func TestHdcOpensInApp(t *testing.T) {
 // A right-click on a file link of an agent's chat is the file's menu, the
 // path resolved in the pane, its actions on that path.
 func TestHdcFileLinkMenu(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	dir := t.TempDir()
 	src := filepath.Join(dir, "src", "main.go")
 	doc := filepath.Join(dir, "report.docx")

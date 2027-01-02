@@ -32,8 +32,6 @@ func (a *App) msgMdExtras(p *theme.Palette, s *msgUIState) {
 	}
 	code["mermaid"] = a.msgMermaidBlock(p.Dark)
 	code["infographic"] = a.msgInfographicBlock(p.Dark)
-	code["strudel"] = a.msgStrudelBlock(p.Dark)
-	code["tidal"] = code["strudel"]
 	for _, l := range []string{"svg", "xml", "html"} { // ms_svgblock.go: an SVG shows as its image
 		code[l] = a.msSvgBlock(p.Dark, code[l])
 	}

@@ -115,7 +115,7 @@ func (a *App) permChecklist(c *ui.Context, p *theme.Palette, st *permState, moun
 		// toast(title, {description, duration: 6000}). The Settings window
 		// has no Toaster natively; the main window's shows it.
 		a.pushToast(toastPlain, T("settings.permissions.toastTitle", "Permissions granted"),
-			T("settings.permissions.toastDesc", "Alma can now read your focused window and capture screen context."))
+			T("settings.permissions.toastDesc", "Suzuka can now read your focused window and capture screen context."))
 	}
 	divider := p.Border.Alpha(0.6)
 	ui.Column(c).Children(func() {

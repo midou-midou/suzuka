@@ -347,7 +347,7 @@ func TestSbStatusOpenedStaysListed(t *testing.T) {
 // A long group folds to its header with a count, and stays folded in the
 // next session (Discord: 毛丁).
 func TestSbStatusFold(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	a, tt := sbStatusApp(t)
 	base := map[string]int{}
 	for _, k := range []string{"Chat 5", "Chat 6"} {

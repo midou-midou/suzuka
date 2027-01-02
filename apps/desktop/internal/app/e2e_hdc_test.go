@@ -417,7 +417,7 @@ func (e *hdcE2E) drain() {
 // sidebar's width to its left, the window's top bar above).
 func hdcE2ESetup(t *testing.T, dark bool) *hdcE2E {
 	t.Helper()
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	fx := hdcLoadFixture(t)
 	if hdcE2EFixture != nil {
 		hdcE2EFixture(fx)

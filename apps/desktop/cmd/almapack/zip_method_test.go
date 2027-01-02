@@ -5,11 +5,10 @@ import (
 	"testing"
 )
 
-// An already-compressed file is stored, not deflated again (Discord:
-// tangcuyu: the update zip deflated the gzipped Web UI a second time).
+// An already-compressed file is stored, not deflated again.
 func TestZipMethodStoresCompressed(t *testing.T) {
 	for path, want := range map[string]uint16{
-		"Alma/alma-server/resources/web/alma.0a1b.wasm.gz": zip.Store,
+		"Alma/alma-server/resources/bundle.tar.gz": zip.Store,
 		"x/archive.ZIP": zip.Store,
 		"Alma/alma":     zip.Deflate,
 		"x/index.html":  zip.Deflate,

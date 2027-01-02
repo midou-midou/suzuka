@@ -34,7 +34,7 @@ func newHdcViewModeServer(t *testing.T) *httptest.Server {
 }
 
 func TestHdcViewModeHeaderToggleAndPersistence(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	srv := newHdcViewModeServer(t)
 	defer srv.Close()
 
@@ -144,7 +144,7 @@ func TestHdcViewModeHeaderToggleAndPersistence(t *testing.T) {
 }
 
 func TestHdcViewModeSleepingAndReadOnlyFallback(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	srv := newHdcViewModeServer(t)
 	defer srv.Close()
 
@@ -214,7 +214,7 @@ func TestHdcViewModeSleepingAndReadOnlyFallback(t *testing.T) {
 }
 
 func TestHdcViewModeDockYieldsAgentTerminal(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	srv := newHdcViewModeServer(t)
 	defer srv.Close()
 

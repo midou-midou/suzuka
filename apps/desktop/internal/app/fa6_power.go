@@ -42,7 +42,7 @@ var (
 		if !mygo.App.IsReady() {
 			return func() {}
 		}
-		return mygo.Power.KeepAwake("Alma is sharing the screen", display)
+		return mygo.Power.KeepAwake("Suzuka is sharing the screen", display)
 	}
 	fa6PowerEventsOnce sync.Once
 )

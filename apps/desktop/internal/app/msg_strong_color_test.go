@@ -33,7 +33,7 @@ func TestMsgStrongColor(t *testing.T) {
 }
 
 func TestMsgStrongColorReachesReplies(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", t.TempDir()+"/ui-prefs.json")
+	t.Setenv("SUZUKA_NATIVE_PREFS", t.TempDir()+"/ui-prefs.json")
 	a, _ := liveApp()
 	p := theme.Light()
 	before := a.msgMarkdown(p).prose.Theme.Strong

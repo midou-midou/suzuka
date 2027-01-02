@@ -197,7 +197,7 @@ func (f *lgOpServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 // feed); the debrief (objectives run, the timeline, MVP, a promotion);
 // then the barracks with a unit's card, the bases, and the squad editor.
 func TestLegionBattle(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	fs := &lgOpServer{view: lgOpFixture(time.Now()), bodies: map[string]map[string]any{}}
 	_ = json.Unmarshal([]byte(lgFakeSquad), &fs.squad)
 	fs.squad["scaffold"] = nil

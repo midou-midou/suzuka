@@ -18,7 +18,7 @@ import (
 // dialog (Electron's default will-download path) is up, and lands where the
 // user chose; Cancel throws it away; a failure toasts once.
 func TestE2EK1Download(t *testing.T) {
-	t.Setenv("ALMA_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_DATA_DIR", t.TempDir())
 	e := artE2ESetup(t, false)
 	a := e.a
 	answers := make(chan string, 4)
@@ -119,7 +119,7 @@ func TestE2EK1Download(t *testing.T) {
 // navigates to it anyway (origin's focusMainWindowAndNavigateToThread),
 // leaving the thread that was on screen; the 404 lands on the new chat.
 func TestE2EK1PipExpandDeleted(t *testing.T) {
-	t.Setenv("ALMA_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_DATA_DIR", t.TempDir())
 	e := artE2ESetup(t, false)
 	a := e.a
 	var th struct{ ID string }
@@ -156,7 +156,7 @@ func TestE2EK1PipExpandDeleted(t *testing.T) {
 // tab to the front; only the user reading their own page in the dock's
 // Browser keeps it behind. Off-screen workspaces replace the agent's tab.
 func TestE2EK1AgentReading(t *testing.T) {
-	t.Setenv("ALMA_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_DATA_DIR", t.TempDir())
 	e := artE2ESetup(t, false)
 	a := e.a
 	e.wait(t, "dock ready", a.artReady)

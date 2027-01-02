@@ -50,7 +50,7 @@ func mobileRelayGuideURLForLocale() string {
 // the user can pick a model or connect and press Send.
 func (a *App) mobileRelaySetupWithAlma() {
 	prompt := i18n.T("settings.mobileRelay.setupWithAlmaPrompt",
-		"Use the relay-setup skill to help me deploy and configure my own Alma Relay server.")
+		"Use the relay-setup skill to help me deploy and configure my own Suzuka Relay server.")
 	root := a.rcRoot()
 	if root.rc.sel != "" {
 		root.rcSelect("")
@@ -319,7 +319,7 @@ func (a *App) settingsMobileRelay(c *ui.Context, p *theme.Palette) {
 		ui.Column(c.Key("mr-account")).Gap(sgFieldY).Padding(sgListItemPad).Radius(swCardRadius).Border(1, p.Border).Children(func() {
 			ui.Row(c).Gap(sgIconX).AlignItems(ui.Center).Children(func() {
 				ui.Icon(c, siMobileRelayKeyRound).Size(15, 15).TextColor(p.MutedForeground).Shrink(0)
-				medium(T("settings.mobileRelay.account", "Alma account")).Grow(1).MinWidth(0)
+				medium(T("settings.mobileRelay.account", "Suzuka account")).Grow(1).MinWidth(0)
 				if status.HasToken {
 					ui.Row(c).Gap(sgIconX).AlignItems(ui.Center).Shrink(1).MinWidth(0).Children(func() {
 						ui.Icon(c, siMobileRelayCheck).Size(12, 12).TextColor(p.MutedForeground).Shrink(0)
@@ -333,7 +333,7 @@ func (a *App) settingsMobileRelay(c *ui.Context, p *theme.Palette) {
 			})
 			if !status.HasToken {
 				xs(T("settings.mobileRelay.accountHint",
-					"Sign in once to authorize this desktop. The relay is free for Alma users and requires an account token before your phone can connect."),
+					"Sign in once to authorize this desktop. The relay is free for Suzuka users and requires an account token before your phone can connect."),
 					p.MutedForeground)
 			}
 			ui.Row(c).Gap(sgInlineX).AlignItems(ui.Center).Children(func() {
@@ -381,7 +381,7 @@ func (a *App) settingsMobileRelay(c *ui.Context, p *theme.Palette) {
 						}
 					})
 					mobileRelayLinkButton(c.Key("mr-get-token"), p, siMobileRelayExternalLink,
-						T("settings.mobileRelay.getToken", "Get a token from your Alma account"), func() { openExternal(mobileRelayConnectURL) })
+						T("settings.mobileRelay.getToken", "Get a token from your Suzuka account"), func() { openExternal(mobileRelayConnectURL) })
 				})
 			}
 			if looksUnauthorized {
@@ -421,7 +421,7 @@ func (a *App) settingsMobileRelay(c *ui.Context, p *theme.Palette) {
 		if state == "replaced" {
 			ui.Row(c).Justify(ui.SpaceBetween).AlignItems(ui.Start).Gap(sgRowGapX).Children(func() {
 				xs(T("settings.mobileRelay.replaced",
-					"Another Alma desktop signed in with this pairing and is now serving your phone. This one stays disconnected so the two don’t keep replacing each other. If this computer’s data came from another computer’s backup, choose Regenerate below to pair it on its own."),
+					"Another Suzuka desktop signed in with this pairing and is now serving your phone. This one stays disconnected so the two don’t keep replacing each other. If this computer’s data came from another computer’s backup, choose Regenerate below to pair it on its own."),
 					p.MutedForeground).Shrink(1).MinWidth(0)
 				icon, spin := busyIcon(siMobileRelayRefreshCw)
 				if g5Button(c.Key("mr-reconnect"), p, g5Btn{v: g5Outline, sm: true, icon: icon, iconGap: 4.875, spin: spin, disabled: st.busy},
@@ -485,7 +485,7 @@ func (a *App) settingsMobileRelay(c *ui.Context, p *theme.Palette) {
 			})
 			if a.hdsAlmaOn() {
 				if g5Button(c.Key("mr-setup-alma"), p, g5Btn{v: g5Outline, sm: true, icon: siMobileRelaySparkles, iconGap: 4.875},
-					T("settings.mobileRelay.setupWithAlma", "Set up with Alma")).Clicked() {
+					T("settings.mobileRelay.setupWithAlma", "Set up with Suzuka")).Clicked() {
 					a.mobileRelaySetupWithAlma()
 				}
 			}
@@ -530,7 +530,7 @@ func (a *App) settingsMobileRelay(c *ui.Context, p *theme.Palette) {
 	relayServer := func() {
 		ui.Column(c).Children(func() {
 			medium(T("settings.mobileRelay.relayConnection", "Relay connection"))
-			hint := T("settings.mobileRelay.officialRelayHint", "Uses the Alma relay ({{host}}).", "host", mobileRelayHost(mobileRelayDefaultURL))
+			hint := T("settings.mobileRelay.officialRelayHint", "Uses the Suzuka relay ({{host}}).", "host", mobileRelayHost(mobileRelayDefaultURL))
 			if usingCustom {
 				hint = T("settings.mobileRelay.customRelayHint", "Uses your self-hosted relay ({{host}}).", "host", mobileRelayHost(relayURL))
 			}
@@ -540,7 +540,7 @@ func (a *App) settingsMobileRelay(c *ui.Context, p *theme.Palette) {
 					st.showCustomRelay = !st.showCustomRelay
 				}
 				if usingCustom {
-					if g5TextLink(c.Key("mr-official"), p, T("settings.mobileRelay.useOfficialRelay", "Switch back to the Alma relay")).Clicked() && !st.busy {
+					if g5TextLink(c.Key("mr-official"), p, T("settings.mobileRelay.useOfficialRelay", "Switch back to the Suzuka relay")).Clicked() && !st.busy {
 						a.mobileRelayPost(st, "enable", map[string]any{"serverUrl": mobileRelayDefaultURL}, nil)
 					}
 				}
@@ -648,7 +648,7 @@ func (a *App) settingsMobileRelay(c *ui.Context, p *theme.Palette) {
 				}
 			})
 			xs(T("settings.mobileRelay.secretHint",
-				"This link grants full access to this Alma. Share it only with your own devices; regenerate it to revoke access."), p.MutedForeground)
+				"This link grants full access to this Suzuka. Share it only with your own devices; regenerate it to revoke access."), p.MutedForeground)
 		})
 	}
 
@@ -676,7 +676,7 @@ func (a *App) settingsMobileRelay(c *ui.Context, p *theme.Palette) {
 			if st.qrImg == nil {
 				sgIconHead(c, p, siMobileRelaySmartphone, T("settings.mobileRelay.title", "Remote Access"),
 					T("settings.mobileRelay.description",
-						"Control this Alma from your phone. The desktop keeps an outbound connection to a relay server, so no port forwarding is needed."))
+						"Control this Suzuka from your phone. The desktop keeps an outbound connection to a relay server, so no port forwarding is needed."))
 				relayAccount()
 				if status.Enabled {
 					statusRow()
@@ -799,16 +799,16 @@ func (a *App) mobileRelayPairPanel(c *ui.Context, p *theme.Palette, st *mobileRe
 			cap := ""
 			switch st.appQR {
 			case "ios":
-				cap = T("settings.mobileRelay.appQrIOS", "Scan to install Alma for iPhone")
+				cap = T("settings.mobileRelay.appQrIOS", "Scan to install Suzuka for iPhone")
 			case "android":
-				cap = T("settings.mobileRelay.appQrAndroid", "Scan to download Alma for Android")
+				cap = T("settings.mobileRelay.appQrAndroid", "Scan to download Suzuka for Android")
 			}
 			if cap != "" {
 				xs(cap, p.MutedForeground).MaxWidth(193).TextAlign(ui.Center)
 			}
 		})
 		ui.Column(c).Gap(sgStackY * 1.5).Grow(1).Shrink(1).MinWidth(0).Children(func() {
-			step(1, T("settings.mobileRelay.stepInstall", "Install Alma on your phone"), func() {
+			step(1, T("settings.mobileRelay.stepInstall", "Install Suzuka on your phone"), func() {
 				ui.Row(c).Gap(sgInlineX).Wrap().Children(func() {
 					for _, o := range []struct{ id, label string }{{"ios", "iPhone"}, {"android", "Android"}} {
 						v := g5Outline
@@ -831,9 +831,9 @@ func (a *App) mobileRelayPairPanel(c *ui.Context, p *theme.Palette, st *mobileRe
 				}
 			})
 			step(2, T("settings.mobileRelay.stepScan", "Scan the code with your phone's camera"), func() {
-				hint := T("settings.mobileRelay.stepScanHint", "Alma opens and connects to this computer.")
+				hint := T("settings.mobileRelay.stepScanHint", "Suzuka opens and connects to this computer.")
 				if e2e {
-					hint = T("settings.mobileRelay.stepScanHintE2E", "Alma opens and connects to this computer, end-to-end encrypted. The code carries the key, so show it only to your own phone.")
+					hint = T("settings.mobileRelay.stepScanHintE2E", "Suzuka opens and connects to this computer, end-to-end encrypted. The code carries the key, so show it only to your own phone.")
 				}
 				xs(hint, p.MutedForeground)
 			})
@@ -890,7 +890,7 @@ func mobileRelayPhonesList(c *ui.Context, p *theme.Palette, phones *api.MobileRe
 				r.name = unnamed
 			}
 			if v := mobileRelayStr(d.AppVersion); v != "" {
-				r.detail = "Alma " + v
+				r.detail = "Suzuka " + v
 			}
 			if r.lastSeenAt == nil {
 				r.lastSeenAt = phones.LastSeenAt

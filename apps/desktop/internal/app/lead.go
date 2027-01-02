@@ -667,7 +667,7 @@ func (a *App) leadArchive(r *leadRef, child string, archived bool) {
 func (a *App) leadNewLead() {
 	c := a.client
 	if c == nil {
-		a.showToast("Not connected to the Alma server yet")
+		a.showToast("Not connected to the Suzuka server yet")
 		return
 	}
 	scope := a.ux39Active()
@@ -718,7 +718,7 @@ func leadErrText(err error) string {
 	var ae *api.Error
 	if errors.As(err, &ae) && ae.Status == 404 && ae.Message == "Route not found" {
 		// A server from before Lead.
-		return i18n.T("lead.unsupported", "The Alma on this computer doesn't have Lead yet. Update it, then try again.")
+		return i18n.T("lead.unsupported", "The Suzuka on this computer doesn't have Lead yet. Update it, then try again.")
 	}
 	if errors.As(err, &ae) && ae.Message != "" {
 		return ae.Message
@@ -1117,7 +1117,7 @@ func leadStateLabel(state string) string {
 func leadAgentLabel(agent string) string {
 	switch agent {
 	case "alma":
-		return "Alma"
+		return "Suzuka"
 	case "claude":
 		return "Claude Code"
 	case "codex":

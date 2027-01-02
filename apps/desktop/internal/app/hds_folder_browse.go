@@ -56,7 +56,7 @@ const hdsDrivesPath = "\x00drives"
 func hdsDirsError(r herdr.Response, j map[string]any, fallback string) error {
 	if j == nil {
 		// An older Alma answers unknown routes with its web app.
-		return &herdr.AgentError{Message: i18n.T("herdr.newWorkspace.browseUpdate", "Update Alma on that computer to browse its folders.")}
+		return &herdr.AgentError{Message: i18n.T("herdr.newWorkspace.browseUpdate", "Update Suzuka on that computer to browse its folders.")}
 	}
 	if code, _ := j["code"].(string); code == "EEXIST" {
 		return &herdr.AgentError{Message: i18n.T("herdr.newWorkspace.folderExists", "A folder with that name already exists.")}

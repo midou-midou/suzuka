@@ -21,10 +21,11 @@ func (a *App) ntFollowThread(id string) {
 			root = a.ux39Root(*t.WorkspaceID)
 		}
 		if sp := a.ux72SpaceOf(root); sp != "" {
-			a.ux72Select(sp)
+			a.ux72SelectOnly(sp)
 		} else {
 			a.ux39SetAll(nil)
 		}
+		a.ux72RememberThread(id)
 	}
 	a.sbReveal(id, false)
 }

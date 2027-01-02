@@ -37,7 +37,7 @@ func appIconSyncOS(key string, force bool) {
 	if bundle == "" {
 		return
 	}
-	custom := key == "alt1"
+	custom := key == "alt1" || key == "dark"
 	stamp := appIconBundleStamp(key)
 	if !force {
 		applied := ""

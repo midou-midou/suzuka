@@ -80,6 +80,19 @@ func (a *App) ux39In(id string) bool {
 	return false
 }
 
+// ux39Matches reports whether t belongs to scope ("" matches all), without
+// exempting the currently open thread.
+func (a *App) ux39Matches(t *api.Thread, scope string) bool {
+	if scope == "" {
+		return true
+	}
+	id := sbUncat // no project, or one that is gone: Uncategorized (sbProjBuild)
+	if t.WorkspaceID != nil && *t.WorkspaceID != "" && a.sbWorkspace(*t.WorkspaceID) != nil {
+		id = a.ux39Root(*t.WorkspaceID)
+	}
+	return strings.Contains(","+scope+",", ","+id+",")
+}
+
 // ux39Out reports whether the scope (ux39ScopeKey) leaves t out of the list.
 // A one-off project filter keeps the open thread in sight; a workspace
 // (ux72) does not: switching to workspace B left the open chat's project
@@ -88,11 +101,7 @@ func (a *App) ux39Out(t *api.Thread, scope string) bool {
 	if scope == "" || t.ID == a.current && a.ux72Cur() == nil {
 		return false
 	}
-	id := sbUncat // no project, or one that is gone: Uncategorized (sbProjBuild)
-	if t.WorkspaceID != nil && *t.WorkspaceID != "" && a.sbWorkspace(*t.WorkspaceID) != nil {
-		id = a.ux39Root(*t.WorkspaceID)
-	}
-	return !strings.Contains(","+scope+",", ","+id+",")
+	return !a.ux39Matches(t, scope)
 }
 
 // ux39Set scopes the list to a project, "" for all.

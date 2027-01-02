@@ -30,7 +30,7 @@ var (
 	brOaMCPWait = 6 * time.Minute
 )
 
-var errBrOaNoServer = errors.New("MCP OAuth needs a newer Alma server (oauth sign-in routes)")
+var errBrOaNoServer = errors.New("MCP OAuth needs a newer Suzuka server (oauth sign-in routes)")
 
 // brOaMCPRun runs one authorization of server id against serverURL and
 // returns its outcome (off the UI goroutine).

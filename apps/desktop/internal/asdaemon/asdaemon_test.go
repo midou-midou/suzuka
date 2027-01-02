@@ -159,12 +159,12 @@ func TestAsDaemonCommands(t *testing.T) {
 	if err := c.MonitorStop(ctx); err != nil {
 		t.Fatal(err)
 	}
-	fm, err := c.Frontmost(ctx, "com.yetone.alma.native")
+	fm, err := c.Frontmost(ctx, "com.midou.suzuka.native")
 	if err != nil || !fm.Found || fm.BundleIdentifier != "com.apple.Safari" || fm.WindowID == nil || *fm.WindowID != 42 ||
 		fm.WindowFrame == nil || fm.WindowFrame.Width != 800 || fm.ScaleFactor != 2 {
 		t.Fatalf("frontmost: %+v %v", fm, err)
 	}
-	if a := f.lastReq()["args"].(map[string]any); a["exclude_bundle_id"] != "com.yetone.alma.native" {
+	if a := f.lastReq()["args"].(map[string]any); a["exclude_bundle_id"] != "com.midou.suzuka.native" {
 		t.Fatalf("exclude: %v", a)
 	}
 	cap, err := c.Capture(ctx, CaptureArgs{Bundle: "com.apple.Safari", PID: 7, WindowID: &wid, OutDir: "/tmp/out"})
@@ -316,7 +316,7 @@ func TestAsDaemonSocketPath(t *testing.T) {
 	if got != "/d/computer-use-2ccb79ca.sock" {
 		t.Fatal(got)
 	}
-	t.Setenv("ALMA_DATA_DIR", "/sandbox")
+	t.Setenv("SUZUKA_DATA_DIR", "/sandbox")
 	if DataDir() != "/sandbox" {
 		t.Fatal(DataDir())
 	}
@@ -342,12 +342,12 @@ func TestDataDirPerPlatform(t *testing.T) {
 		env  map[string]string
 		want string
 	}{
-		{"darwin", map[string]string{"HOME": "/h"}, filepath.Join("/h", "Library", "Application Support", "alma")},
-		{"linux", map[string]string{"HOME": "/h"}, filepath.Join("/h", ".config", "alma")},
+		{"darwin", map[string]string{"HOME": "/h"}, filepath.Join("/h", "Library", "Application Support", "SuzukaData")},
+		{"linux", map[string]string{"HOME": "/h"}, filepath.Join("/h", ".config", "suzuka")},
 		{"linux", map[string]string{"HOME": "/h", "XDG_CONFIG_HOME": "/x"}, filepath.Join("/x", "alma")},
-		{"freebsd", map[string]string{"HOME": "/h"}, filepath.Join("/h", ".config", "alma")},
+		{"freebsd", map[string]string{"HOME": "/h"}, filepath.Join("/h", ".config", "suzuka")},
 		{"windows", map[string]string{"HOME": "/h", "APPDATA": "/ad"}, filepath.Join("/ad", "alma")},
-		{"linux", map[string]string{"HOME": "/h", "ALMA_DATA_DIR": "/d"}, "/d"},
+		{"linux", map[string]string{"HOME": "/h", "SUZUKA_DATA_DIR": "/d"}, "/d"},
 	}
 	for _, c := range cases {
 		if got := dataDir(c.goos, env(c.env)); got != c.want {

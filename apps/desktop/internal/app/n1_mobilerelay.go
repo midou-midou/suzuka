@@ -183,7 +183,7 @@ func (a *App) n1PairedPhones(c *ui.Context, p *theme.Palette, phones *api.Mobile
 				r.name = unnamed
 			}
 			if v := mobileRelayStr(d.AppVersion); v != "" {
-				r.detail = "Alma " + v
+				r.detail = "Suzuka " + v
 			}
 			if r.lastSeenAt == nil {
 				r.lastSeenAt = phones.LastSeenAt
@@ -236,7 +236,7 @@ func (a *App) n1PairedPhones(c *ui.Context, p *theme.Palette, phones *api.Mobile
 
 	a.g4Modal(c, p, "n1-mr-remove", &st.remove, true, func(panel ui.Element) {
 		desc := T("settings.mobileRelay.phones.removeDescriptionLegacy",
-			"This phone stops getting notifications from this computer. It runs an older Alma that cannot be signed out one by one: update Alma on it, or regenerate the connect code to cut off every paired phone.")
+			"This phone stops getting notifications from this computer. It runs an older Suzuka that cannot be signed out one by one: update Suzuka on it, or regenerate the connect code to cut off every paired phone.")
 		if st.removeRev {
 			desc = T("settings.mobileRelay.phones.removeDescription",
 				"This phone loses access to this computer and stops getting notifications from it. To use it again, scan the pairing code on this page.")

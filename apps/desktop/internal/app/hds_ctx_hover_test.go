@@ -15,7 +15,7 @@ import (
 // item on its way there; staying on that item opens its own, and an item
 // without one closes it (Discord: 李飞).
 func TestHdsCtxMenuSubmenuAim(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	a := New()
 	p := theme.Light()
 	sel := hdsSel{Host: &herdr.Host{ID: "h1", Label: "mac1"}}

@@ -17,7 +17,7 @@ import (
 // The model memories are extracted with fails: the app says so with the
 // reason, and says when the chat's model did it (Discord: Freedom).
 func TestMemoryExtractToast(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	a := New()
 	say := func(data string) { a.handleEvent(api.Event{Type: "memory_extraction", Data: []byte(data)}) }
 

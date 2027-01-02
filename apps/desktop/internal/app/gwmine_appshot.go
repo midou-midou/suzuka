@@ -186,7 +186,7 @@ func (a *App) gwmPlayAppshotFly(img []byte, src mygo.Rectangle, dst *mygo.Rectan
 	gwmFlyState = f
 	if win == nil {
 		win = mygo.NewWindow(mygo.WindowOptions{
-			Title: "Alma", X: union.X, Y: union.Y, Width: union.Width, Height: union.Height,
+			Title: "Suzuka", X: union.X, Y: union.Y, Width: union.Width, Height: union.Height,
 			Frameless: true, Transparent: true, DisableShadow: true, DisableResize: true, DisableMove: true,
 			DisableMinimize: true, DisableMaximize: true, SkipTaskbar: true, AlwaysOnTop: true, Panel: true,
 			Hidden:  true,

@@ -130,7 +130,7 @@ func (a *App) bpPipShow() {
 		ps.aboveApps = a.bpPipAboveApps()
 		pl := bpPipPlacementFor(a.win, ps.aboveApps)
 		win := mygo.NewWindow(mygo.WindowOptions{
-			Title: "Alma PiP", Width: pb.Width, Height: pb.Height, MinWidth: bzPipMinW, MinHeight: bzPipMinH,
+			Title: "Suzuka PiP", Width: pb.Width, Height: pb.Height, MinWidth: bzPipMinW, MinHeight: bzPipMinH,
 			X: pb.X, Y: pb.Y, Hidden: quiet,
 			Frameless: true, AlwaysOnTop: pl.onTop, Parent: pl.parent, SkipTaskbar: true,
 			DisableMinimize: true, DisableMaximize: true, DisableFullScreen: true,
@@ -464,7 +464,7 @@ func (a *App) bpPipView(c *ui.Context) {
 		o := fog.AnimateWith(bpPipCtlKey{}, boolf(hover), 160*time.Millisecond, twEaseOut)
 		fog.Opacity(o).Translate(0, -2*(1-o))
 		fog.Children(func() {
-			if a.bpPipBtn(c, "bp-pip-expand", bpIExpand, "Bring Alma to the front") {
+			if a.bpPipBtn(c, "bp-pip-expand", bpIExpand, "Bring Suzuka to the front") {
 				a.c4PipExpand(it) // c4_pip.go: the thread and its dock Browser
 			}
 			if a.bpPipBtn(c, "bp-pip-close", bpIX, "Close") {

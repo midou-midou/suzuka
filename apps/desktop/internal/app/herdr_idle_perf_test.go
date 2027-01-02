@@ -201,7 +201,7 @@ func TestHerdrIdle(t *testing.T) {
 	if os.Getenv("HI_MEMPROF") != "" {
 		runtime.MemProfileRate = 4096
 	}
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	// No Keychain: the hosts list is a file, sealed by nothing.
 	store := &hoStore{path: filepath.Join(t.TempDir(), hoHostsFile), sealer: hiSealer{}, now: time.Now}
 	prevStore := hoStoreFn

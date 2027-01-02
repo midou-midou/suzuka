@@ -9,7 +9,7 @@ import (
 
 func TestFa6NSISHooks(t *testing.T) {
 	for _, takeover := range []bool{true, false} {
-		s := fa6NSIS(takeover, "com.yetone.alma")
+		s := fa6NSIS(takeover, "com.midou.suzuka")
 		want := map[string]int{
 			"!macro customUnInstall":              1,
 			"!macro customInit":                   0,
@@ -31,22 +31,22 @@ func TestFa6NSISHooks(t *testing.T) {
 			}
 		}
 		for _, line := range []string{
-			`WriteRegStr HKCU "Software\Classes\Directory\shell\OpenWithAlma" "" "Open with Alma"`,
-			`WriteRegStr HKCU "Software\Classes\Directory\shell\OpenWithAlma" "Icon" '"$INSTDIR\Alma.exe",0'`,
-			`WriteRegStr HKCU "Software\Classes\Directory\shell\OpenWithAlma\command" "" '"$INSTDIR\Alma.exe" "%1"'`,
-			`WriteRegStr HKCU "Software\Classes\Directory\Background\shell\OpenWithAlma" "" "Open with Alma"`,
-			`WriteRegStr HKCU "Software\Classes\Directory\Background\shell\OpenWithAlma" "Icon" '"$INSTDIR\Alma.exe",0'`,
-			`WriteRegStr HKCU "Software\Classes\Directory\Background\shell\OpenWithAlma\command" "" '"$INSTDIR\Alma.exe" "%V"'`,
-			`WriteRegStr HKCU "Software\Classes\*\shell\OpenWithAlma" "" "Open with Alma"`,
-			`WriteRegStr HKCU "Software\Classes\*\shell\OpenWithAlma" "Icon" '"$INSTDIR\Alma.exe",0'`,
-			`WriteRegStr HKCU "Software\Classes\*\shell\OpenWithAlma\command" "" '"$INSTDIR\Alma.exe" "%1"'`,
-			`WriteRegStr HKCU "Software\Classes\Applications\Alma.exe\shell\open\command" "" '"$INSTDIR\Alma.exe" "%1"'`,
-			`DeleteRegKey HKCU "Software\Classes\Directory\shell\OpenWithAlma"`,
-			`DeleteRegKey HKCU "Software\Classes\Directory\Background\shell\OpenWithAlma"`,
-			`DeleteRegKey HKCU "Software\Classes\*\shell\OpenWithAlma"`,
-			`DeleteRegKey HKCU "Software\Classes\Applications\Alma.exe"`,
-			`DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "com.yetone.alma"`,
-			`DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run" "com.yetone.alma"`,
+			`WriteRegStr HKCU "Software\Classes\Directory\shell\OpenWithSuzuka" "" "Open with Alma"`,
+			`WriteRegStr HKCU "Software\Classes\Directory\shell\OpenWithSuzuka" "Icon" '"$INSTDIR\Suzuka.exe",0'`,
+			`WriteRegStr HKCU "Software\Classes\Directory\shell\OpenWithSuzuka\command" "" '"$INSTDIR\Suzuka.exe" "%1"'`,
+			`WriteRegStr HKCU "Software\Classes\Directory\Background\shell\OpenWithSuzuka" "" "Open with Alma"`,
+			`WriteRegStr HKCU "Software\Classes\Directory\Background\shell\OpenWithSuzuka" "Icon" '"$INSTDIR\Suzuka.exe",0'`,
+			`WriteRegStr HKCU "Software\Classes\Directory\Background\shell\OpenWithSuzuka\command" "" '"$INSTDIR\Suzuka.exe" "%V"'`,
+			`WriteRegStr HKCU "Software\Classes\*\shell\OpenWithSuzuka" "" "Open with Alma"`,
+			`WriteRegStr HKCU "Software\Classes\*\shell\OpenWithSuzuka" "Icon" '"$INSTDIR\Suzuka.exe",0'`,
+			`WriteRegStr HKCU "Software\Classes\*\shell\OpenWithSuzuka\command" "" '"$INSTDIR\Suzuka.exe" "%1"'`,
+			`WriteRegStr HKCU "Software\Classes\Applications\Suzuka.exe\shell\open\command" "" '"$INSTDIR\Suzuka.exe" "%1"'`,
+			`DeleteRegKey HKCU "Software\Classes\Directory\shell\OpenWithSuzuka"`,
+			`DeleteRegKey HKCU "Software\Classes\Directory\Background\shell\OpenWithSuzuka"`,
+			`DeleteRegKey HKCU "Software\Classes\*\shell\OpenWithSuzuka"`,
+			`DeleteRegKey HKCU "Software\Classes\Applications\Suzuka.exe"`,
+			`DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "com.midou.suzuka"`,
+			`DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run" "com.midou.suzuka"`,
 		} {
 			if !strings.Contains(s, line) {
 				t.Errorf("takeover=%v: no %s", takeover, line)
@@ -61,10 +61,10 @@ func TestFa6NSISHooks(t *testing.T) {
 	}
 	// Electron's shortcuts keep their AppUserModelID: z1 no longer makes
 	// them again.
-	if strings.Contains(z1NSIS, `CreateShortCut "$DESKTOP\Alma.lnk"`) {
+	if strings.Contains(z1NSIS, `CreateShortCut "$DESKTOP\Suzuka.lnk"`) {
 		t.Error("z1Install recreates the desktop shortcut")
 	}
-	s := fa6NSIS(true, "com.yetone.alma")
+	s := fa6NSIS(true, "com.midou.suzuka")
 	for _, want := range []string{
 		`ExecShellWait "runas" "$EXEPATH" "/S --fa6-machine-cleanup"`,
 		`ExecWait '"$R9\Uninstall Alma.exe" /S /allusers _?=$R9'`,
@@ -79,7 +79,7 @@ func TestFa6NSISHooks(t *testing.T) {
 	}
 	const g = "0123abcd-0000-5000-8000-0123456789ab"
 	t.Setenv("ALMA_E2E_FA6_MACHINE_ID", g+";AlmaFa6")
-	s = fa6NSIS(true, "com.yetone.alma")
+	s = fa6NSIS(true, "com.midou.suzuka")
 	for _, want := range []string{
 		`ExecWait '"$R9\Uninstall AlmaFa6.exe" /S /allusers _?=$R9'`,
 		`DeleteRegKey HKLM "Software\` + g + `"`,
@@ -106,7 +106,7 @@ func TestFa6NSISHooks(t *testing.T) {
 func TestFa6Include(t *testing.T) {
 	p := &packer{proj: t.TempDir(), goos: "windows"}
 	p.z1.takeover = true
-	cfg := map[string]any{"identifier": "com.yetone.alma"}
+	cfg := map[string]any{"identifier": "com.midou.suzuka"}
 	if err := p.z1Config(cfg); err != nil {
 		t.Fatal(err)
 	}
@@ -120,7 +120,7 @@ func TestFa6Include(t *testing.T) {
 	}
 	// Without takeover the uninstaller still removes the Run value.
 	p.z1.takeover = false
-	cfg = map[string]any{"identifier": "com.yetone.alma"}
+	cfg = map[string]any{"identifier": "com.midou.suzuka"}
 	if err := p.z1Config(cfg); err != nil {
 		t.Fatal(err)
 	}

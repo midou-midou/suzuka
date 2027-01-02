@@ -51,7 +51,7 @@ func (s *settingsWindow) agentSkillsOff() []string {
 // agentSkillsRow is the switch, and with it on, a check for each skill.
 func (s *settingsWindow) agentSkillsRow(c *ui.Context, p *theme.Palette, cu bool) {
 	const path = "general.installAgentSkills"
-	title := i18n.T("settings.general.installAgentSkills", "Install Alma's skills for coding agents")
+	title := i18n.T("settings.general.installAgentSkills", "Install Suzuka's skills for coding agents")
 	on := s.on(path)
 	spec := sRowSpec{title: title, reset: s.resetFor(path), control: func() {
 		if sSwitch(c, p, title, on) {

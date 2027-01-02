@@ -274,7 +274,7 @@ func (s *Store) MoveToTui(ctx context.Context, paneIDs []string) (int, []Migrate
 		return 0, nil, err
 	}
 	if r.Status == 404 && jobj(jobj(r.JSON)["error"]) == nil {
-		return 0, nil, &AgentError{"Update Alma on that computer to move chats to the herdr TUI."}
+		return 0, nil, &AgentError{"Update Suzuka on that computer to move chats to the herdr TUI."}
 	}
 	if err := archiveErr(r); err != nil {
 		return 0, nil, err

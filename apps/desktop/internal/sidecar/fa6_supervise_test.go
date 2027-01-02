@@ -43,7 +43,7 @@ func fa6Fake(t *testing.T) (exe string) {
 		t.Fatal(err)
 	}
 	t.Setenv("ALMA_SERVER_CMD", exe)
-	t.Setenv("ALMA_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_DATA_DIR", t.TempDir())
 	t.Setenv("ALMA_FA6_NO_FIXPATH", "1")
 	return exe
 }
@@ -109,7 +109,7 @@ func TestFa6ReapOrphan(t *testing.T) {
 	exe := fa6Fake(t)
 	port := freePort(t)
 	orphan := exec.Command(exe)
-	orphan.Env = append(os.Environ(), "SIDECAR_FAKE_SERVER=1", "ALMA_PORT="+strconv.Itoa(port))
+	orphan.Env = append(os.Environ(), "SIDECAR_FAKE_SERVER=1", "SUZUKA_PORT="+strconv.Itoa(port))
 	if err := orphan.Start(); err != nil {
 		t.Fatal(err)
 	}

@@ -222,7 +222,7 @@ func (a *App) hdsAllHost(c *ui.Context, p *theme.Palette, hs hdsSel, rows hdsAll
 		}
 		return
 	case st.Available == herdr.AvailNo:
-		note(i18n.T("herdr.empty.tooOld", "Update Alma on that computer to use its agents here."))
+		note(i18n.T("herdr.empty.tooOld", "Update Suzuka on that computer to use its agents here."))
 		return
 	case !st.HerdrOnline:
 		note(i18n.T("herdr.empty.offline", "herdr isn't running"))

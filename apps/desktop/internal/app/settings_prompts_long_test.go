@@ -22,7 +22,7 @@ import (
 // dialog on a prompt far taller than the window: Cancel and Save stay
 // inside the window and Cancel closes it (Discord: flydreamu2).
 func TestPromptsDialogLongContentKeepsButtons(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	prev := i18n.Language()
 	i18n.SetLanguage("en")
 	defer i18n.SetLanguage(prev)

@@ -14,9 +14,6 @@ type polState struct {
 	// Streaming sound effects (response.tsx char counter).
 	synth polSynthState
 
-	// Inline Strudel playback (strudel-block.tsx).
-	strudel polStrudelState
-
 	// Mermaid annotate in progress (per block key).
 	merBusy map[string]bool
 

@@ -69,7 +69,7 @@ func TestHdcComposerInfoBeforeFirstMessage(t *testing.T) {
 // is on: the transcript's, else what its config starts it on (the models
 // route's current), and "Model" only when nothing says.
 func TestHdcModelPickersNames(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	a := New()
 	defer a.Close()
 	p := theme.Light()
@@ -243,7 +243,7 @@ func TestHdcCheckedModel(t *testing.T) {
 // say the config's model and level, the Default row says what it is, and
 // "Default" stays only where nothing is known.
 func TestHdsLaunchPickerNames(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	a := New()
 	defer a.Close()
 	p := theme.Light()
@@ -310,7 +310,7 @@ func TestHdsLaunchPickerNames(t *testing.T) {
 // `agy models` finishes, and caches it for instant frame-0 display on the
 // next new chat.
 func TestHdsLaunchAgyFastAndCache(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	gate := make(chan struct{})
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")

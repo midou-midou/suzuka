@@ -99,13 +99,13 @@ var (
 	gwmLocNoSwift bool
 )
 
-// gwmLocDir is the native app's own cache (not Electron's ~/.alma/cache).
+// gwmLocDir is the native app's own cache (not Electron's ~/.suzuka/cache).
 func gwmLocDir() string {
 	d, err := os.UserCacheDir()
 	if err != nil {
 		d = os.TempDir()
 	}
-	return filepath.Join(d, "alma-native", "settings-window-locator")
+	return filepath.Join(d, "suzuka-native", "settings-window-locator")
 }
 
 func gwmLocEnsureBinary() string {
@@ -147,7 +147,7 @@ func gwmLocEnsureBinary() string {
 
 // darwinHelperEnv drops Alma's LaunchServices bundle identifier so unbundled
 // macOS helpers (osascript, swiftc probes, screencapture) do not check in under
-// com.yetone.alma and flash extra Alma icons in the Dock.
+// com.midou.suzuka and flash extra Alma icons in the Dock.
 func darwinHelperEnv(base []string) []string {
 	if base == nil {
 		base = os.Environ()

@@ -20,12 +20,12 @@ import (
 // electron-builder's names (nupdate/z1_latest.go), and each package is
 // made to install over the Electron one:
 //
-//   - macOS: the same bundle identifier (com.yetone.alma), Alma.app, signed
+//   - macOS: the same bundle identifier (com.midou.suzuka), Alma.app, signed
 //     by the same team, so Squirrel.Mac's designated requirement check
 //     passes; ShipIt replaces the whole bundle.
 //   - Windows: NsisUpdater runs the installer with `--updated /S
 //     --force-run`. The installer uses Electron's uninstall entry (the
-//     electron-builder GUID of com.yetone.alma), installs into Electron's
+//     electron-builder GUID of com.midou.suzuka), installs into Electron's
 //     folder, removes Electron's files there and starts the app on
 //     --force-run (z1NSIS).
 //   - Linux: the AppImage replaces the running one; the deb and rpm are the
@@ -42,7 +42,7 @@ import (
 // starts the server (sidecar/z1_runtime.go).
 
 // z1ElectronGUID is the GUID electron-builder derives from the appId
-// com.yetone.alma: its NSIS uninstall entry and HKCU\Software key.
+// com.midou.suzuka: its NSIS uninstall entry and HKCU\Software key.
 const z1ElectronGUID = "53efb302-dbc3-52a1-8bb5-041beae96976"
 
 // z1ServerName is the bundled Node's name, without .exe.
@@ -55,7 +55,7 @@ type z1Opts struct {
 
 // z1Flags registers the z1 flags (before flag.Parse).
 func (p *packer) z1Flags() {
-	flag.BoolVar(&p.z1.takeover, "electron-takeover", os.Getenv("ALMA_ELECTRON_TAKEOVER") != "0", "install over Electron Alma: Windows uses its uninstall entry and folder and removes its files; deb/rpm move /usr/bin/alma from /opt/Alma (default on; ALMA_ELECTRON_TAKEOVER=0 turns it off)")
+	flag.BoolVar(&p.z1.takeover, "electron-takeover", false, "install over Electron Alma: Windows uses its uninstall entry and folder and removes its files; deb/rpm move /usr/bin/alma from /opt/Alma (default off)")
 }
 
 // z1RuntimeRel is the bundled Node of a target, relative to the resources.
@@ -227,8 +227,8 @@ func (p *packer) z1Config(cfg map[string]any) error {
 // Electron install in a folder the user chose (HKCU\Software\<guid>
 // InstallLocation; Electron's uninstall entry has none) is installed over
 // there. z1Install: Electron's files and key go; its desktop and
-// taskbar shortcuts stay (they point at $INSTDIR\Alma.exe and carry
-// Electron's AppUserModelID, com.yetone.alma, which the native app sets
+// taskbar shortcuts stay (they point at $INSTDIR\Suzuka.exe and carry
+// Electron's AppUserModelID, com.midou.suzuka, which the native app sets
 // too: internal/app/fa6_aumid_windows.go); on
 // --force-run (NsisUpdater's quitAndInstall(isSilent, isForceRunAfter))
 // the app starts, as electron-builder's installer does. The app's own
@@ -251,7 +251,7 @@ const z1NSIS = `
 !macro z1Install
   Push $R0
   Push $R1
-  Delete "$INSTDIR\Uninstall Alma.exe"
+  Delete "$INSTDIR\Uninstall Suzuka.exe"
   Delete "$INSTDIR\chrome_100_percent.pak"
   Delete "$INSTDIR\chrome_200_percent.pak"
   Delete "$INSTDIR\resources.pak"
@@ -278,7 +278,7 @@ const z1NSIS = `
   ClearErrors
   ${GetOptions} $R0 "--force-run" $R1
   IfErrors z1_no_run
-  Exec '"$INSTDIR\Alma.exe"'
+  Exec '"$INSTDIR\Suzuka.exe"'
   z1_no_run:
   Pop $R1
   Pop $R0
@@ -455,7 +455,7 @@ const z1SquirrelPlist = `<?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0">
 <dict>
 	<key>CFBundleIdentifier</key>
-	<string>com.yetone.alma.squirrel-relaunch</string>
+	<string>com.midou.suzuka.squirrel-relaunch</string>
 	<key>CFBundleName</key>
 	<string>Squirrel</string>
 	<key>CFBundlePackageType</key>

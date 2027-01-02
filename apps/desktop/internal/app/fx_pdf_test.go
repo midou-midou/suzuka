@@ -10,7 +10,7 @@ import (
 
 func TestFxPdfPage(t *testing.T) {
 	prefs := filepath.Join(t.TempDir(), "ui-prefs.json")
-	t.Setenv("ALMA_NATIVE_PREFS", prefs)
+	t.Setenv("SUZUKA_NATIVE_PREFS", prefs)
 	artPrefsMu.Lock()
 	artPrefsData = nil
 	artPrefsMu.Unlock()

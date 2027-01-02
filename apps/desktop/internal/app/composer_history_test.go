@@ -12,7 +12,7 @@ import (
 )
 
 func TestInputHistoryStep(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	h := &inputHistory{pref: "test.history"}
 	up := func(text string, caret int) (string, bool) {
 		return h.Step("b", ui.KeyUp, 0, text, caret, caret)
@@ -127,7 +127,7 @@ func TestInputHistoryStep(t *testing.T) {
 // the last message sent back, with the caret at its end; Down empties it;
 // Up in a draft leaves the draft alone.
 func TestComposerHistoryKeys(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	old := cmpHistory
 	cmpHistory = &inputHistory{pref: "composer.history.byChat", loaded: true}
 	defer func() { cmpHistory = old }()
@@ -165,7 +165,7 @@ func TestComposerHistoryKeys(t *testing.T) {
 
 // TestHerdrComposerHistoryKeys: the same in the herdr chat's composer.
 func TestHerdrComposerHistoryKeys(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	old := hdcHistory
 	hdcHistory = &inputHistory{pref: "herdr.composer.history.byPane", loaded: true,
 		boxes: []*inputHistoryBox{{Box: "h:p1", Items: []string{"ls", "git status"}}, {Box: "h:p2", Items: []string{"rm -rf build"}}}}

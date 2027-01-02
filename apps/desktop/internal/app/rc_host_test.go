@@ -69,7 +69,7 @@ func rcServer(t *testing.T, files map[string]string) (*api.Client, *[]string) {
 			mu.Unlock()
 			_ = json.NewEncoder(w).Encode(api.CmpUploadedFile{FilePath: "/remote/uploads/" + r.Header.Get("X-Alma-Filename"), Size: int64(len(b))})
 		case "/api/attachments/image":
-			_ = json.NewEncoder(w).Encode(api.CmpUploadedImage{URL: "http://localhost:23001/api/gallery/cache/upload-1.jpg"})
+			_ = json.NewEncoder(w).Encode(api.CmpUploadedImage{URL: "http://localhost:23015/api/gallery/cache/upload-1.jpg"})
 		case "/api/gallery/cache/upload-1.jpg":
 			_, _ = io.WriteString(w, "jpeg")
 		case "/api/fs/browse":
@@ -202,7 +202,7 @@ func TestRcPickWaitsForTheChat(t *testing.T) {
 	// written when the test ends, so it is not t.TempDir's to check.
 	dir, _ := os.MkdirTemp("", "rcpick")
 	t.Cleanup(func() { _ = os.RemoveAll(dir) })
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(dir, "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(dir, "prefs.json"))
 	r := New()
 	r.post = func(func()) {}
 	k := New()
@@ -276,7 +276,7 @@ func TestRcLoopbackURLsReachTheRemoteServer(t *testing.T) {
 	if b, _, err := c.GwFetch(context.Background(), up.URL); err != nil || string(b) != "jpeg" { // the Gallery
 		t.Fatalf("gallery: %q %v", b, err)
 	}
-	local := api.NewClient("http://127.0.0.1:23001")
+	local := api.NewClient("http://127.0.0.1:23015")
 	if got := local.Own(up.URL); got != up.URL {
 		t.Fatalf("this computer's own URL rewritten: %s", got)
 	}
@@ -336,7 +336,7 @@ func TestRcIncognitoDefaultFollowsTheHost(t *testing.T) {
 func TestRcSyncHostToggle(t *testing.T) {
 	dir, _ := os.MkdirTemp("", "rcsync")
 	t.Cleanup(func() { _ = os.RemoveAll(dir) })
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(dir, "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(dir, "prefs.json"))
 
 	if v, ok := settingsDefaults[rcSyncHostPath]; !ok || v != true {
 		t.Fatalf("settingsDefaults[%q] = %v (ok=%v), want true", rcSyncHostPath, v, ok)

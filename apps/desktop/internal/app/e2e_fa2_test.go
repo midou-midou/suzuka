@@ -54,7 +54,7 @@ func TestE2EFa2NumStep(t *testing.T) {
 	}
 
 	// g3 NumberField with an Activity Recorder step (snapshotDebounceMs 100).
-	d := g3NumDraft{step: fa2ActivityStep["snapshotDebounceMs"]}
+	d := g3NumDraft{step: 100}
 	av := 2048.0
 	at := x2Tester(func(c *ui.Context) {
 		ui.Column(c).Padding(20, 20).Background(p.Background).Grow(1).Children(func() {

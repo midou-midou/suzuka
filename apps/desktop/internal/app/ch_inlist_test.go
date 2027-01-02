@@ -15,7 +15,7 @@ import (
 // chIsolateLocal gives the test its own localStorage file
 // (native-ui-local.json beside the data dir), empty.
 func chIsolateLocal(t *testing.T) {
-	t.Setenv("ALMA_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_DATA_DIR", t.TempDir())
 	pmLocal.Lock()
 	pmLocal.loaded = false
 	pmLocal.Unlock()
@@ -57,7 +57,7 @@ func TestChannelsShowInChatList(t *testing.T) {
 // filed under the project its binding names (X: @iamforu_).
 func TestChannelChatJoinsList(t *testing.T) {
 	chIsolateLocal(t)
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	now := time.Now().UTC()
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
@@ -119,7 +119,7 @@ func TestChannelChatJoinsList(t *testing.T) {
 // Channels page being opened first (Discord: doraemon).
 func TestChannelChatListedAfterRestart(t *testing.T) {
 	chIsolateLocal(t)
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	pmLocalSet("alma-show-external-threads", true) // kept by an earlier run
 	pmLocal.Lock()
 	pmLocal.loaded = false // read it back from the file, as a new start does

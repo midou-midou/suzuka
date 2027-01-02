@@ -54,7 +54,7 @@ func (a *App) settingsChromeRelay(c *ui.Context, p *theme.Palette) {
 		sGroup(c.Key("cr-status"), p, "", func() {
 			lead := ""
 			if state == bgdReady { // until then the guide says it
-				lead = T("browserGuide.lead", "Alma works in a tab group of its own and leaves your tabs alone.")
+				lead = T("browserGuide.lead", "Suzuka works in a tab group of its own and leaves your tabs alone.")
 			}
 			sRow(c, p, T("settings.chromeRelay.title", "Browser Extension"), lead, func() {
 				if status == nil {

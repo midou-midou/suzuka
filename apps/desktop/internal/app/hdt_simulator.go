@@ -644,7 +644,7 @@ func (a *App) hdtSimPicker(c *ui.Context, p *theme.Palette, b *herdr.Backend, tr
 				case pk.loading:
 					ui.Row(c).FillWidth().Justify(ui.Center).Padding(13, 0).Children(func() { pjSpinner(c, 13, p.MutedForeground) })
 				case pk.err != "" || len(pk.devices) == 0:
-					ui.Text(c, i18n.T("herdr.simulator.none", "No simulators or emulators on this computer. Install Xcode or Android Studio there, or update its Alma.")).
+					ui.Text(c, i18n.T("herdr.simulator.none", "No simulators or emulators on this computer. Install Xcode or Android Studio there, or update its Suzuka.")).
 						FontSize(12.5).TextColor(p.MutedForeground).Padding(9.75)
 				default:
 					anyBooted := false

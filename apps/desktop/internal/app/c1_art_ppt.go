@@ -320,7 +320,7 @@ func (a *App) c1ArtPptSub(c *ui.Context, p *theme.Palette, pv *apPrev, total int
 		}
 		b := ui.ButtonBase(c.Key("c1-design")).Height(22.75).Padding(0, 6.5).Gap(3.25).Radius(radiusMd).
 			AlignItems(ui.Center).Border(1, p.Border.Alpha(0.7)).Background(p.Background).
-			Tooltip("Click an element or drag any area, then ask Alma to change it").Label("Freeform select")
+			Tooltip("Click an element or drag any area, then ask Suzuka to change it").Label("Freeform select")
 		fg := p.MutedForeground
 		switch {
 		case st.design:
@@ -661,7 +661,7 @@ func (a *App) c1ArtPptForm(c *ui.Context, p *theme.Palette, pv *apPrev, w float3
 			})
 			empty := strings.TrimSpace(st.note) == ""
 			send := ui.ButtonBase(c.Key("send")).Size(29.25, 29.25).Radius(apRadiusLg).Background(p.Primary).
-				Justify(ui.Center).AlignItems(ui.Center).Shrink(0).Disabled(empty).Label("Send presentation edit to Alma")
+				Justify(ui.Center).AlignItems(ui.Center).Shrink(0).Disabled(empty).Label("Send presentation edit to Suzuka")
 			op := float32(1)
 			if empty {
 				op = 0.35
@@ -683,7 +683,7 @@ func (a *App) c1ArtPptHint(c *ui.Context, p *theme.Palette, pv *apPrev) {
 	}
 	ui.Row(c.Key("c1-ppt-hint")).Shrink(0).FillWidth().Height(29.25).Padding(0, 9.75).AlignItems(ui.Center).
 		BorderWidth(1, 0, 0, 0).BorderColor(p.Border.Alpha(0.6)).Background(p.Background.Alpha(0.6)).Children(func() {
-		ui.Text(c, "Click the canvas to select an element, or drag any area to ask Alma for a precise change.").
+		ui.Text(c, "Click the canvas to select an element, or drag any area to ask Suzuka for a precise change.").
 			FontSize(10).LineHeight(1.5).TextColor(p.MutedForeground).SingleLine().MinWidth(0)
 	})
 }
@@ -695,9 +695,9 @@ func c1ArtPptNum(v float64) string { return strconv.FormatFloat(v, 'f', -1, 64) 
 func c1ArtPptMessage(m *api.C1PresentationModel, sl *api.C1PresentationSlide, cur int, el *api.C1PresentationElement, r *c1ArtPptRegion, note string) string {
 	var intro string
 	if el == nil {
-		intro = "The user drew a freeform region in Alma's structured PowerPoint preview and described what should change there. Use the durable presentation state, exact slide coordinates, and intersecting element IDs below. Preserve everything outside the selected region and every unrelated slide."
+		intro = "The user drew a freeform region in Suzuka's structured PowerPoint preview and described what should change there. Use the durable presentation state, exact slide coordinates, and intersecting element IDs below. Preserve everything outside the selected region and every unrelated slide."
 	} else {
-		intro = "The user selected one editable element in Alma's structured PowerPoint preview and described what should change. Use the durable presentation state plus the stable slide and element IDs below to make a surgical edit. Preserve every unrelated slide and element."
+		intro = "The user selected one editable element in Suzuka's structured PowerPoint preview and described what should change. Use the durable presentation state plus the stable slide and element IDs below to make a surgical edit. Preserve every unrelated slide and element."
 	}
 	lines := []string{intro, "", fmt.Sprintf(`requested change: "%s"`, note),
 		"- presentation id: " + m.ID,

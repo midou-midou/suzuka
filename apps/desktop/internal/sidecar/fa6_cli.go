@@ -11,7 +11,7 @@ import (
 // The `alma` command (origin main.ts installCliWrapper, cli-wrapper.ts):
 // on every start the packaged app writes a wrapper that runs the bundled
 // bun with resources/cli/alma, ~/.local/bin/alma on macOS and Linux,
-// %LOCALAPPDATA%\Alma\bin\alma.cmd (and that folder on the user's PATH) on
+// %LOCALAPPDATA%\Alma\bin\suzuka.cmd (and that folder on the user's PATH) on
 // Windows. After the switch from Electron it is rewritten to point at the
 // native bundle; Electron's pointed into the removed app.
 
@@ -64,10 +64,10 @@ func fa6CLIWrapper(bundle, home, localAppData, goos, appImage string) (path, con
 	}
 	if goos == "windows" {
 		bun := filepath.Join(res, "bun", "bun.exe")
-		return filepath.Join(localAppData, "Alma", "bin", "alma.cmd"), "@echo off\r\n\"" + bun + "\" \"" + cli + "\" %*\r\n", true
+		return filepath.Join(localAppData, "suzuka", "bin", "suzuka.cmd"), "@echo off\r\n\"" + bun + "\" \"" + cli + "\" %*\r\n", true
 	}
 	bun := filepath.Join(res, "bun", "bun")
-	return filepath.Join(home, ".local", "bin", "alma"), fa6PosixWrapper(bun, cli, appImage), true
+	return filepath.Join(home, ".local", "bin", "suzuka"), fa6PosixWrapper(bun, cli, appImage), true
 }
 
 // fa6PosixWrapper is cli-wrapper.ts posixCliWrapperContent: an AppImage

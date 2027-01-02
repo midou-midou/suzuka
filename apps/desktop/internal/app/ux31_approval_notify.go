@@ -83,7 +83,7 @@ func (a *App) ux31QuestionShown(s *msgPendState, q api.QuestionRequest) {
 	id := a.qwNtNotify(qwNtNotification{
 		Title:    a.ux31ThreadTitle(threadID),
 		Subtitle: i18n.T("sidebar.card.question", "Waiting for your answer"),
-		Message:  qwNtClamp(strings.TrimSpace(qwNtSpaces.ReplaceAllString(q.Questions[0].Question, " "))),
+		Message:  qwNtClamp(qwNtSummarizeMarkdown(q.Questions[0].Question)),
 		CTA:      i18n.T("notifications.openConversation", "Open conversation"),
 		Sticky:   true,
 		Route:    threadID,
@@ -147,7 +147,7 @@ func (a *App) ux31ThreadTitle(threadID string) string {
 			}
 		}
 	}
-	return "Alma"
+	return "Suzuka"
 }
 
 // ux31What is the held call as its row reads ("Run Clean the build

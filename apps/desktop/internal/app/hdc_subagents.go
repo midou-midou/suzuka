@@ -564,7 +564,7 @@ func (a *App) hdcSubagentDialog(c *ui.Context, p *theme.Palette, s *hdcState, ps
 				ui.Column(c.Key("miss")).FillWidth().Gap(9.75).Children(func() {
 					msg := i18n.T("herdr.subagent.missing", "No transcript was found for this subagent.")
 					if d.phase == "outdated" {
-						msg = i18n.T("herdr.subagent.outdated", "Update Alma on your computer to follow the subagent's own steps. Its result is below.")
+						msg = i18n.T("herdr.subagent.outdated", "Update Suzuka on your computer to follow the subagent's own steps. Its result is below.")
 					}
 					ui.Text(c, msg).FontSize(12.5).TextColor(p.MutedForeground).TextAlign(ui.Start)
 					if t.Result != "" {

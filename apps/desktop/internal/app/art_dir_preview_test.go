@@ -61,7 +61,7 @@ func TestArtIsDirErr(t *testing.T) {
 // Local directories and macOS .app bundles never issue a doomed /api/files-abs
 // text request and never render a red 500 EISDIR error with Retry.
 func TestArtLoadFileLocalBundleAndDirectory(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	i18n.SetLanguage("en")
 	t.Cleanup(func() { i18n.SetLanguage("en") })
 
@@ -127,7 +127,7 @@ func TestArtLoadFileLocalBundleAndDirectory(t *testing.T) {
 // Remote directories (where local os.Stat cannot see them) transition cleanly
 // into artKindDir on either 400 "Path is a directory" or legacy 500 EISDIR.
 func TestArtLoadFileRemoteDirError(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	for _, tc := range []struct {
 		name   string
 		status int
@@ -178,7 +178,7 @@ func TestArtLoadFileRemoteDirError(t *testing.T) {
 // Finder rather than loading it as text in the Files preview (and never
 // launches a .app bundle on a plain click).
 func TestDirAndAppBundleEntryPoints(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	i18n.SetLanguage("en")
 	t.Cleanup(func() { i18n.SetLanguage("en") })
 

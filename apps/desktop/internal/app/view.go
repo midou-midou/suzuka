@@ -167,17 +167,14 @@ func (a *App) View(c *ui.Context) {
 		a.srcOverlays(c, p)
 		a.bpFloating(c, p) // bp_focus.go
 		a.bpOverlays(c, p) // bp_iab.go, bp_pip.go
-		a.gwcOverlay(c, p) // window capture, under its own toasts (gwcap_view.go)
 		a.apFullscreen(c, p)
 		a.cvVidFullscreen(c) // cv_vidfull.go
-		if !a.gwcHideChrome() {
-			a.toastReminderCards(c, p)
-			if a.rc.parent != nil {
-				a.rc.parent.toastReminderCards(c, p)
-			}
-			a.gwmChrome(c, p) // window controls + Win98 trail (gwmine_controls.go)
-			w3Frame(c)        // w3_retro.go
+		a.toastReminderCards(c, p)
+		if a.rc.parent != nil {
+			a.rc.parent.toastReminderCards(c, p)
 		}
+		a.gwmChrome(c, p) // window controls + Win98 trail (gwmine_controls.go)
+		w3Frame(c)        // w3_retro.go
 	})
 	a.threadMenu(c, p)
 	a.trashDialog(c, p) // Recently Deleted (trash.go)
@@ -194,12 +191,10 @@ func (a *App) View(c *ui.Context) {
 	a.qwPaOverlays(c, p) // prompt apps manager, editor, history (qw_pa_hooks.go)
 	a.rcSideOverlays(c, p)
 	a.rcOverlays(c, p) // this computer's dialogs over the Alma side (rc_host.go)
-	if !a.gwcHideChrome() {
-		// Sonner toasts paint last, above every modal dialog (Crystal, Settings, Capture, etc.).
-		a.toaster(c, p)
-		if a.rc.parent != nil {
-			a.rc.parent.toaster(c, p)
-		}
+	// Sonner toasts paint last, above every modal dialog (Crystal, Settings, etc.).
+	a.toaster(c, p)
+	if a.rc.parent != nil {
+		a.rc.parent.toaster(c, p)
 	}
 	a.hdSeenFrame()    // a herdr pane left is marked read (hdc_seen.go)
 	a.hdcFindFrame()   // ⌘F finds in the agent chat built (hdc_find.go)
@@ -217,7 +212,7 @@ func (a *App) shortcuts(c *ui.Context) {
 	a.menusSync()      // global shortcuts, tray, Dock (menus_sys.go)
 	a.cvShortcuts(c)   // mouse back/forward (chatview_route.go)
 	a.hdsShortcuts(c)  // ⌘⇧A Alma/Herdr, side paths (hds_state.go)
-	a.gb1Frame()       // $pageview on a route change, loading watchdog (gb1_analytics.go)
+	a.gb1Frame()
 	if c.Shortcut(0, ui.KeyEscape) {
 		switch {
 		case azIgFS != nil: // the infographic fullscreen preview (az_infographic.go)

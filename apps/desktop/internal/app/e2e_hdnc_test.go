@@ -20,7 +20,7 @@ import (
 )
 
 func TestE2EHdncPicker(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	h := &hdNewTabHost{delay: 100 * time.Millisecond, models: map[string]any{"codex": map[string]any{
 		"models": []any{
 			map[string]any{"id": "gpt-6.2-sol", "label": "GPT-6.2-Sol", "description": "Fast, go-to model for everyday work.", "efforts": []any{"low", "medium", "high", "xhigh", "ultra"}, "defaultEffort": "medium"},

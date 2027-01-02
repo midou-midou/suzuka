@@ -10,7 +10,7 @@ import (
 // Cmd+S puts the message aside and empties the box; on an empty box it
 // brings back the only entry, or opens the list when there are several.
 func TestStashKey(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	a := New()
 	a.stash = stashState{loaded: true}
 	now := time.Unix(1_800_000_000, 0)

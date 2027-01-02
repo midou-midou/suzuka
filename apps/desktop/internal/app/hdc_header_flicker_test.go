@@ -40,7 +40,7 @@ func newHdcHeaderTestServer(t *testing.T, branch string) *httptest.Server {
 // widths, zoom levels, auto-hide mode, shell panes, board breadcrumbs, and
 // Windows window controls.
 func TestHdcHeaderNoStripOscillation(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	srv := newHdcHeaderTestServer(t, "desktop-native-mygo")
 	defer srv.Close()
 
@@ -200,7 +200,7 @@ func TestHdcHeaderNoStripOscillation(t *testing.T) {
 // idle Herdr header between wide and narrow widths updates the visible tool
 // count cleanly in one settle cycle without overflowing or oscillating.
 func TestHdcHeaderDynamicResizeSettlesWithoutOscillation(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	srv := newHdcHeaderTestServer(t, "desktop-native-mygo")
 	defer srv.Close()
 

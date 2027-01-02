@@ -27,7 +27,10 @@ type nwState struct {
 	scope *nwScope
 }
 
-type nwScope struct{ project, space string }
+type nwScope struct {
+	project, space string
+	lastThreads    map[string]string
+}
 
 // nwScopeGet is a's project filter (ux39) and workspace pick (ux72).
 func (a *App) nwScopeGet() (project, space string) {
@@ -143,7 +146,7 @@ var nwNewWindow = func(o mygo.WindowOptions) *mygo.Window {
 // the window it was opened from, so the new one doesn't hide it exactly.
 func nwOptions(k *App, from *mygo.Window) mygo.WindowOptions {
 	o := mygo.WindowOptions{
-		Title:                "Alma",
+		Title:                "Suzuka",
 		Width:                1200,
 		Height:               800,
 		MinWidth:             500, // as main.go

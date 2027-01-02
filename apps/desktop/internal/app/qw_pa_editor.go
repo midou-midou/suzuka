@@ -889,7 +889,6 @@ func (a *App) qwPaSave(ed *qwPaEditor) {
 				return
 			}
 			if !editing && saved != nil {
-				a.gb1Track("prompt_app_created", map[string]any{"promptAppId": saved.ID, "promptAppName": saved.Name}) // gb1_analytics.go
 			}
 			c2PaMarkSaved(saved) // c2_pa.go: the editor's save registers the shortcut
 			a.qwPaCloseEditor()

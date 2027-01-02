@@ -22,13 +22,13 @@ func TestEnterOnEmptyContinuesFailedTurn(t *testing.T) {
 	a.socket = &api.Socket{}
 	var mu sync.Mutex
 	var sent []string
-	api.Gb1OnSend = func(_ *api.Socket, typ string, data any) {
+	api.SocketSendTestHook = func(_ *api.Socket, typ string, data any) {
 		b, _ := json.Marshal(data)
 		mu.Lock()
 		sent = append(sent, typ+" "+string(b))
 		mu.Unlock()
 	}
-	t.Cleanup(func() { api.Gb1OnSend = nil })
+	t.Cleanup(func() { api.SocketSendTestHook = nil })
 	tt := ui.NewTester(a.View, 1100, 760)
 	for i := 0; i < 3; i++ {
 		tt.Frame()

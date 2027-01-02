@@ -148,10 +148,10 @@ func (a *App) hdsOnboardCard(c *ui.Context, p *theme.Palette, sel hdsSel) bool {
 				detail = i18n.T("herdr.onboard.stoppedDetail", "Start it to see and run your coding agents here.")
 			case idle:
 				title = i18n.T("herdr.onboard.title", "Set up coding agents")
-				detail = i18n.T("herdr.onboard.idleDetail", "Alma installs Herdr Core and a coding agent for you. It takes a minute or two.")
+				detail = i18n.T("herdr.onboard.idleDetail", "Suzuka installs Herdr Core and a coding agent for you. It takes a minute or two.")
 			case core:
 				title = i18n.T("herdr.onboard.working", "Setting things up…")
-				detail = i18n.T("herdr.onboard.workingDetail", "This takes a minute or two. You can keep using Alma.")
+				detail = i18n.T("herdr.onboard.workingDetail", "This takes a minute or two. You can keep using Suzuka.")
 			default:
 				title = i18n.T("herdr.onboard.agentsWorking", "Installing coding agents…")
 			}
@@ -426,7 +426,7 @@ func hdsOnboardFailure(code, name string) (string, string) {
 		return i18n.T("herdr.onboard.err.disk", "Not enough disk space"),
 			i18n.T("herdr.onboard.err.diskHint", "Free up some space, then try again.")
 	case "permission":
-		return i18n.T("herdr.onboard.err.permission", "Alma couldn't write the files"),
+		return i18n.T("herdr.onboard.err.permission", "Suzuka couldn't write the files"),
 			i18n.T("herdr.onboard.err.permissionHint", "A folder in your home isn't writable. Copy details and report it, and we'll help.")
 	case "timeout":
 		return i18n.T("herdr.onboard.err.timeout", "It took too long"),
@@ -445,7 +445,7 @@ func hdsOnboardFailure(code, name string) (string, string) {
 // see what happened without asking.
 func hdsOnboardReport(sel hdsSel, r hdsObRow) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "Alma %s · %s/%s", gb1AppVersion(), runtime.GOOS, runtime.GOARCH)
+	fmt.Fprintf(&b, "Suzuka %s · %s/%s", gb1AppVersion(), runtime.GOOS, runtime.GOARCH)
 	if sel.Host != nil && sel.Host.Remote {
 		fmt.Fprintf(&b, " · on another computer (%s)", sel.Host.Label)
 	}
@@ -480,7 +480,7 @@ func hdsOnboardIssueURL(sel hdsSel, r hdsObRow) string {
 		}
 		report = head + "\n--- installer output (last lines) ---\n" + tail
 	}
-	body := "**What happened**\n\nSetting up coding agents in Alma failed.\n\n**Details**\n\n```\n" + report + "```\n"
+	body := "**What happened**\n\nSetting up coding agents in Suzuka failed.\n\n**Details**\n\n```\n" + report + "```\n"
 	q := url.Values{}
 	q.Set("title", fmt.Sprintf("Setup failed: %s (%s)", r.name, r.code))
 	q.Set("body", body)
@@ -505,7 +505,7 @@ func (a *App) hdsNoAgentCard(c *ui.Context, p *theme.Palette, sel hdsSel) bool {
 	ui.Column(c.Key("hds-noagent")).Padding(13, 13, 6.5, 13).AlignItems(ui.Center).Children(func() {
 		ui.Column(c).Width(260).MaxWidthPercent(100).Padding(13).Radius(9.75).Border(1, p.Border).AlignItems(ui.Center).Children(func() {
 			ui.Text(c, i18n.T("herdr.onboard.noAgent", "No coding agent on this computer yet")).FontSize(textSm).FontWeight(500).LineHeight(1.5).TextColor(p.Foreground).TextAlign(ui.Center)
-			ui.Text(c, i18n.T("herdr.onboard.noAgentDetail", "Alma can install one for you.")).Margin(3.25, 0, 0, 0).FontSize(textXs).LineHeight(1.625).TextColor(p.MutedForeground).TextAlign(ui.Center)
+			ui.Text(c, i18n.T("herdr.onboard.noAgentDetail", "Suzuka can install one for you.")).Margin(3.25, 0, 0, 0).FontSize(textXs).LineHeight(1.625).TextColor(p.MutedForeground).TextAlign(ui.Center)
 			ui.Row(c).Margin(10.5, 0, 0, 0).Children(func() {
 				if g4Btn(c, p, g4B{v: g4Primary, sm: true, label: i18n.T("herdr.onboard.installAgent", "Install {{name}}", "name", hdsAgentTitle(first)), disabled: o.busy[hostID+"/"+string(first)]}).Clicked() {
 					install(first)

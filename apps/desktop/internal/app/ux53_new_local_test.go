@@ -13,8 +13,8 @@ import (
 // ⌘⇧N from a worktree's chat opens a new chat in the worktree's project,
 // with Worktree off.
 func TestUx53NewLocal(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
-	t.Setenv("ALMA_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_DATA_DIR", t.TempDir())
 	a, _ := liveApp()
 	sp := func(s string) *string { return &s }
 	a.sb.workspaces = []api.Workspace{{ID: "p1"}, {ID: "w1", IsWorktree: true, ParentWorkspaceID: sp("p1")}}
@@ -41,8 +41,8 @@ func TestUx53NewLocal(t *testing.T) {
 func TestNewChatProjectModeTakesOpenProject(t *testing.T) {
 	for _, mode := range []string{"project", "simple"} {
 		t.Run(mode, func(t *testing.T) {
-			t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
-			t.Setenv("ALMA_DATA_DIR", t.TempDir())
+			t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+			t.Setenv("SUZUKA_DATA_DIR", t.TempDir())
 			a, _ := liveApp()
 			a.sidebarMode = mode
 			sp := func(s string) *string { return &s }

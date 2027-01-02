@@ -24,7 +24,7 @@ func TestHdsNewWorkspacesRow(t *testing.T) {
 	prev := i18n.Language()
 	i18n.SetLanguage("en")
 	t.Cleanup(func() { i18n.SetLanguage(prev) })
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 
 	sh := newSettingsHarness(t, "general", 2600)
 	sh.frames(10)

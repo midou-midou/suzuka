@@ -965,7 +965,7 @@ func (t *RemoteTunnel) explain(probe RemoteLan, wait bool) {
 		t.mu.Unlock()
 		line := "route: direct checks: " + w.String()
 		if w.LocalNetworkDenied {
-			line += " (macOS Local Network privacy is keeping Alma off the LAN: System Settings → Privacy & Security → Local Network)"
+			line += " (macOS Local Network privacy is keeping Suzuka off the LAN: System Settings → Privacy & Security → Local Network)"
 		}
 		t.log(line)
 	}

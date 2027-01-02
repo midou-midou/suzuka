@@ -40,7 +40,7 @@ func newSettingsHarnessWith(t *testing.T, tab string, h int, serve func(w http.R
 	i18n.SetLanguage("en")
 	t.Cleanup(func() { i18n.SetLanguage(prev) })
 	// Its own prefs file: More's open state is kept there.
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	sh := &settingsHarness{ch: make(chan func(), 256)}
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if serve != nil && serve(w, r) {

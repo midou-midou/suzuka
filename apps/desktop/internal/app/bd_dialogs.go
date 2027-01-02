@@ -215,7 +215,7 @@ func (a *App) bdBoardDialog(c *ui.Context, p *theme.Palette) {
 		ui.Column(c).Gap(13).Padding(6.5, 19.5).Children(func() {
 			ui.Column(c).Gap(4.875).Children(func() {
 				bdFieldLabel(c, p, i18n.T("board.name", "Name"))
-				in := g3Input(c.Key("bd-name"), p, &f.name, i18n.T("board.namePlaceholder", "Alma 0.5"))
+				in := g3Input(c.Key("bd-name"), p, &f.name, i18n.T("board.namePlaceholder", "Suzuka 0.5"))
 				if pres.entering {
 					in.Focus()
 				}
@@ -250,7 +250,7 @@ func (a *App) bdBoardDialog(c *ui.Context, p *theme.Palette) {
 						f.archiveDone = !f.archiveDone
 					}
 				})
-				// The board kept in its project's .alma/boards.json, shared through git.
+				// The board kept in its project's .suzuka/boards.json, shared through git.
 				if strings.TrimSpace(f.place) != "" {
 					ui.Row(c.Key("bd-project")).FillWidth().Gap(9.75).AlignItems(ui.Center).Children(func() {
 						label := i18n.T("board.storeInProject", "Store in project")

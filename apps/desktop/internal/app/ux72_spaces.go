@@ -15,6 +15,7 @@ package app
 // there (Discord: jym).
 
 import (
+	"encoding/json"
 	"fmt"
 	"strconv"
 	"strings"
@@ -24,8 +25,9 @@ import (
 )
 
 const (
-	ux72Key   = "alma:sidebar-space"
-	ux72UIKey = "sidebarSpaces"
+	ux72Key           = "alma:sidebar-space"
+	ux72LastThreadKey = "alma:space-last-threads"
+	ux72UIKey         = "sidebarSpaces"
 	// ux72None is the scope of a workspace with no projects yet: it keeps
 	// the list to nothing rather than reading as All.
 	ux72None = "\x00none"
@@ -37,8 +39,10 @@ type ux72Space struct {
 }
 
 var (
-	ux72Active string
-	ux72Loaded bool
+	ux72Active      string
+	ux72Loaded      bool
+	ux72LastThreads map[string]string
+	ux72LastLoaded  bool
 )
 
 // ux72Spaces are the saved workspaces, in order.
@@ -119,10 +123,136 @@ func (a *App) ux72Scopes() ([]string, bool) {
 }
 
 // ux72Select picks workspace id, "" for none; any one-off project filter
-// goes.
+// goes, and the open chat switches to that workspace's last chat.
 func (a *App) ux72Select(id string) {
+	a.ux72RememberCurrent()
+	a.ux72SelectOnly(id)
+	a.ux72SyncThread()
+}
+
+// ux72SelectOnly switches the active workspace without changing the open chat
+// (e.g. when following a notification that already opened its target chat).
+func (a *App) ux72SelectOnly(id string) {
 	a.nwScopeSet("", id)
 	a.ux72Changed()
+}
+
+// ux72ScopeKey identifies the current host + workspace/project scope for
+// remembering the last open chat per scope.
+func (a *App) ux72ScopeKey() string {
+	project, space := a.nwScopeGet()
+	host := a.rcHostID()
+	switch {
+	case space != "":
+		return host + "|space:" + space
+	case project != "":
+		return host + "|proj:" + project
+	default:
+		return host + "|all"
+	}
+}
+
+func (a *App) ux72LastMap() map[string]string {
+	if a.nw.scope != nil {
+		if a.nw.scope.lastThreads == nil {
+			a.nw.scope.lastThreads = map[string]string{}
+		}
+		return a.nw.scope.lastThreads
+	}
+	if !ux72LastLoaded {
+		ux72LastLoaded = true
+		ux72LastThreads = map[string]string{}
+		if raw, ok := cvLocalGet(ux72LastThreadKey); ok && raw != "" {
+			_ = json.Unmarshal([]byte(raw), &ux72LastThreads)
+			if ux72LastThreads == nil {
+				ux72LastThreads = map[string]string{}
+			}
+		}
+	}
+	return ux72LastThreads
+}
+
+func (a *App) ux72SaveLastMap(m map[string]string) {
+	if a.nw.scope != nil {
+		return
+	}
+	if b, err := json.Marshal(m); err == nil {
+		cvLocalSet(ux72LastThreadKey, string(b))
+	}
+}
+
+// ux72RememberThread records id as the last open chat for the current scope
+// when id belongs to it.
+func (a *App) ux72RememberThread(id string) {
+	if id == "" {
+		return
+	}
+	if t := a.threadByID(id); t != nil && !a.ux39Matches(t, a.ux39ScopeKey()) {
+		return
+	}
+	m := a.ux72LastMap()
+	k := a.ux72ScopeKey()
+	if m[k] == id {
+		return
+	}
+	m[k] = id
+	a.ux72SaveLastMap(m)
+}
+
+func (a *App) ux72RememberCurrent() {
+	if a.current != "" && a.cv.page == "" {
+		a.ux72RememberThread(a.current)
+	}
+}
+
+// ux72SyncThread switches the chat pane to the new scope's last open chat,
+// falling back to its first visible chat (or a fresh chat if empty).
+func (a *App) ux72SyncThread() {
+	if a.cv.page != "" {
+		return
+	}
+	scope := a.ux39ScopeKey()
+	vis := a.sbVisible()
+	matched := make([]int, 0, len(vis))
+	for _, i := range vis {
+		if a.ux39Matches(&a.threads[i], scope) {
+			matched = append(matched, i)
+		}
+	}
+	lastID := a.ux72LastMap()[a.ux72ScopeKey()]
+	if lastID != "" {
+		for _, i := range matched {
+			if a.threads[i].ID == lastID {
+				a.ux72SwitchTo(lastID)
+				return
+			}
+		}
+	}
+	if len(matched) == 0 {
+		a.ux72SwitchTo("")
+		return
+	}
+	if a.current != "" {
+		for _, i := range matched {
+			if a.threads[i].ID == a.current {
+				a.ux72RememberThread(a.current)
+				return
+			}
+		}
+	}
+	a.ux72SwitchTo(a.threads[matched[0]].ID)
+}
+
+func (a *App) ux72SwitchTo(id string) {
+	if a.current == id && a.cv.page == "" {
+		return
+	}
+	a.navigate(id)
+	if id == "" {
+		if scope := a.ux39Active(); scope != "" {
+			a.cmpWsPatch("", map[string]any{"workspaceId": scope})
+		}
+	}
 }
 
 // ux72Create adds a workspace named name and picks it.

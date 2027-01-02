@@ -46,7 +46,7 @@ func shotKeybindings() map[string]any {
 // $ALMA_SETTINGS_SHOTS as <name>-<mode>.png.
 func TestSettingsPageShots(t *testing.T) {
 	dir := os.Getenv("ALMA_SETTINGS_SHOTS")
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json")) // More closed
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json")) // More closed
 	prev := i18n.Language()
 	i18n.SetLanguage("en")
 	defer i18n.SetLanguage(prev)
@@ -91,7 +91,7 @@ func TestSettingsPageShots(t *testing.T) {
 // design review); without it the test only draws them.
 func TestSettingsShots(t *testing.T) {
 	dir := os.Getenv("ALMA_SETTINGS_SHOTS")
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json")) // More closed
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json")) // More closed
 	prev := i18n.Language()
 	i18n.SetLanguage("en")
 	defer i18n.SetLanguage(prev)

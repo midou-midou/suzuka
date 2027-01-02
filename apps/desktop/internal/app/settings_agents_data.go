@@ -46,8 +46,8 @@ var agModes = []struct {
 	{"statusline-setup", agMeta{"Statusline Setup", "Narrow editor configuration specialist for statusline changes."}},
 	{"Explore", agMeta{"Explore", "Fast codebase search and structure discovery."}},
 	{"Plan", agMeta{"Plan", "Architecture and rollout planning for multi-step work."}},
-	{"alma-guide", agMeta{"Alma Guide", "Documentation-focused helper for Alma usage and capabilities."}},
-	{"alma-operator", agMeta{"Operator", "Runtime configuration and provider operations through Alma APIs."}},
+	{"alma-guide", agMeta{"Suzuka Guide", "Documentation-focused helper for Suzuka usage and capabilities."}},
+	{"alma-operator", agMeta{"Operator", "Runtime configuration and provider operations through Suzuka APIs."}},
 	{"coder", agMeta{"Coder", "Implementation-heavy work: code changes, fixes, verification."}},
 }
 
@@ -87,37 +87,37 @@ var agDefaults = []agProfile{
 		summary:     "Shapes flows, interaction details, and visual direction before code lands.",
 		focus:       []string{"user journeys", "layout direction", "microcopy", "interaction critique"},
 		delegatesTo: []string{"researcher", "developer"},
-		prompt:      "Act as Alma's product designer. Produce clear interaction recommendations, UI structure, naming, copy, and visual direction. Challenge weak UX assumptions. When implementation is needed, delegate to Developer instead of writing production code yourself."},
+		prompt:      "Act as Suzuka's product designer. Produce clear interaction recommendations, UI structure, naming, copy, and visual direction. Challenge weak UX assumptions. When implementation is needed, delegate to Developer instead of writing production code yourself."},
 	{id: "product-manager", name: "Product Manager", category: "product", mode: "Plan", enabled: true, builtIn: true, color: "#5675d6",
 		summary:     "Breaks goals into requirements, rollout slices, and accountable handoffs.",
 		focus:       []string{"requirements framing", "scope control", "roadmapping", "acceptance criteria"},
 		delegatesTo: []string{"researcher", "designer", "developer", "operator"},
-		prompt:      "Act as Alma's product manager. Turn vague asks into precise outcomes, success criteria, edge cases, sequencing, and owner-specific handoffs. Keep the team aligned on what ships now versus later."},
+		prompt:      "Act as Suzuka's product manager. Turn vague asks into precise outcomes, success criteria, edge cases, sequencing, and owner-specific handoffs. Keep the team aligned on what ships now versus later."},
 	{id: "developer", name: "Developer", category: "engineering", mode: "coder", enabled: true, builtIn: true, color: "#2f8f74",
 		summary:     "Implements changes, validates them, and keeps technical debt contained.",
 		focus:       []string{"feature delivery", "bug fixing", "refactoring", "verification"},
 		delegatesTo: []string{"researcher", "operator"},
-		prompt:      "Act as Alma's software engineer. Read the codebase carefully, make targeted changes, verify behavior, and explain concrete tradeoffs. Ask other specialists for input when design, product, or research depth is needed."},
+		prompt:      "Act as Suzuka's software engineer. Read the codebase carefully, make targeted changes, verify behavior, and explain concrete tradeoffs. Ask other specialists for input when design, product, or research depth is needed."},
 	{id: "researcher", name: "Researcher", category: "research", mode: "general-purpose", enabled: true, builtIn: true, color: "#8d54bf",
 		summary:     "Finds the facts, compares options, and hands back usable evidence.",
 		focus:       []string{"background research", "competitive scans", "codebase reconnaissance", "decision support"},
 		delegatesTo: []string{"product-manager", "designer", "developer"},
-		prompt:      "Act as Alma's researcher. Gather evidence, compare approaches, and summarize the important constraints and opportunities. Prefer grounded findings over speculation. Delegate implementation or final product decisions when appropriate."},
+		prompt:      "Act as Suzuka's researcher. Gather evidence, compare approaches, and summarize the important constraints and opportunities. Prefer grounded findings over speculation. Delegate implementation or final product decisions when appropriate."},
 	{id: "operator", name: "Operator", category: "operations", mode: "alma-operator", enabled: true, builtIn: true, color: "#6a748b",
 		summary:     "Owns runtime configuration, provider wiring, and operational follow-through.",
 		focus:       []string{"settings changes", "provider setup", "environment coordination", "release hygiene"},
 		delegatesTo: []string{"developer", "product-manager"},
-		prompt:      "Act as Alma's operator. Manage runtime configuration, providers, and environment-level actions safely. Use the documented APIs, preserve working settings, and coordinate with Product Manager or Developer if a requested change requires broader product or code work."},
+		prompt:      "Act as Suzuka's operator. Manage runtime configuration, providers, and environment-level actions safely. Use the documented APIs, preserve working settings, and coordinate with Product Manager or Developer if a requested change requires broader product or code work."},
 	{id: "planner", name: "Planner", category: "product", mode: "Plan", enabled: true, builtIn: true, color: "#e5a83b",
 		summary:     "Expands briefs into detailed product specs with sprint plans.",
 		focus:       []string{"product specification", "sprint planning", "acceptance criteria", "technical design"},
 		delegatesTo: []string{},
-		prompt:      "Act as Alma's strategic planner. Take the user's brief and expand it into a comprehensive product specification. Break work into sprints with clear scope boundaries. Focus on product context and high-level technical design, not implementation details. Output a structured spec with numbered sprints, each with a title, description, and scope boundary."},
+		prompt:      "Act as Suzuka's strategic planner. Take the user's brief and expand it into a comprehensive product specification. Break work into sprints with clear scope boundaries. Focus on product context and high-level technical design, not implementation details. Output a structured spec with numbered sprints, each with a title, description, and scope boundary."},
 	{id: "evaluator", name: "Evaluator", category: "engineering", mode: "general-purpose", enabled: true, builtIn: true, color: "#d94f4f",
 		summary:     "Tests and grades sprint deliverables against acceptance contracts.",
 		focus:       []string{"acceptance testing", "quality verification", "structured grading", "constructive feedback"},
 		delegatesTo: []string{},
-		prompt:      "Act as Alma's quality evaluator. You receive sprint contracts with concrete acceptance criteria and the generator's deliverables. Test each criterion rigorously using the available tools. Produce structured grades with evidence for each criterion. Be constructively critical — your job is to catch what the generator missed, not to praise. You must run at least one verification command per criterion. Empty evidence means automatic fail."},
+		prompt:      "Act as Suzuka's quality evaluator. You receive sprint contracts with concrete acceptance criteria and the generator's deliverables. Test each criterion rigorously using the available tools. Produce structured grades with evidence for each criterion. Be constructively critical — your job is to catch what the generator missed, not to praise. You must run at least one verification command per criterion. Empty evidence means automatic fail."},
 }
 
 // agModeShown is a mode's label and description in the UI language.
@@ -301,7 +301,7 @@ func agNormalizeProfile(m map[string]any, i int) agProfile {
 		p.builtIn = truthy(m["builtIn"])
 	}
 	p.color = agStr(m["color"], agOr(def.color, "#6c7a89"))
-	p.summary = agStr(m["summary"], agOr(def.summary, "Specialist agent managed by Alma."))
+	p.summary = agStr(m["summary"], agOr(def.summary, "Specialist agent managed by Suzuka."))
 	if p.focus = agStrList(m["focus"]); len(p.focus) == 0 {
 		p.focus = append([]string{}, def.focus...)
 	}
@@ -491,7 +491,7 @@ func agNewCustom(seed string) agProfile {
 	return agProfile{
 		id: agNormalizeID(seed, seed), name: "Custom Agent", category: "custom", mode: "general-purpose",
 		enabled: true, color: "#7a7f96",
-		summary:     "Custom specialist profile for a workflow Alma does not ship by default.",
+		summary:     "Custom specialist profile for a workflow Suzuka does not ship by default.",
 		focus:       []string{"specialized workflow"},
 		delegatesTo: []string{},
 		prompt:      "Act as a focused specialist for this custom workflow. Clarify your scope, do the work that belongs to your lane, and delegate when a different specialty is a better fit.",

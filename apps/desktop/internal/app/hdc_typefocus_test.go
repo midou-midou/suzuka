@@ -14,7 +14,7 @@ import (
 // In herdr chat too, typing or pasting after a click into the messages
 // goes to the composer, which keeps the focus for what follows.
 func TestHerdrTypeToFocus(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	of, oc, or := hdcClipFiles, c3ClipFormats, c3ClipRead
 	defer func() { hdcClipFiles, c3ClipFormats, c3ClipRead = of, oc, or }()
 	hdcClipFiles = func() ([]string, error) { return nil, nil }

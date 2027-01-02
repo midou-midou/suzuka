@@ -175,7 +175,7 @@ func cvDbgGeoPath() string {
 		if err != nil {
 			return ""
 		}
-		dir = filepath.Join(d, "alma")
+		dir = filepath.Join(d, "suzuka")
 	}
 	return filepath.Join(dir, "native-debug-panel-geometry.json")
 }

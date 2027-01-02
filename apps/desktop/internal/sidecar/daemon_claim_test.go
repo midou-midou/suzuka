@@ -239,12 +239,12 @@ func TestBuildDaemonSpecAndBundleVersion(t *testing.T) {
 	}
 
 	// Non-bundled launch rejected.
-	if _, err := buildDaemonSpecFromLaunch(&Launch{Name: "node", Bundled: false}, 23001, "", ""); !errors.Is(err, ErrDaemonNotBundled) {
+	if _, err := buildDaemonSpecFromLaunch(&Launch{Name: "node", Bundled: false}, 23015, "", ""); !errors.Is(err, ErrDaemonNotBundled) {
 		t.Fatalf("non-bundled err = %v, want ErrDaemonNotBundled", err)
 	}
 
 	// AppImage FUSE mount rejected.
-	if _, err := buildDaemonSpecFromLaunch(&Launch{Name: "/tmp/.mount_Alma123/usr/bin/alma-server", Bundled: true}, 23001, "", ""); !errors.Is(err, ErrDaemonAppImage) {
+	if _, err := buildDaemonSpecFromLaunch(&Launch{Name: "/tmp/.mount_Alma123/usr/bin/alma-server", Bundled: true}, 23015, "", ""); !errors.Is(err, ErrDaemonAppImage) {
 		t.Fatalf("appimage err = %v, want ErrDaemonAppImage", err)
 	}
 
@@ -259,11 +259,11 @@ func TestBuildDaemonSpecAndBundleVersion(t *testing.T) {
 			"ALMA_NODE_SERVER=" + filepath.Join(dir, "lib", "server.mjs"),
 			"ALMA_NATIVE_BUNDLE=1",
 		},
-	}, 23001, "", "com.yetone.alma")
+	}, 23015, "", "com.midou.suzuka")
 	if err != nil {
 		t.Fatalf("buildDaemonSpecFromLaunch: %v", err)
 	}
-	if spec.Port != 23001 || spec.Env["ALMA_VERSION"] != "0.4.2752" || spec.Env["ALMA_KEYCHAIN_SERVICE"] != "com.yetone.alma" {
+	if spec.Port != 23015 || spec.Env["ALMA_VERSION"] != "0.4.2752" || spec.Env["SUZUKA_KEYCHAIN_SERVICE"] != "com.midou.suzuka" {
 		t.Fatalf("unexpected spec: %+v", spec)
 	}
 	if !strings.Contains(spec.Env["PATH"], filepath.Join(dir, "runtime")) && runtime.GOOS != "windows" {
@@ -279,13 +279,13 @@ func TestBuildDaemonSpecAndBundleVersion(t *testing.T) {
 	plist := `<?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0"><dict>
   <key>CFBundleName</key><string>Alma</string>
-  <key>CFBundleIdentifier</key><string>com.yetone.alma</string>
+  <key>CFBundleIdentifier</key><string>com.midou.suzuka</string>
 </dict></plist>`
 	if err := os.WriteFile(plistPath, []byte(plist), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if got := parseBundleIdentifier(plistPath); got != "com.yetone.alma" {
-		t.Fatalf("parseBundleIdentifier = %q, want com.yetone.alma", got)
+	if got := parseBundleIdentifier(plistPath); got != "com.midou.suzuka" {
+		t.Fatalf("parseBundleIdentifier = %q, want com.midou.suzuka", got)
 	}
 }
 

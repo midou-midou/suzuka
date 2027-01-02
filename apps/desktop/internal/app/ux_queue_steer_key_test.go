@@ -25,13 +25,13 @@ func TestQueueEditCmdEnterSteers(t *testing.T) {
 	a.socket = &api.Socket{} // not connected: the send is only recorded
 	var mu sync.Mutex
 	var sent []string
-	api.Gb1OnSend = func(_ *api.Socket, typ string, data any) {
+	api.SocketSendTestHook = func(_ *api.Socket, typ string, data any) {
 		b, _ := json.Marshal(data)
 		mu.Lock()
 		sent = append(sent, typ+" "+string(b))
 		mu.Unlock()
 	}
-	t.Cleanup(func() { api.Gb1OnSend = nil })
+	t.Cleanup(func() { api.SocketSendTestHook = nil })
 	for i := 0; i < 3; i++ {
 		tt.Frame()
 	}

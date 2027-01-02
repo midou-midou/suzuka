@@ -23,7 +23,7 @@ func rcSideWindow(t *testing.T) (r, k *App, tt *ui.Tester, frames func(int)) {
 	t.Helper()
 	dir, _ := os.MkdirTemp("", "rcside")
 	t.Cleanup(func() { _ = os.RemoveAll(dir) })
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(dir, "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(dir, "prefs.json"))
 	f := &hdsAgentsFake{}
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, q *http.Request) {
 		if at := strings.TrimPrefix(q.URL.Path, "/api/herdr-remote/t/pc"); at != q.URL.Path {

@@ -180,7 +180,7 @@ func (a *App) supHeader(c *ui.Context, p *theme.Palette, st *supState) {
 	}
 	ui.Column(c).Padding(sgDialogPad, sgDialogPad, sgFieldY, sgDialogPad).Gap(sgStep4).Children(func() {
 		ui.Row(c).Gap(sgStep6).AlignItems(ui.Center).Children(func() {
-			ui.Text(c, T("support.title", "Alma Official Support")).FontSize(13).FontWeight(500).LineHeight(1).
+			ui.Text(c, T("support.title", "Suzuka Official Support")).FontSize(13).FontWeight(500).LineHeight(1).
 				LetterSpacing(-0.325).TextColor(titleC)
 			badge := ui.Row(c.Key("sup-badge")).Gap(sgStep4).AlignItems(ui.Center).Padding(sgStep2, sgStep6).Radius(999).
 				Border(1, p.Border.Alpha(0.5))

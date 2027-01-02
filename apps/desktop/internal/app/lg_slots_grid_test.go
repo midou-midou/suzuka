@@ -77,7 +77,7 @@ func (f *lgGridServer) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 // step (Discord: Freedom). From barracks adds someone already in the
 // barracks from the squad view.
 func TestLegionSlotsLineUp(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	var sq map[string]any
 	if err := json.Unmarshal([]byte(lgFakeSquad), &sq); err != nil {
 		t.Fatal(err)

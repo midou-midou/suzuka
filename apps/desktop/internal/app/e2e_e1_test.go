@@ -20,7 +20,7 @@ import (
 // (alma:artifact-dock-sessions) and an old alma:c4-browser-sessions record
 // is folded in and its key dropped.
 func TestE2EE1Session(t *testing.T) {
-	t.Setenv("ALMA_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_DATA_DIR", t.TempDir())
 	e := artE2ESetup(t, false)
 	a := e.a
 
@@ -75,7 +75,7 @@ func TestE2EE1Session(t *testing.T) {
 // TestE2EE1Surface: a mention's browser action opens a NEW tab (active,
 // dock on Browser); its files action opens the referenced file.
 func TestE2EE1Surface(t *testing.T) {
-	t.Setenv("ALMA_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_DATA_DIR", t.TempDir())
 	e := artE2ESetup(t, false)
 	a := e.a
 	e.wait(t, "dock ready", a.artReady)
@@ -112,7 +112,7 @@ func TestE2EE1Surface(t *testing.T) {
 // TestE2EE1Term: the terminal's colours come from the app palette and the
 // theme's base16, black = bg in dark, white = fg, bright white #ffffff.
 func TestE2EE1Term(t *testing.T) {
-	t.Setenv("ALMA_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_DATA_DIR", t.TempDir())
 	e := artE2ESetup(t, false)
 	a := e.a
 	for _, p := range []*theme.Palette{theme.Light(), theme.Dark()} {
@@ -136,7 +136,7 @@ func TestE2EE1Term(t *testing.T) {
 // TestE2EE1Ppt: a design-mode pick is sent through the composer's submit
 // and the composer cleared; with no model it is staged with a toast.
 func TestE2EE1Ppt(t *testing.T) {
-	t.Setenv("ALMA_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_DATA_DIR", t.TempDir())
 	e := artE2ESetup(t, false)
 	a := e.a
 	st := a.c1ArtPpt()
@@ -184,7 +184,7 @@ func TestE2EE1Ppt(t *testing.T) {
 // TestE2EE1MentionThread: a thread's inspector page shows its facts and
 // its recent conversation.
 func TestE2EE1MentionThread(t *testing.T) {
-	t.Setenv("ALMA_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_DATA_DIR", t.TempDir())
 	e := artE2ESetup(t, false)
 	a := e.a
 	if !a.cmpSubmit(e.id, "Hello from the mention test") {

@@ -79,7 +79,7 @@ func buildDaemonSpecFromLaunch(l *Launch, port int, appVersion, keychainService 
 		keychainService = DetectKeychainService()
 	}
 	if keychainService != "" {
-		env["ALMA_KEYCHAIN_SERVICE"] = keychainService
+		env["SUZUKA_KEYCHAIN_SERVICE"] = keychainService
 	}
 	if ta := os.Getenv("ALMA_TOOL_APPROVAL"); ta != "" {
 		env["ALMA_TOOL_APPROVAL"] = ta
@@ -100,7 +100,7 @@ func buildDaemonSpecFromLaunch(l *Launch, port int, appVersion, keychainService 
 // DetectKeychainService returns the OS credential-store service name used by
 // this Alma app build (matching mygo.Secrets).
 func DetectKeychainService() string {
-	if v := strings.TrimSpace(os.Getenv("ALMA_NATIVE_IDENTIFIER")); v != "" {
+	if v := strings.TrimSpace(os.Getenv("SUZUKA_NATIVE_IDENTIFIER")); v != "" {
 		return v
 	}
 	if runtime.GOOS == "darwin" {
@@ -117,7 +117,7 @@ func DetectKeychainService() string {
 			}
 		}
 	}
-	return "com.yetone.alma"
+	return "com.midou.suzuka"
 }
 
 func parseBundleIdentifier(plistPath string) string {

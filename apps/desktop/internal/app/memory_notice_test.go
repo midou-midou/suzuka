@@ -12,7 +12,7 @@ import (
 // The server's reason now reaches the app: a toast that opens Settings →
 // Memory, once, and a panel there until a search runs again.
 func TestMemoryNoticeNoEmbeddingModel(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	a := New()
 	a.current = "t1"
 	progress := func(thread, data string) {
@@ -62,7 +62,7 @@ func TestMemoryNoticeNoEmbeddingModel(t *testing.T) {
 }
 
 func TestMemoryNoticeFailure(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	a := New()
 	fail := `{"threadId":"t1","stage":"ready","message":"Memory retrieval failed","retrievedMemories":[],"error":"404 model not found"}`
 	a.handleEvent(api.Event{Type: "memory_retrieval_progress", Data: json.RawMessage(fail)})

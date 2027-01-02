@@ -28,7 +28,6 @@ type x4Opts struct {
 	rpm        bool // x4_rpm.go: also make the rpm on Linux
 
 	requireSigning   bool   // x4_sign.go: fail unless signed
-	requireAnalytics bool   // gb1_posthog.go: fail without the PostHog key
 	winSignFile      string // x4_sign.go: the internal sign subcommand
 	winSignCommand   string // x4_sign.go: mygo's windows.signCommand
 }
@@ -38,7 +37,6 @@ func (p *packer) x4Flags() {
 	flag.StringVar(&p.x4.serverPatches, "server-patches", os.Getenv("ALMA_SERVER_PATCHES"), "directory of the server patches and their SERIES file, applied to a copy of the repo before `pnpm build:server` (default <desktop-native>/server-patches); \"none\" ships the repo's bin/server.mjs as it is, without the native app's server routes")
 	flag.BoolVar(&p.x4.signDryRun, "sign-dry-run", false, "print the codesign/notarytool/signtool commands a signed release would run, and package unsigned")
 	p.x4SignFlags()
-	flag.BoolVar(&p.x4.requireAnalytics, "require-analytics", os.Getenv("ALMA_REQUIRE_ANALYTICS") == "1", "fail unless VITE_PUBLIC_POSTHOG_KEY is set (env or repo .env files), so a release cannot ship without usage analytics; implied by -require-signing")
 	flag.BoolVar(&p.x4.rpm, "rpm", true, "Linux: also make <product>-<v>-linux-<arch>.rpm next to the .deb")
 }
 
@@ -65,8 +63,8 @@ func (p *packer) x4PatchedServer() (bool, error) {
 	if err != nil {
 		return false, err
 	}
-	if !exists(filepath.Join(p.repo, "scripts", "build-server.ts")) {
-		return false, fmt.Errorf("%s is not the Alma repo (no scripts/build-server.ts); pass -repo", p.repo)
+	if !exists(filepath.Join(p.repo, "tools", "scripts", "build-server.ts")) && !exists(filepath.Join(p.repo, "scripts", "build-server.ts")) {
+		return false, fmt.Errorf("%s is not the Alma repo (no tools/scripts/build-server.ts); pass -repo", p.repo)
 	}
 	if x4AllUpstream(series) {
 		// Every patch is in the repo's own source now: build the repo's

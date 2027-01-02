@@ -16,8 +16,8 @@ import (
 // ⌘O opens the chat's workspace in the chosen editor, the first found
 // until one is chosen, and says why when there is nothing to open.
 func TestUx17OpenEditor(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
-	t.Setenv("ALMA_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_DATA_DIR", t.TempDir())
 	od, or := edDetect, edRun
 	t.Cleanup(func() { edDetect, edRun = od, or })
 	edDetect = func() []edApp { return []edApp{edApps[1], edApps[2]} } // VS Code, Zed

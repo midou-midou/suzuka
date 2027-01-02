@@ -21,7 +21,7 @@ func TestE2EUx46ShareItem(t *testing.T) {
 	if base == "" {
 		t.Skip("ALMA_E2E_URL not set")
 	}
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	ctx := context.Background()
 	c := api.NewClient(base)
 	other, err := c.CreateThread(ctx, map[string]any{"title": "Lookup target"})

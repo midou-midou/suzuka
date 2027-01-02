@@ -19,7 +19,7 @@ import (
 )
 
 func TestE2EHdWorktree(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	h := &hdNewTabHost{delay: 100 * time.Millisecond, git: true}
 	fake := hdNewTabFake(t, h)
 	p := &pump{ch: make(chan func(), 4096)}

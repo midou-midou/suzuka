@@ -12,7 +12,7 @@ func TestInstallerScriptSilentUpdateHardening(t *testing.T) {
 	c := &Config{
 		Name:       "Alma",
 		Slug:       "alma",
-		Identifier: "com.yetone.alma",
+		Identifier: "com.midou.suzuka",
 		Version:    "0.4.2758",
 	}
 	files := "  File \"C:\\stage\\Alma.exe\"\n  File /r \"C:\\stage\\alma-server\"\n"
@@ -209,7 +209,7 @@ func TestInstallerScriptCompilesWhenMakensisAvailable(t *testing.T) {
 	c := &Config{
 		Name:       "Alma",
 		Slug:       "alma",
-		Identifier: "com.yetone.alma",
+		Identifier: "com.midou.suzuka",
 		Version:    "0.4.2758",
 	}
 	out := filepath.Join(work, "setup.exe")

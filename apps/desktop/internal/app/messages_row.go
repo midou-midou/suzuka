@@ -691,7 +691,7 @@ func msgLocation(path string) string {
 	if strings.Contains(low, "/appdata/local/temp/") || strings.Contains(low, "/temp/") {
 		return "temp"
 	}
-	for _, s := range []string{"/.claude/", "/.alma/", "/.config/", "/Library/Application Support/"} {
+	for _, s := range []string{"/.claude/", "/.suzuka/", "/.config/", "/Library/Application Support/"} {
 		if strings.Contains(n, s) {
 			return "global"
 		}
@@ -731,10 +731,6 @@ func (a *App) msgResourceCard(c *ui.Context, p *theme.Palette, r msgResource) {
 		}
 	}
 	open := func() {
-		if webFileUI {
-			a.webDownloadPath(a.rcSide(), r.path)
-			return
-		}
 		if mygo.App.IsReady() {
 			_ = a.rcOpenPath(r.path) // rc_files.go
 		}
@@ -752,21 +748,15 @@ func (a *App) msgResourceCard(c *ui.Context, p *theme.Palette, r msgResource) {
 		open()
 	}
 	b.ContextMenu(func(mn *ui.Menu) {
-		if webFileUI {
-			if mn.Item(webDownloadLabel()).Chosen() {
-				open()
-			}
-		} else {
-			if mn.Item(i18n.T("chat.endResource.openInApp", "Open in default app")).Chosen() {
-				open()
-			}
-			reveal := i18n.T("chat.endResource.revealInFolder", "Show in Finder")
-			if runtime.GOOS != "darwin" {
-				reveal = i18n.T("chat.endResource.revealInExplorer", "Show in File Explorer")
-			}
-			if mn.Item(reveal).Chosen() && mygo.App.IsReady() {
-				a.rcReveal(r.path)
-			}
+		if mn.Item(i18n.T("chat.endResource.openInApp", "Open in default app")).Chosen() {
+			open()
+		}
+		reveal := i18n.T("chat.endResource.revealInFolder", "Show in Finder")
+		if runtime.GOOS != "darwin" {
+			reveal = i18n.T("chat.endResource.revealInExplorer", "Show in File Explorer")
+		}
+		if mn.Item(reveal).Chosen() && mygo.App.IsReady() {
+			a.rcReveal(r.path)
 		}
 		mn.Separator()
 		if mn.Item(i18n.T("chat.endResource.copyPath", "Copy path")).Chosen() {

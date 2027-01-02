@@ -50,7 +50,7 @@ func (r *gd1TestRow) tree() map[string]any {
 // the App of the computer "pc" it is in.
 func gd1ClientApp(t *testing.T, js string) (*App, *App, *gd1TestRow) {
 	t.Helper()
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	i18n.SetLanguage("en")
 	row := &gd1TestRow{js: js}
 	prevRead, prevMerge, prevAlert := gd1ReadDirect, gd1MergeDirect, a2NoAlert

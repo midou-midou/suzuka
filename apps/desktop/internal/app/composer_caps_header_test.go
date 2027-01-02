@@ -16,7 +16,7 @@ import (
 // The skills tab's header is the tools tab's: the same Auto / Select all /
 // Clear all buttons and the same line under them (X: @zhangwj9991).
 func TestCmpSkillsHeaderMatchesTools(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	theme.RegisterFonts()
 	i18n.SetLanguage("zh")
 	t.Cleanup(func() { i18n.SetLanguage("en") })

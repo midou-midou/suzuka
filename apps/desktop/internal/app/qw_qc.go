@@ -171,8 +171,7 @@ func (a *App) qwQcCreate() {
 	})
 	win.OnBlur(func() { child.qwQcBlur() })
 	child.Connect(a.client.Base)
-	// gb1_analytics.go: quick_chat_opened + $pageview
-	a.gb1QcOpened(child)
+
 	a.hbCaptureThen(func() { win.Show(); win.Focus() }) // hb_chip.go
 }
 

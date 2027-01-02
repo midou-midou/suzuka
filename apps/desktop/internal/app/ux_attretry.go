@@ -10,6 +10,8 @@ package app
 // first, so nothing goes without the picture it was written about.
 
 import (
+	"image"
+
 	"github.com/egoist/mygo/ui"
 
 	"suzuka/apps/desktop/internal/i18n"
@@ -18,14 +20,14 @@ import (
 
 // attUploadFailed marks ph failed, with retry to upload it again; a held
 // send gives its text back to the box.
-func (a *App) attUploadFailed(key string, ph *cmpAtt, name string, parts []d1ImagePart, retry func()) {
+func (a *App) attUploadFailed(key string, ph *cmpAtt, name string, thumb image.Image, retry func()) {
 	a.showError(i18n.T("chat.uploadFailedToast", "Couldn't upload {{name}}. Click it to retry.", "name", name))
 	a.ux24Failed(key)
 	if ph == nil || !a.attHas(key, ph) {
 		return // removed meanwhile
 	}
-	if ph.thumb == nil && len(parts) > 0 && parts[0].Thumb != nil {
-		ph.thumb = ui.NewBitmap(parts[0].Thumb)
+	if ph.thumb == nil && thumb != nil {
+		ph.thumb = ui.NewBitmap(thumb)
 	}
 	ph.uploading, ph.failed = false, true
 	ph.retry = func() {

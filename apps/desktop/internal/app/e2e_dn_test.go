@@ -20,15 +20,15 @@ import (
 // artifact pins, …) in a temp file, not in the test machine's real
 // config dir, so runs stay independent. A test may still t.Setenv it.
 func init() {
-	if os.Getenv("ALMA_NATIVE_PREFS") == "" {
-		os.Setenv("ALMA_NATIVE_PREFS", filepath.Join(os.TempDir(), fmt.Sprintf("alma-e2e-prefs-%d.json", os.Getpid())))
+	if os.Getenv("SUZUKA_NATIVE_PREFS") == "" {
+		os.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(os.TempDir(), fmt.Sprintf("alma-e2e-prefs-%d.json", os.Getpid())))
 	}
 }
 
 // dnPrefsReset points the prefs at a fresh file and drops what is cached.
 func dnPrefsReset(t *testing.T) string {
 	f := filepath.Join(t.TempDir(), "ui-prefs.json")
-	t.Setenv("ALMA_NATIVE_PREFS", f)
+	t.Setenv("SUZUKA_NATIVE_PREFS", f)
 	artPrefsMu.Lock()
 	artPrefsData = nil
 	artPrefsMu.Unlock()

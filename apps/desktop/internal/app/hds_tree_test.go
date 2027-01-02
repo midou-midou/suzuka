@@ -23,7 +23,7 @@ type hdsTreeRig struct {
 
 func newHdsTreeRig(t *testing.T, dark bool) *hdsTreeRig {
 	t.Helper()
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	home := "/Users/me/code/"
 	snap := herdr.Snapshot{Workspaces: []herdr.Workspace{
 		{ID: "w1", Label: "alma", Folder: home + "alma"},

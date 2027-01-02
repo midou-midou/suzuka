@@ -71,7 +71,7 @@ func BenchmarkHdsListStill(b *testing.B) {
 
 // newHdsListBench is the agents list over raw, every workspace's shown.
 func newHdsListBench(b *testing.B, raw map[string]any) (*ui.Tester, *hdsSel) {
-	b.Setenv("ALMA_NATIVE_PREFS", filepath.Join(b.TempDir(), "ui-prefs.json"))
+	b.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(b.TempDir(), "ui-prefs.json"))
 	store := herdr.NewStore(&herdr.Backend{HostID: herdr.LocalHostID})
 	act := herdr.NewActivity(store, nil)
 	a, _ := tlApp(40, 0)

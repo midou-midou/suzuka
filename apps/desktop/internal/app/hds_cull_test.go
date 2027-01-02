@@ -29,7 +29,7 @@ type hdsCullList struct {
 func newHdsCullList(t *testing.T, panes int, margin float32) *hdsCullList {
 	// The workspace picked below is kept in the prefs: the next list would
 	// start with it, and have no rows to fade in.
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	f := herdrsynth.Feed{Panes: panes, Spaces: 6, Working: 4}
 	l := &hdsCullList{raw: hdsWire[map[string]any](f.Snapshot()), margin: margin}
 	ps := l.raw["panes"].([]any)

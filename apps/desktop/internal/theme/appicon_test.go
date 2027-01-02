@@ -13,6 +13,10 @@ func TestAlmaIconFollowsAppIcon(t *testing.T) {
 	if got := AlmaIcon(); got != AppIcon("alt1") || got == def {
 		t.Fatalf("alt1 picked: AlmaIcon is not the alt1 portrait")
 	}
+	SetAppIcon("dark")
+	if got := AlmaIcon(); got != AppIcon("dark") || got == def {
+		t.Fatalf("dark picked: AlmaIcon is not the dark portrait")
+	}
 	SetAppIcon("default")
 	if AlmaIcon() != def {
 		t.Fatal("default picked again: AlmaIcon is not the default portrait")

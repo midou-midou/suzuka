@@ -183,7 +183,6 @@ var settingsTabs = []settingsTab{
 	{"rtkSavings", "settings.rtk.title", "Token Savings", snZap},
 	{"prompts", "settings.prompts.title", "Prompts", snSparkles},
 	{"memory", "settings.memory.title", "Memory", snBrain},
-	{"activity", "", "Activity Recorder", snActivity},
 	{"computer-use", "", "Computer Use", snCpu},
 	{"appshots", "", "Appshots", snCamera},
 	{"mcp", "settings.mcp.title", "MCP Servers", snPlug},
@@ -229,7 +228,6 @@ var settingsSearchKeywords = map[string]string{
 	"token-savings":     "token savings cost cache rtk 省钱 成本 缓存",
 	"prompts":           "prompt template 提示词 模板",
 	"memory":            "memory recall embedding 记忆 召回",
-	"activity-recorder": "activity recorder screen tracking 活动 录制 屏幕",
 	"computer-use":      "computer use automation control 电脑操作 自动化",
 	"appshots":          "appshot screenshot capture 截图 快照",
 	"mcp-servers":       "mcp server tool protocol 服务器 工具",
@@ -336,7 +334,6 @@ func (a *App) openSettingsWindow() {
 			StateKey:          "settings",
 			HideWindowButtons: !mac,
 		}
-		a.gb1Pageview("/settings") // gb1_analytics.go
 		if mac {
 			opts.TrafficLightPosition = &mygo.Point{X: 20, Y: 20}
 		}
@@ -660,16 +657,6 @@ func (a *App) SettingsView(c *ui.Context) {
 			a.settingsMain(c, p)
 		})
 		a.w3SettingsChrome(c) // w3_settings.go: title band, controls, frame
-		if webBuild {
-			// A browser stacks windows in its tab, with no frame to close
-			// this one by: Esc or this button goes back to the chat.
-			g := ghostIcon{w: 28, radius: 6, icon: 14, fg: p.MutedForeground}
-			ui.Row(c).Absolute().Top((topBarH - 28) / 2).Right(sgStep12).Children(func() {
-				if g.build(c.Key("sw-web-close"), p, gwmiX, i18n.T("windowControls.close", "Close")).Clicked() {
-					a.closeSettings()
-				}
-			})
-		}
 		if !mac {
 			// Windows/Linux: one hairline inside the bounds is the frame.
 			ui.Box(c).Absolute().Left(0).Top(0).Right(0).Bottom(0).Border(1, p.Border).PassThrough()

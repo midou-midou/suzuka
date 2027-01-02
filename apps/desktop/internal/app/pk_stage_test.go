@@ -104,7 +104,7 @@ func TestPkWithTextKeepsQuoteFirst(t *testing.T) {
 
 // The chips draw over the textarea and their × takes one out.
 func TestPkChipsDrawAndRemove(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	theme.RegisterFonts()
 	a, _ := liveApp()
 	a.pkStage("t1", []bpPickEl{

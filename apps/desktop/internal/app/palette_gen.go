@@ -31,11 +31,9 @@ var paletteNav = []paletteNavItem{
 }
 
 var paletteActions = []paletteActionItem{
-	{id: "action:capture-window", labelKey: "capture.title", label: "Capture Window", keywords: []string{"capture", "screenshot", "window", "redact", "privacy", "share"}, icon: piCamera, win98: false},
 	{id: "action:new-chat", labelKey: "chat.newChat", label: "New Chat", keywords: []string{"new", "chat", "thread", "conversation", "create"}, icon: piMessageSquarePlus, win98: false},
 	{id: "action:quick-chat", labelKey: "settings.quickChat.title", label: "Quick Chat", keywords: []string{"quick", "chat", "popup", "floating"}, icon: piZap, win98: false},
 	{id: "action:gallery", labelKey: "gallery.title", label: "Gallery", keywords: []string{"gallery", "images", "pictures", "media"}, icon: piImage, win98: false},
-	{id: "action:live-coding", labelKey: "liveCoding.title", label: "Live Coding", keywords: []string{"live", "coding", "music", "strudel"}, icon: piMusic, win98: false},
 	{id: "action:time-clues", labelKey: "timeClues.title", label: "Time clues", keywords: []string{"time", "clues", "dates", "reminders", "schedule", "calendar", "day"}, icon: piCalendarClock, win98: false},
 	{id: "action:references", labelKey: "references.scratch.title", label: "References", keywords: []string{"references", "scratch", "saved", "clips", "snippets", "attach"}, icon: piPaperclip, win98: false},
 	{id: "action:prompt-apps", labelKey: "promptApps.manage", label: "Manage Prompt Apps", keywords: []string{"prompt", "apps", "manage", "library"}, icon: piLayoutGrid, win98: false},

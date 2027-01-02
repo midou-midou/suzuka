@@ -45,7 +45,7 @@ func TestSpinCost(t *testing.T) {
 	if os.Getenv("MYGO_PERF") == "" {
 		t.Skip("MYGO_PERF not set")
 	}
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	secs := 10
 	if n, _ := strconv.Atoi(os.Getenv("SP_SECS")); n > 0 {
 		secs = n

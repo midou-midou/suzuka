@@ -16,7 +16,7 @@ const paneAnimLongProse = "Windows sidebar and Lead mode panel open and close an
 
 func paneAnimAlmaApp(t *testing.T, chatWidth string, winW, winH int) (*App, *ui.Tester) {
 	t.Helper()
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 	a, ts := liveApp()
 	t.Cleanup(a.Close)
 	a.sidebarShown = true
@@ -278,7 +278,7 @@ func TestPaneChromeMidAnimationReversalAndMultiPanel(t *testing.T) {
 // Left sidebar, Lead panel, and Artifacts dock open/close animations instead
 // of un-culling and re-wrapping all items on every animation frame.
 func TestHerdrChatHoldsWidthAndKeepsCullActiveDuringPanelSlides(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
 
 	// Build a fake herdr chat backend with 40 turns (80 items) so hdcCull
 	// actively culls off-screen items.

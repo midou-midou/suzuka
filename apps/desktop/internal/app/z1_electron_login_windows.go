@@ -12,6 +12,6 @@ func z1ElectronLoginItem() bool {
 		return false
 	}
 	defer k.Close()
-	_, _, err = k.GetStringValue("com.yetone.alma")
+	_, _, err = k.GetStringValue("com.midou.suzuka")
 	return err == nil
 }

@@ -139,10 +139,6 @@ func (a *App) sideLocalCopy(sd rcSide, p string) (string, error) {
 func (a *App) rcOpenPath(p string) error { return a.sideOpenPath(a.rcSide(), p) }
 
 func (a *App) sideOpenPath(sd rcSide, p string) error {
-	if webFileUI {
-		a.webDownloadPath(sd, p)
-		return nil
-	}
 	if !sd.remote {
 		return mygo.Shell.OpenPath(p)
 	}
@@ -162,10 +158,6 @@ func (a *App) sideOpenPath(sd rcSide, p string) error {
 func (a *App) rcReveal(p string) { a.sideReveal(a.rcSide(), p) }
 
 func (a *App) sideReveal(sd rcSide, p string) {
-	if webFileUI {
-		a.webDownloadPath(sd, p)
-		return
-	}
 	if !sd.remote {
 		mygo.Shell.ShowItemInFolder(p)
 		return
@@ -214,7 +206,7 @@ func (a *App) rcAttachFile(key, path, name, mediaType string, size int64) {
 					if host == "" {
 						host = "the other computer"
 					}
-					a.showError(fmt.Sprintf("File %q exceeds 50MB limit. Update Alma on %s to send bigger files.", name, host))
+					a.showError(fmt.Sprintf("File %q exceeds 50MB limit. Update Suzuka on %s to send bigger files.", name, host))
 					return
 				}
 				a.showError(fmt.Sprintf("Failed to attach %q. Please try again.", name))

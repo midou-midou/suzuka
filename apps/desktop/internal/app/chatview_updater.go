@@ -92,7 +92,7 @@ var cvLocalPath = func() string {
 		if err != nil {
 			return ""
 		}
-		dir = filepath.Join(d, "alma")
+		dir = filepath.Join(d, "suzuka")
 	}
 	return filepath.Join(dir, "native-local-storage.json")
 }

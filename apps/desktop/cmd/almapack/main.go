@@ -60,7 +60,7 @@ func main() {
 
 func run() error {
 	p := &packer{}
-	var target, notesFile, webOnly string
+	var target, notesFile string
 	flag.StringVar(&p.repo, "repo", os.Getenv("ALMA_REPO"), "the Alma repo with bin/server.mjs and node_modules (default $ALMA_REPO, else the parent of desktop-native)")
 	flag.StringVar(&target, "target", runtime.GOOS+"/"+runtime.GOARCH, "GOOS/GOARCH to package")
 	flag.StringVar(&p.node, "node", os.Getenv("ALMA_NODE"), "the Node binary to bundle (default $ALMA_NODE, else node on PATH); its ABI is the one the native modules are built for")
@@ -74,7 +74,6 @@ func run() error {
 	flag.BoolVar(&p.installer, "installer", false, "also make the Windows installer (NSIS)")
 	flag.BoolVar(&p.selfTest, "self-test", false, "run the packaged app's --self-test afterwards (host platform only)")
 	flag.BoolVar(&p.skipFeed, "skip-feed", false, "do not write zips and feeds")
-	flag.StringVar(&webOnly, "web-only", "", "only build the Web UI (the app for browsers) into this directory (web.go)")
 	p.k2Flags()
 	p.x4Flags()
 	p.z1Flags()
@@ -115,17 +114,18 @@ func run() error {
 	if p.out, err = filepath.Abs(p.out); err != nil {
 		return err
 	}
+	if p.goos == "darwin" {
+		// Keep Spotlight from indexing build-output .app bundles and showing duplicate Suzuka entries.
+		for _, dir := range []string{filepath.Join(wt, "build"), p.out} {
+			if err := os.MkdirAll(dir, 0o755); err == nil {
+				_ = os.WriteFile(filepath.Join(dir, ".metadata_never_index"), nil, 0o644)
+			}
+		}
+	}
 	if p.version == "" {
 		if p.version, err = repoVersion(p.repo); err != nil {
 			return err
 		}
-	}
-	if webOnly != "" {
-		dir, err := filepath.Abs(expandHome(webOnly))
-		if err != nil {
-			return err
-		}
-		return buildWeb(p.wt, dir, p.version) // web.go
 	}
 	if notesFile != "" {
 		b, err := os.ReadFile(notesFile)
@@ -139,9 +139,6 @@ func run() error {
 		logf("No ALMA_MAC_SIGN_IDENTITY: signing ad hoc (runs on this Mac only; no notarization)")
 	}
 	if err := p.x4SignPrepare(); err != nil { // x4_sign.go
-		return err
-	}
-	if err := p.gb1RequireKey(); err != nil { // gb1_posthog.go
 		return err
 	}
 
@@ -296,12 +293,15 @@ func (p *packer) build() (string, error) {
 	}
 	args = append(args, p.proj)
 	logf("mygo build %s/%s", p.goos, p.goarch)
-	if err := command(p.wt, p.gb1PostHogEnv(), "go", args...); err != nil { // gb1_posthog.go: the PostHog key
+	if err := command(p.wt, nil, "go", args...); err != nil {
 		return "", err
 	}
 	dir := filepath.Join(appOut, p.goos+"-"+p.goarch)
 	if p.goos == "darwin" {
-		app := filepath.Join(dir, "Alma.app")
+		app := filepath.Join(dir, "Suzuka.app")
+		if !exists(app) {
+			app = filepath.Join(dir, "Suzuka.app")
+		}
 		if !exists(app) {
 			return "", fmt.Errorf("mygo made no %s", app)
 		}
@@ -314,11 +314,14 @@ func (p *packer) build() (string, error) {
 func (p *packer) exeIn(app string) string {
 	switch p.goos {
 	case "darwin":
-		return filepath.Join(app, "Contents", "MacOS", "Alma")
+		if p := filepath.Join(app, "Contents", "MacOS", "Suzuka"); exists(p) {
+			return p
+		}
+		return filepath.Join(app, "Contents", "MacOS", "Suzuka")
 	case "windows":
-		return filepath.Join(app, "Alma.exe")
+		return filepath.Join(app, "Suzuka.exe")
 	}
-	return filepath.Join(app, "alma")
+	return filepath.Join(app, "suzuka")
 }
 
 func (p *packer) runSelfTest(app string) error {
@@ -335,7 +338,7 @@ func (p *packer) runSelfTest(app string) error {
 	logf("%s --self-test (sandbox %s)", exe, sandbox)
 	cmd := exec.Command(exe, "--self-test")
 	cmd.Env = append(os.Environ(), "ALMA_SELFTEST_DATA_DIR="+sandbox, "ALMA_SELFTEST_REPORT="+filepath.Join(sandbox, "report.json"),
-		"HOME="+filepath.Join(sandbox, "home"), "ALMA_PORT=", "ALMA_SERVER_CMD=", "ALMA_DATA_DIR=")
+		"HOME="+filepath.Join(sandbox, "home"), "SUZUKA_PORT=", "ALMA_SERVER_CMD=", "SUZUKA_DATA_DIR=")
 	os.MkdirAll(filepath.Join(sandbox, "home"), 0o755)
 	cmd.Stdout, cmd.Stderr = os.Stdout, os.Stderr
 	err = cmd.Run()

@@ -281,7 +281,7 @@ func TestUx34TwoSideChatsAtOnce(t *testing.T) {
 // The strip switches, closes and lists side chats ($ALMA_FEAT_SHOTS saves
 // the whole window in both looks and every language).
 func TestUx34TabStrip(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	prev := i18n.Language()
 	defer i18n.SetLanguage(prev)
 	for _, lang := range []string{"en", "zh", "ja", "ru"} {

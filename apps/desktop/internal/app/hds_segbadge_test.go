@@ -21,7 +21,7 @@ func TestHdsSegmentBadgeStaysInItsTab(t *testing.T) {
 	for _, sw := range []float32{240, 260, 300, 360} {
 		for _, k := range []int{1, 12, -1, -12} { // negative: the tabs hug their words
 			n, hug := max(k, -k), k < 0
-			t.Setenv("ALMA_NATIVE_PREFS", t.TempDir()+"/ui-prefs.json")
+			t.Setenv("SUZUKA_NATIVE_PREFS", t.TempDir()+"/ui-prefs.json")
 			a := New()
 			a.hds.reg = herdr.NewRegistry("http://127.0.0.1:1", hdmRemote(), hdsPrefs{})
 			tt := ui.NewTester(func(c *ui.Context) {

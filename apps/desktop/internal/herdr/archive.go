@@ -86,7 +86,7 @@ func archiveErr(r Response) error {
 		return &AgentError{msg}
 	}
 	if r.Status == 404 && r.JSON == nil {
-		return &AgentError{"Update Alma on that computer to archive chats."}
+		return &AgentError{"Update Suzuka on that computer to archive chats."}
 	}
 	if !r.OK {
 		return &AgentError{fmt.Sprintf("The computer answered with HTTP %d.", r.Status)}
@@ -198,7 +198,7 @@ func (s *Store) DeletePane(ctx context.Context, paneID string, record bool) erro
 		return err
 	}
 	if r.Status == 404 && r.JSON == nil {
-		return &AgentError{"Update Alma on that computer to delete chats."}
+		return &AgentError{"Update Suzuka on that computer to delete chats."}
 	}
 	if err := archiveErr(r); err != nil {
 		return err

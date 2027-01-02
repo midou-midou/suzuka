@@ -40,7 +40,7 @@ func featShot(t *testing.T, tt *ui.Tester, name string) {
 // feature, and the row counts it ($ALMA_FEAT_SHOTS saves the window in each
 // language, for design review).
 func TestFeaturesRowHidesAFeature(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	t.Cleanup(func() { delete(sAdvOpen, "features") }) // the open row pushes the ones below it out of later tests' windows
 	prev := i18n.Language()
 	defer i18n.SetLanguage(prev)

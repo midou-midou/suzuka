@@ -23,7 +23,7 @@ import (
 
 // RemoteLocalNetworkError: macOS denies Alma the local network, so no LAN
 // road can answer.
-const RemoteLocalNetworkError = "macOS is keeping Alma off the local network. Turn Alma on in System Settings → Privacy & Security → Local Network, then try again."
+const RemoteLocalNetworkError = "macOS is keeping Suzuka off the local network. Turn Suzuka on in System Settings → Privacy & Security → Local Network, then try again."
 
 // RemoteProbeWhy is the direct checks' failure, per address.
 type RemoteProbeWhy struct {

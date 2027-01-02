@@ -915,7 +915,7 @@ func (s *Store) RestartAgent(p Pane, thenPrompt string) {
 		e := jobj(jobj(r.JSON)["error"])
 		switch {
 		case r.Status == 404:
-			s.failRestart(id, "Update Alma on that computer to restart "+name+" from here.")
+			s.failRestart(id, "Update Suzuka on that computer to restart "+name+" from here.")
 		case e != nil:
 			code, _ := e["code"].(string)
 			msg, _ := e["message"].(string)
@@ -981,7 +981,7 @@ func (s *Store) SetPermissionMode(p Pane, mode string) {
 		e := jobj(jobj(r.JSON)["error"])
 		switch {
 		case r.Status == 404:
-			s.failRestart(id, "Update Alma on that computer to switch "+name+"'s permission mode from here.")
+			s.failRestart(id, "Update Suzuka on that computer to switch "+name+"'s permission mode from here.")
 		case e != nil:
 			code, _ := e["code"].(string)
 			msg, _ := e["message"].(string)
@@ -2277,7 +2277,7 @@ func (s *Store) SetWorktree(ctx context.Context, id string, on *bool, base *stri
 		if msg := jstr(jobj(jobj(r.JSON)["error"]), "message"); msg != "" {
 			err = &AgentError{msg}
 		} else if r.Status == 404 {
-			err = &AgentError{"Update Alma on that computer to give chats a worktree."}
+			err = &AgentError{"Update Suzuka on that computer to give chats a worktree."}
 		} else {
 			err = &AgentError{fmt.Sprintf("The computer answered with HTTP %d.", r.Status)}
 		}
@@ -2311,7 +2311,7 @@ func (s *Store) SetWorkspaceDirs(ctx context.Context, id string, dirs []string) 
 			return nil, &AgentError{msg}
 		}
 		if r.Status == 404 {
-			return nil, &AgentError{"Update Alma on that computer to give a workspace more folders."}
+			return nil, &AgentError{"Update Suzuka on that computer to give a workspace more folders."}
 		}
 		return nil, &AgentError{fmt.Sprintf("The computer answered with HTTP %d.", r.Status)}
 	}
@@ -2357,7 +2357,7 @@ func (s *Store) Upload(ctx context.Context, data []byte, mimeType, name string) 
 		return p, nil
 	}
 	if r.Status == 415 && name != "" {
-		return "", &AgentError{"Update Alma on that computer to send files."}
+		return "", &AgentError{"Update Suzuka on that computer to send files."}
 	}
 	if e, ok := j["error"].(string); ok {
 		return "", &AgentError{e}

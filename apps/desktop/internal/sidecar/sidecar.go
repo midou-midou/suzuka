@@ -23,7 +23,7 @@ import (
 	"time"
 )
 
-const DefaultPort = 23001
+const DefaultPort = 23015
 
 // Server is a running backend.
 type Server struct {
@@ -61,34 +61,34 @@ func Healthy(ctx context.Context, base string) bool {
 	return resp.StatusCode == http.StatusOK
 }
 
-// Port returns the port to use: ALMA_PORT, or the default.
+// Port returns the port to use: SUZUKA_PORT, or the default.
 func Port() int {
-	if p, err := strconv.Atoi(os.Getenv("ALMA_PORT")); err == nil && p > 0 && p < 65536 {
+	if p, err := strconv.Atoi(os.Getenv("SUZUKA_PORT")); err == nil && p > 0 && p < 65536 {
 		return p
 	}
 	return DefaultPort
 }
 
 // DataDir is where the Electron app keeps its data, so the native app and
-// the Electron app open the same chats: ALMA_DATA_DIR if set; on Linux,
+// the Electron app open the same chats: SUZUKA_DATA_DIR if set; on Linux,
 // Electron's userData ($XDG_CONFIG_HOME/alma), which differs from the
 // headless server's XDG_DATA_HOME default. Elsewhere the server's default
 // already matches ("" = let it decide).
 func DataDir() string {
-	if v := os.Getenv("ALMA_DATA_DIR"); v != "" {
+	if v := os.Getenv("SUZUKA_DATA_DIR"); v != "" {
 		return v
 	}
 	if runtime.GOOS != "linux" {
 		return ""
 	}
 	if x := os.Getenv("XDG_CONFIG_HOME"); x != "" {
-		return filepath.Join(x, "alma")
+		return filepath.Join(x, "suzuka")
 	}
 	home, err := os.UserHomeDir()
 	if err != nil {
 		return ""
 	}
-	return filepath.Join(home, ".config", "alma")
+	return filepath.Join(home, ".config", "suzuka")
 }
 
 // Start attaches to a healthy backend or starts one, waiting until it
@@ -167,11 +167,11 @@ func sidecarEnv(base []string) []string {
 func command(l *Launch, port int, opts Options) *exec.Cmd {
 	cmd := exec.Command(l.Name, l.Args...)
 	cmd.Dir = workDir()
-	cmd.Env = append(append(sidecarEnv(os.Environ()), l.Env...), "ALMA_PORT="+strconv.Itoa(port))
+	cmd.Env = append(append(sidecarEnv(os.Environ()), l.Env...), "SUZUKA_PORT="+strconv.Itoa(port))
 	if d := opts.DataDir; d != "" {
-		cmd.Env = append(cmd.Env, "ALMA_DATA_DIR="+d)
+		cmd.Env = append(cmd.Env, "SUZUKA_DATA_DIR="+d)
 	} else if d := DataDir(); d != "" {
-		cmd.Env = append(cmd.Env, "ALMA_DATA_DIR="+d)
+		cmd.Env = append(cmd.Env, "SUZUKA_DATA_DIR="+d)
 	}
 	cmd.Env = append(cmd.Env, opts.Env...)
 	// The app answers tool approvals itself (security.autoApproveToolRequests

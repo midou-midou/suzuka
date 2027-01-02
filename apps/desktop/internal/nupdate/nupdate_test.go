@@ -157,7 +157,7 @@ func fakeApp(t *testing.T, dir, version string) (string, string) {
 		plist := fmt.Sprintf(`<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>CFBundleIdentifier</key><string>com.yetone.alma.native.test</string>
+<key>CFBundleIdentifier</key><string>com.midou.suzuka.native.test</string>
 <key>CFBundleExecutable</key><string>Alma</string>
 <key>CFBundleShortVersionString</key><string>%s</string>
 </dict></plist>

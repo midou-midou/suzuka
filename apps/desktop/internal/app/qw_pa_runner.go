@@ -118,7 +118,7 @@ func (a *App) qwPaCreateRunner(app *api.QwPaApp) {
 	child.plp.off = true // it has no dock (plp_panel.go)
 	r := &qwPaRunner{main: a, child: child, id: app.ID, app: app, pics: map[string]*qwPaPic{}}
 	opts := mygo.WindowOptions{
-		Title:             c2PaRunnerTitle(app), // c2_pa.go: "emoji name - Alma"
+		Title:             c2PaRunnerTitle(app), // c2_pa.go: "emoji name - Suzuka"
 		Width:             w,
 		Height:            h,
 		MinWidth:          qwPaRunMinW,
@@ -169,7 +169,6 @@ func (r *qwPaRunner) initValues() {
 		return
 	}
 	r.inited = true
-	r.gb1Opened() // gb1_analytics.go: prompt_app_runner_opened
 	r.strs, r.checks, r.files = map[string]*string{}, map[string]bool{}, map[string][]qwPaUpFile{}
 	for _, ph := range r.app.Placeholders {
 		switch ph.Type {
@@ -355,7 +354,6 @@ func (r *qwPaRunner) generate() {
 	if cl == nil || r.busy || !r.valid() {
 		return
 	}
-	r.gb1Track("prompt_app_generate_clicked") // gb1_analytics.go
 	r.err, r.busy, r.sawGen, r.retry = "", true, false, 0
 	values := r.inputValues()
 	var atts []map[string]any
@@ -719,7 +717,7 @@ func (r *qwPaRunner) titleBar(c *ui.Context, p *theme.Palette) {
 		ui.Row(c).Gap(8.125).AlignItems(ui.Center).MinWidth(0).Shrink(1).Children(func() {
 			polTwemoji(c, qwPaIcon(r.app.Icon), 14.625) // Twemoji (pol_twemoji.go)
 			ui.Text(c, r.app.Name).FontSize(textSm).FontWeight(500).LineHeight(lhSm).LetterSpacing(-0.025 * textSm).TextColor(p.Foreground.Alpha(0.8)).MaxLines(1).Ellipsis("…").Shrink(1)
-			ui.Text(c, "Alma").FontSize(textXs).FontWeight(300).LineHeight(lhXs).TextColor(p.MutedForeground.Alpha(0.6))
+			ui.Text(c, "Suzuka").FontSize(textXs).FontWeight(300).LineHeight(lhXs).TextColor(p.MutedForeground.Alpha(0.6))
 		})
 		b := ui.ButtonBase(c.Key("x")).Size(22.75, 22.75).Radius(swCardRadius).Justify(ui.Center).AlignItems(ui.Center).Label(i18n.T("common.close", "Close"))
 		fg := p.MutedForeground.Alpha(0.6)

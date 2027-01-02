@@ -138,7 +138,7 @@ func TestE2EQwNtReply(t *testing.T) {
 	qwE2EWaitReply(t, a, p, tt)
 	p.until(t, "notification", 10*time.Second, tt, func() bool { return qwNtTop() != nil })
 	n := qwNtTop().n
-	if !strings.HasPrefix(n.Message, "Hello from **native** Alma.") || strings.Contains(n.Message, "one") || n.CTA != "Open conversation" {
+	if !strings.HasPrefix(n.Message, "Hello from native Alma.") || strings.Contains(n.Message, "one") || n.CTA != "Open conversation" {
 		t.Errorf("reply notification = %+v", n)
 	}
 	t.Logf("title %q message %q", n.Title, n.Message)

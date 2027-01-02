@@ -22,7 +22,7 @@ func (a *App) mrTailnetAddrField(c *ui.Context, p *theme.Palette) {
 		sLabel(c, p, T("settings.mobileRelay.tailnetAddress", "Virtual network address"))
 		s.netSInput(c, p, mrTailnetAddrPath, T("settings.mobileRelay.tailnetAddressPlaceholder", "e.g. 100.101.7.3"), false, true).
 			Radius(radiusMd) // as the other fields of the page
-		ui.Text(c, T("settings.mobileRelay.tailnetAddressHint", "This computer's address on Tailscale, EasyTier, ZeroTier or WireGuard. Alma finds most of them by itself. Fill it in only when it can't, for example when Tailscale runs inside Loon or Surge.")).
+		ui.Text(c, T("settings.mobileRelay.tailnetAddressHint", "This computer's address on Tailscale, EasyTier, ZeroTier or WireGuard. Suzuka finds most of them by itself. Fill it in only when it can't, for example when Tailscale runs inside Loon or Surge.")).
 			FontSize(textXs).LineHeight(lhXs).TextColor(p.MutedForeground).TextAlign(ui.Start)
 	})
 }

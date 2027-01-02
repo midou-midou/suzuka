@@ -202,7 +202,7 @@ type hdtLayoutHarness struct {
 
 func newHdtLayoutHarness(t *testing.T, winW int, h *hdtLayoutHost, sbShown bool, sbW float32) *hdtLayoutHarness {
 	t.Helper()
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	fake := hdtLayoutFakeServer(t, h)
 	env := &hdtLayoutHarness{a: New(), h: h}
 	env.a.post = func(fn func()) {

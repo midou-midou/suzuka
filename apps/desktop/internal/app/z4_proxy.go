@@ -677,7 +677,7 @@ func z4ForwardErr(u *url.URL, set herdr.RemoteProxySettings, err error) string {
 	if u != nil {
 		host = u.Host
 	}
-	msg := "Alma could not load " + host
+	msg := "Suzuka could not load " + host
 	if set.Enabled && set.Type != "system" && set.Host != "" {
 		msg += " through the proxy " + net.JoinHostPort(set.Host, strconv.Itoa(set.Port))
 	}

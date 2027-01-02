@@ -210,13 +210,13 @@ func (a *App) hdcChatView(c *ui.Context, p *theme.Palette, s *hdcState, ps *hdcP
 	if phase.Kind == "unavailable" {
 		switch {
 		case phase.Code == "transcript_not_found" && agentHasWorked:
-			unavailable = i18n.T("herdr.chat.transcriptMissing", "Alma can't find this session's transcript on this computer, so the chat can't show it. It keeps looking; until then the screen view shows the conversation. (A Claude running over SSH or in a container keeps its transcript elsewhere.)")
+			unavailable = i18n.T("herdr.chat.transcriptMissing", "Suzuka can't find this session's transcript on this computer, so the chat can't show it. It keeps looking; until then the screen view shows the conversation. (A Claude running over SSH or in a container keeps its transcript elsewhere.)")
 		case phase.Code == "transcript_not_found":
 			unavailable = i18n.T("herdr.chat.noTranscriptYet", "The agent hasn't written anything in this session yet.")
 		case phase.Code == "remote_unavailable":
-			unavailable = i18n.T("herdr.chat.remoteUnavailable", "Alma can't read {{name}}'s chat on the computer it runs on. Use the screen view instead.", "name", agent)
+			unavailable = i18n.T("herdr.chat.remoteUnavailable", "Suzuka can't read {{name}}'s chat on the computer it runs on. Use the screen view instead.", "name", agent)
 		case phase.Code == "no_agent_session" && pane.OpensAsChat() && agentHasWorked && pane.Agent == "claude":
-			unavailable = i18n.T("herdr.chat.sessionUnknown", "Alma can't tell which Claude session this pane is in yet, so the chat can't show it. It keeps looking; until then the screen view shows the conversation.")
+			unavailable = i18n.T("herdr.chat.sessionUnknown", "Suzuka can't tell which Claude session this pane is in yet, so the chat can't show it. It keeps looking; until then the screen view shows the conversation.")
 		// It has been talking (or there is a session it could be): say why
 		// Alma can't tell which, rather than "nothing written yet".
 		case phase.Code == "no_agent_session" && pane.OpensAsChat() && (agentHasWorked || phase.Miss != nil && phase.Miss.Thread != ""):
@@ -227,12 +227,12 @@ func (a *App) hdcChatView(c *ui.Context, p *theme.Palette, s *hdcState, ps *hdcP
 				if len(thread) > 8 {
 					thread = thread[:8]
 				}
-				unavailable = i18n.T("herdr.chat.sessionShared", "Another {{name}} tab in this folder, {{panes}}, could have started the same session ({{thread}}), so Alma won't guess which pane it belongs to. Send a message in this pane, or close the other tab, and Alma will pick up the session that answers.",
+				unavailable = i18n.T("herdr.chat.sessionShared", "Another {{name}} tab in this folder, {{panes}}, could have started the same session ({{thread}}), so Suzuka won't guess which pane it belongs to. Send a message in this pane, or close the other tab, and Suzuka will pick up the session that answers.",
 					"name", agent, "panes", strings.Join(miss.Rivals, ", "), "thread", thread)
 			case miss != nil:
 				unavailable = i18n.T("herdr.chat.sessionNotStarted", "No {{name}} session in this folder has started since this pane opened.", "name", agent)
 			default:
-				unavailable = i18n.T("herdr.chat.sessionUnknownAgent", "Alma can't tell which {{name}} session this pane is in yet.", "name", agent)
+				unavailable = i18n.T("herdr.chat.sessionUnknownAgent", "Suzuka can't tell which {{name}} session this pane is in yet.", "name", agent)
 			}
 			unavailableDetail = i18n.T("herdr.chat.sessionPane", "Pane {{pane}}", "pane", pane.ID)
 			if miss != nil {
@@ -244,7 +244,7 @@ func (a *App) hdcChatView(c *ui.Context, p *theme.Palette, s *hdcState, ps *hdcP
 		case phase.Code == "no_agent_session" && pane.OpensAsChat():
 			unavailable = i18n.T("herdr.chat.noTranscriptYet", "The agent hasn't written anything in this session yet.")
 		case phase.Code == "unsupported_agent":
-			unavailable = i18n.T("herdr.chat.unsupportedAgent", "Update Alma on your computer to read {{name}}'s chats here. Use the screen view until then.", "name", agent)
+			unavailable = i18n.T("herdr.chat.unsupportedAgent", "Update Suzuka on your computer to read {{name}}'s chats here. Use the screen view until then.", "name", agent)
 		default:
 			unavailable = i18n.T("herdr.chat.noTranscript", "This pane's agent doesn't share a transcript. Use the screen view instead.")
 		}

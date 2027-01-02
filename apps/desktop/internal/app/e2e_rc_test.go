@@ -103,7 +103,7 @@ func TestE2ERcRemoteChat(t *testing.T) {
 		llmHost, _ = os.Hostname()
 	}
 	ctx := context.Background()
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	local := api.NewClient(base)
 	if err := local.UpdateSettings(ctx, map[string]any{
 		"onboarding": map[string]any{"dismissed": true, "permissionsDismissed": true},

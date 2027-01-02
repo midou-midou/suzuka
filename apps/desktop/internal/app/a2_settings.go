@@ -300,7 +300,7 @@ func a2Reconnect(ctx context.Context, run func()) {
 func init() {
 	for from, to := range map[string]string{
 		"projects": "workspace", "image-generation": "imageGen", "token-savings": "rtkSavings",
-		"activity-recorder": "activity", "mcp-servers": "mcp", "speech": "whisper",
+		"mcp-servers": "mcp", "speech": "whisper",
 		"web-search": "websearch", "chrome-relay": "chromeRelay",
 		"remote-access": "mobileRelay", "user-interface": "ui", "color-scheme": "themeConfig",
 	} {
@@ -315,7 +315,7 @@ func init() {
 // applyDefaultsAndNormalize's true defaults the General page reads with
 // `!== false` (or merges in): a profile that never stored them shows on.
 func init() {
-	for _, k := range []string{"general.quickChatInjectScreenContext", "general.analyticsEnabled", "security.autoApproveToolRequests"} {
+	for _, k := range []string{"general.quickChatInjectScreenContext", "security.autoApproveToolRequests"} {
 		if _, ok := settingsDefaults[k]; !ok {
 			settingsDefaults[k] = true
 		}

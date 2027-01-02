@@ -202,9 +202,9 @@ func x4SignToolArgs(windows bool, hash, cert, password, in, out string) []string
 		args = append(args, "-h", hash)
 	}
 	if windows {
-		args = append(args, "/d", "Alma")
+		args = append(args, "/d", "Suzuka")
 	} else {
-		args = append(args, "-n", "Alma")
+		args = append(args, "-n", "Suzuka")
 	}
 	if nest {
 		if windows {
@@ -277,9 +277,9 @@ func (p *packer) x4PrintSignPlan() {
 			id = "<ALMA_MAC_SIGN_IDENTITY: unset>"
 		}
 		ent := filepath.Join(p.wt, "packaging", "entitlements.mac.plist")
-		app = filepath.Join(app, "Alma.app")
+		app = filepath.Join(app, "Suzuka.app")
 		add("security find-identity -v -p codesigning   # must list %q", id)
-		add("codesign --force --sign %q --options runtime --timestamp --entitlements %s <each Mach-O file and code bundle in Alma.app/Contents/Resources, innermost first>", id, ent)
+		add("codesign --force --sign %q --options runtime --timestamp --entitlements %s <each Mach-O file and code bundle in Suzuka.app/Contents/Resources, innermost first>", id, ent)
 		add("codesign --force --deep --sign %q --options runtime --timestamp --entitlements %s %s", id, ent, app)
 		add("codesign --verify --deep --strict --verbose=2 %s", app)
 		creds := "<notary credentials: unset>"
@@ -294,7 +294,7 @@ func (p *packer) x4PrintSignPlan() {
 		}
 	case "windows":
 		if sc := os.Getenv("ALMA_WIN_SIGN_COMMAND"); sc != "" {
-			add("ALMA_WIN_SIGN_COMMAND (not shown) for each of Alma.exe, the installer and its uninstaller, and the bundled Node, %s", p.fa6SignPlan())
+			add("ALMA_WIN_SIGN_COMMAND (not shown) for each of Suzuka.exe, the installer and its uninstaller, and the bundled Node, %s", p.fa6SignPlan())
 			break
 		}
 		cert := "<WIN_CSC_LINK/CSC_LINK: unset>"
@@ -305,7 +305,7 @@ func (p *packer) x4PrintSignPlan() {
 		if firstEnv("WIN_CSC_KEY_PASSWORD", "CSC_KEY_PASSWORD") != "" {
 			password = "<redacted>"
 		}
-		files := []string{p.fa6SignPlan(), filepath.Join(app, "Alma.exe")} // fa6_win.go: the bundled Node first
+		files := []string{p.fa6SignPlan(), filepath.Join(app, "Suzuka.exe")} // fa6_win.go: the bundled Node first
 		if p.installer {
 			files = append(files, "<the uninstaller, as makensis writes it>", "<the NSIS installer>")
 		}

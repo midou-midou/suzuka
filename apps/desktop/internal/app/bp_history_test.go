@@ -44,7 +44,7 @@ func TestBpHistoryMatch(t *testing.T) {
 }
 
 func TestBpHistoryNote(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", t.TempDir()+"/prefs.json")
+	t.Setenv("SUZUKA_NATIVE_PREFS", t.TempDir()+"/prefs.json")
 	h := &bpHistoryState{loaded: true}
 	now := time.Unix(1000, 0)
 	h.note("https://a.example/", "", now)

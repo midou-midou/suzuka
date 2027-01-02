@@ -69,25 +69,25 @@ sandbox() {
 	local h=$1
 	mkdir -p "$h"/{.config,.cache,.local/share,data,tmp}
 	export HOME=$h XDG_CONFIG_HOME=$h/.config XDG_CACHE_HOME=$h/.cache XDG_DATA_HOME=$h/.local/share
-	export ALMA_PORT=$sport ALMA_DATA_DIR=$h/data Z1_SERVER_LOG=$h/server.log
-	export Z1_USERDATA=$h/.config/alma Z1_LOG=$h/old.log TMPDIR=$h/tmp
+	export SUZUKA_PORT=$sport SUZUKA_DATA_DIR=$h/data Z1_SERVER_LOG=$h/server.log
+	export Z1_USERDATA=$h/.config/suzuka Z1_LOG=$h/old.log TMPDIR=$h/tmp
 }
 check_import() { # home
 	local h=$1
-	waitfor 30 'import marker' test -f "$h/.config/alma-native/electron-imported"
+	waitfor 30 'import marker' test -f "$h/.config/suzuka-native/electron-imported"
 	python3 - "$h" <<'EOF'
 import json, sys
 h = sys.argv[1]
 ws = json.load(open(f'{h}/.config/Alma/window-state.json'))['main']
 assert (ws['x'], ws['y'], ws['width'], ws['height']) == (77, 55, 1311, 822), ws
-p = json.load(open(f'{h}/.config/alma-native/ui-prefs.json', encoding='utf-8'))
+p = json.load(open(f'{h}/.config/suzuka-native/ui-prefs.json', encoding='utf-8'))
 assert p.get('alma.unreadThreadIds') == ['z1-a', 'z1-b'], p
 assert p.get('草稿') == '你好', p
 assert open(f'{h}/data/native-crew-panel-width.json').read() == '431'
 assert '0.4.1' in open(f'{h}/data/native-local-storage.json').read()
 print('ok: imported: window state', ws, '; localStorage, panel width, skipped version')
 EOF
-	[ ! -e "$h/.cache/alma-updater" ] || fail 'the alma-updater cache is left'
+	[ ! -e "$h/.cache/suzuka-updater" ] || fail 'the alma-updater cache is left'
 	ok 'alma-updater cache removed'
 }
 check_native() {
@@ -144,7 +144,7 @@ echo
 (
 	sandbox /work/home2
 	export PATH="$t/stub:$PATH" Z1_PKEXEC_LOG=$t/pkexec.log
-	DIAG='cat "$Z1_LOG" "$HOME/old.out" "$Z1_PKEXEC_LOG"; rpm -q alma; ls -la /opt/Alma /opt/alma /usr/bin/alma; ls -laR "$HOME/.cache/alma-updater" 2>/dev/null; cat "$HOME/.config/alma/logs/"* 2>/dev/null | tail -40'
+	DIAG='cat "$Z1_LOG" "$HOME/old.out" "$Z1_PKEXEC_LOG"; rpm -q alma; ls -la /opt/Alma /opt/alma /usr/bin/alma; ls -laR "$HOME/.cache/suzuka-updater" 2>/dev/null; cat "$HOME/.config/suzuka/logs/"* 2>/dev/null | tail -40'
 	Z1_SEED=1 Z1_INSTALL=now /usr/bin/alma --no-sandbox --disable-gpu >"$HOME/old.out" 2>&1 &
 	waitfor 600 'the old app downloads and installs' logsays 'quitAndInstall\|FAIL' "$Z1_LOG"
 	logsays FAIL "$Z1_LOG" && fail 'the old app'

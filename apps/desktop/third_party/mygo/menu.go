@@ -107,7 +107,10 @@ type MenuItem struct {
 	ToolTip string
 	// Icon is an image shown beside the label (see NewMenuIcon), nil for
 	// none.
-	Icon    *MenuIcon
+	Icon *MenuIcon
+	// Symbol is a macOS SF Symbol name shown beside the label when Icon is
+	// nil (ignored on other platforms).
+	Symbol  string
 	Submenu []*MenuItem
 	// Click is called on the main thread when the item is chosen. On Linux
 	// and Windows, win is the window whose menu bar or context menu was
@@ -305,6 +308,9 @@ func (it *MenuItem) SetAccelerator(acc string) { it.update(func() { it.Accelerat
 
 // SetIcon replaces the image beside the label; nil removes it.
 func (it *MenuItem) SetIcon(icon *MenuIcon) { it.update(func() { it.Icon = icon }) }
+
+// SetSymbol replaces the macOS SF Symbol beside the label; "" removes it.
+func (it *MenuItem) SetSymbol(symbol string) { it.update(func() { it.Symbol = symbol }) }
 
 func (it *MenuItem) get(fn func() bool) bool {
 	menuMu.Lock()
@@ -532,6 +538,7 @@ func (it *MenuItem) snapshotLocked() *platform.MenuItem {
 		Visible:     !it.Hidden,
 		Checked:     it.Checked,
 		ToolTip:     it.ToolTip,
+		Symbol:      it.Symbol,
 	}
 	if it.Icon != nil {
 		p.Icon = it.Icon.p

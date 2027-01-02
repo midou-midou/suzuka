@@ -235,7 +235,7 @@ func (b *ChatBackend) Upload(ctx context.Context, data []byte, mimeType, name st
 		return p, nil
 	}
 	if r.Status == 415 && name != "" {
-		return "", &ChatAgentError{Msg: "Update Alma on that computer to send files."}
+		return "", &ChatAgentError{Msg: "Update Suzuka on that computer to send files."}
 	}
 	if s, ok := chatJmap(r.JSON)["error"].(string); ok {
 		return "", &ChatAgentError{Msg: s}
@@ -257,7 +257,7 @@ func (b *ChatBackend) RestartAgent(ctx context.Context, paneID, thenPrompt, name
 		return "", true
 	}
 	if r.Status == 404 {
-		return "Update Alma on that computer to restart " + name + " from here.", false
+		return "Update Suzuka on that computer to restart " + name + " from here.", false
 	}
 	if e := chatJmap(chatJmap(r.JSON)["error"]); e != nil {
 		code, _ := e["code"].(string)

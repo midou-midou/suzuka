@@ -10,7 +10,7 @@ import (
 // making it first when nothing was logged yet.
 func TestSettingsOpenLogFolder(t *testing.T) {
 	data := t.TempDir()
-	t.Setenv("ALMA_DATA_DIR", data)
+	t.Setenv("SUZUKA_DATA_DIR", data)
 	sAdvOpen = map[string]bool{}
 	t.Cleanup(func() { sAdvOpen = map[string]bool{} })
 	var opened []string

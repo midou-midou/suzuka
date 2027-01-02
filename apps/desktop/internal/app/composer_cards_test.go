@@ -15,8 +15,8 @@ import (
 // Aspect ratio.
 func cmpCardsSeed(t *testing.T) (*App, *ui.Tester, map[string]ui.Rect, func(time.Duration)) {
 	t.Helper()
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
-	t.Setenv("ALMA_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "prefs.json"))
+	t.Setenv("SUZUKA_DATA_DIR", t.TempDir())
 	t.Cleanup(cmpPrefsW.wg.Wait)
 	a, ts := liveApp()
 	a.post = func(func()) {}

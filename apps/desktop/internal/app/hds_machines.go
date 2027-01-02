@@ -265,12 +265,12 @@ func (a *App) hdmAddFailed(target string, err error) {
 	var e *herdr.MachineError
 	if errors.As(err, &e) && e.Code == "hc_missing" {
 		m.addInstall, m.addUpdate = target, false
-		m.addNote = i18n.T("herdr.add.needsCore", "Herdr Core isn't on {{name}} yet. Alma can install it there.", "name", target)
+		m.addNote = i18n.T("herdr.add.needsCore", "Herdr Core isn't on {{name}} yet. Suzuka can install it there.", "name", target)
 		return
 	}
 	if e != nil && e.Code == "incompatible" {
 		m.addInstall, m.addUpdate = target, true
-		m.addNote = i18n.T("herdr.add.oldCore", "Herdr Core on {{name}} is too old. Alma can update it there.", "name", target)
+		m.addNote = i18n.T("herdr.add.oldCore", "Herdr Core on {{name}} is too old. Suzuka can update it there.", "name", target)
 		return
 	}
 	m.addErr = hdsMachineErrText(target, err)

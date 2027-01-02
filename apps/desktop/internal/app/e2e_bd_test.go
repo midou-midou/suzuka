@@ -314,7 +314,7 @@ func bdE2E(t *testing.T, dark bool) {
 	if dark {
 		scheme = "dark"
 	}
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	llm := fakeLLM(t) // the dock runs a card in an Alma chat
 	// One per run: the server keeps the first run's provider, whose fake LLM has gone.
 	prov := "fake" + scheme

@@ -116,7 +116,7 @@ func TestHdsModeChoice(t *testing.T) {
 // nothing to switch to, so no toggle.
 func TestHdsHerdrOnlyToggle(t *testing.T) {
 	hdsNoOtherComputer(t)
-	t.Setenv("ALMA_NATIVE_PREFS", t.TempDir()+"/ui-prefs.json")
+	t.Setenv("SUZUKA_NATIVE_PREFS", t.TempDir()+"/ui-prefs.json")
 	a := New()
 	defer a.Close()
 	a.hds.reg = herdr.NewRegistry("http://127.0.0.1:1", hdmRemote(), hdsPrefs{})
@@ -151,7 +151,7 @@ func TestHdsHerdrOnlyToggle(t *testing.T) {
 // and ⌘⇧A goes from Remote Desktop to Herdr and otherwise stays.
 func TestHdsHerdrOnlyRoutes(t *testing.T) {
 	hdsNoOtherComputer(t)
-	t.Setenv("ALMA_NATIVE_PREFS", t.TempDir()+"/ui-prefs.json")
+	t.Setenv("SUZUKA_NATIVE_PREFS", t.TempDir()+"/ui-prefs.json")
 	a := New()
 	defer a.Close()
 	a.hds.reg = herdr.NewRegistry("http://127.0.0.1:1", hdmRemote(), hdsPrefs{})
@@ -205,7 +205,7 @@ func TestHdsHerdrOnlyRoutes(t *testing.T) {
 // the toggle's tooltip saying the keys it is set to (Discord: humorce).
 func TestHdsSwitchKeysFromAField(t *testing.T) {
 	hdsNoOtherComputer(t)
-	t.Setenv("ALMA_NATIVE_PREFS", t.TempDir()+"/ui-prefs.json")
+	t.Setenv("SUZUKA_NATIVE_PREFS", t.TempDir()+"/ui-prefs.json")
 	a := New()
 	defer a.Close()
 	a.hds.reg = herdr.NewRegistry("http://127.0.0.1:1", hdmRemote(), hdsPrefs{})
@@ -259,7 +259,7 @@ func TestHdsSwitchKeysFromAField(t *testing.T) {
 // took the button away with Alma's sidebar (Discord: Ray).
 func TestHdsHerdrOnlySettingsButton(t *testing.T) {
 	hdsNoOtherComputer(t)
-	t.Setenv("ALMA_NATIVE_PREFS", t.TempDir()+"/ui-prefs.json")
+	t.Setenv("SUZUKA_NATIVE_PREFS", t.TempDir()+"/ui-prefs.json")
 	a := New()
 	defer a.Close()
 	a.hds.reg = herdr.NewRegistry("http://127.0.0.1:1", hdmRemote(), hdsPrefs{})
@@ -298,7 +298,7 @@ func TestHdsHerdrOnlySettingsButton(t *testing.T) {
 // bare line under the drag strip (Discord: Wakkana).
 func TestHdsAlmaOnlyDrawsNoEmptyCapsule(t *testing.T) {
 	hdsNoOtherComputer(t)
-	t.Setenv("ALMA_NATIVE_PREFS", t.TempDir()+"/ui-prefs.json")
+	t.Setenv("SUZUKA_NATIVE_PREFS", t.TempDir()+"/ui-prefs.json")
 	a := New()
 	defer a.Close()
 	a.hds.reg = herdr.NewRegistry("http://127.0.0.1:1", hdmRemote(), hdsPrefs{})

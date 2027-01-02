@@ -23,7 +23,7 @@ func TestE2EAppIconFollowsSetting(t *testing.T) {
 	if base == "" {
 		t.Skip("ALMA_E2E_URL not set")
 	}
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	c := api.NewClient(base)
 	set := func(icon string) {
 		if err := c.UpdateSettings(context.Background(), map[string]any{

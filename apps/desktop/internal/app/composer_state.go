@@ -239,7 +239,7 @@ func cmpPrefsPath() string {
 		if err != nil {
 			return ""
 		}
-		dir = filepath.Join(d, "alma")
+		dir = filepath.Join(d, "suzuka")
 	}
 	return filepath.Join(dir, "native-composer.json")
 }
@@ -441,7 +441,7 @@ func (a *App) cmpLoadListsWithin(fresh time.Duration) {
 	cl := a.client
 	go func() {
 		ms, errM := cl.MCList(a.ctx)
-		// The project's own skills (<ws>/.claude, .agents and .alma/skills)
+		// The project's own skills (<ws>/.claude, .agents and .suzuka/skills)
 		// are offered to the model on every turn, so the pickers list them
 		// too (useSkills(workspacePath)).
 		sk, errS := cl.SzSkillsIn(a.ctx, ws)
@@ -971,7 +971,7 @@ func (a *App) cmpSubmit(key, text string) bool {
 	a.ux21OwnMove() // the thread goes to the top of the sidebar (ux21_shift.go)
 	a.ux38Revive(key)
 	if a.client == nil || a.socket == nil {
-		a.showToast(i18n.T("chat.notConnectedYet", "Not connected to the Alma server yet"))
+		a.showToast(i18n.T("chat.notConnectedYet", "Not connected to the Suzuka server yet"))
 		return false
 	}
 	if on, ok := cmpFastCommand(text); ok && !a.cmpFastOwned(key) {

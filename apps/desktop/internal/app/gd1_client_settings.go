@@ -110,7 +110,7 @@ func (a *App) gd1ApplyNetwork() {
 
 // errGd1NoRow: the row is made by the backend's first run; without one
 // there is nothing to keep a setting in.
-var errGd1NoRow = errors.New("this computer has no saved settings yet: run Alma on it once")
+var errGd1NoRow = errors.New("this computer has no saved settings yet: run Suzuka on it once")
 
 func gd1NoRowText() string {
 	return i18n.T("settings.generalClient.noRow", "No settings are saved on this computer yet")
@@ -192,8 +192,8 @@ func (a *App) settingsGeneralClient(c *ui.Context, p *theme.Palette) {
 	T := i18n.T
 	sgStack(c, func() {
 		sGroup(c.Key("client"), p, T("remoteHandoff.clientOnly", "Use this computer only as a client"), func() {
-			sRow(c.Key("run-locally"), p, T("settings.generalClient.runLocally", "Run Alma on this computer"),
-				T("settings.generalClient.runLocallyDesc", "Restarts Alma with its own chats, agents and all of its settings"), func() {
+			sRow(c.Key("run-locally"), p, T("settings.generalClient.runLocally", "Run Suzuka on this computer"),
+				T("settings.generalClient.runLocallyDesc", "Restarts Suzuka with its own chats, agents and all of its settings"), func() {
 					if sButton(c.Key("run-locally-now"), p, btnOutlineSm, T("remoteHandoff.restart", "Restart now"), false).Shrink(0).Clicked() {
 						go a.gd1RunLocally()
 					}

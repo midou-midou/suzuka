@@ -988,7 +988,9 @@ type MenuItem struct {
 	Checked     bool
 	ToolTip     string
 	// Icon is the image beside the label, nil for none.
-	Icon    *MenuIcon
+	Icon *MenuIcon
+	// Symbol is an SF Symbol name shown beside the label on macOS when Icon is nil.
+	Symbol  string
 	Submenu *Menu
 	// Native is set on the web view's own items of a page's context menu
 	// (WindowHandler.ContextMenu): the backend's number for the item,

@@ -42,7 +42,7 @@ func fa6WakeDisplayNow() {
 		return
 	}
 	const utf8, userActiveLocal = 0x08000100, 0
-	name := wakeStrMake(0, "Alma is sharing the screen", utf8)
+	name := wakeStrMake(0, "Suzuka is sharing the screen", utf8)
 	if name == 0 {
 		return
 	}
