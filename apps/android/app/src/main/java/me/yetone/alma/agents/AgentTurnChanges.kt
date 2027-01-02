@@ -269,9 +269,32 @@ fun AgentTurnFooter(end: AgentTurnEnd, modifier: Modifier = Modifier) {
                     Modifier.size(28.dp)
                         .pressable {
                             Haptics.selection()
-                            VoiceOut.toggle(speakID, end.text, app?.api?.let { MacVoice(it.backend) })
+                            val snap = app?.agents?.snapshot
+                            val pane = snap?.panes?.firstOrNull { it.id == paneID }
+                            val speakTitle = pane?.let { p ->
+                                p.label ?: p.turnTitle?.takeIf { it.isNotEmpty() }
+                                    ?: listOfNotNull(
+                                        snap.workspace(p.workspaceID)?.label?.takeIf { it.isNotEmpty() },
+                                        p.agent?.replaceFirstChar { it.uppercase() }?.takeIf { it.isNotEmpty() },
+                                    ).joinToString(" · ").takeIf { it.isNotEmpty() }
+                            }
+                            VoiceOut.toggle(
+                                speakID,
+                                end.text,
+                                app?.api?.let { MacVoice(it.backend) },
+                                title = speakTitle,
+                                threadId = paneID.takeIf { it.isNotEmpty() }?.let { AgentRoute.pane(it) },
+                                routeKind = "agent",
+                                mac = app?.pairing?.pushKey,
+                            )
                         }
-                        .semantics { contentDescription = if (speakPhase == VoiceOut.Phase.Idle) "Read Aloud" else "Stop Reading" },
+                        .semantics {
+                            contentDescription = when (speakPhase) {
+                                VoiceOut.Phase.Idle -> "Read Aloud"
+                                VoiceOut.Phase.Paused -> "Resume Reading"
+                                VoiceOut.Phase.Loading, VoiceOut.Phase.Speaking -> "Stop Reading"
+                            }
+                        },
                     contentAlignment = Alignment.Center,
                 ) {
                     val tint = if (speakPhase == VoiceOut.Phase.Idle) Theme.Text.tertiary else Theme.accent
@@ -279,6 +302,7 @@ fun AgentTurnFooter(end: AgentTurnEnd, modifier: Modifier = Modifier) {
                         VoiceOut.Phase.Idle -> Sym("speaker.wave.2", 12.dp, tint)
                         VoiceOut.Phase.Loading -> Spinner(size = 12.dp, color = tint)
                         VoiceOut.Phase.Speaking -> Sym("stop.fill", 10.dp, tint)
+                        VoiceOut.Phase.Paused -> Sym("play.fill", 10.dp, tint)
                     }
                 }
             }

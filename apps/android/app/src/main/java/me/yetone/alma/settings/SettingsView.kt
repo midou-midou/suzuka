@@ -212,7 +212,7 @@ private fun SettingsRoot(
         ) {
             IosSection(
                 header = if (pairings.size > 1) "Your Devices" else "Your Device",
-                footer = if (pairings.size > 1) "Alma shows one device at a time. Notifications arrive from all of them; tapping one opens its device." else null,
+                footer = if (pairings.size > 1) "Suzuka shows one device at a time. Notifications arrive from all of them; tapping one opens its device." else null,
             ) {
                 pairings.forEach { p ->
                     val active = p.id == current?.id
@@ -322,7 +322,7 @@ private fun SettingsRoot(
                         SegmentedPicker(
                             listOf(LaunchPage.CHATS, LaunchPage.HERDR),
                             if (launch == LaunchPage.HERDR) LaunchPage.HERDR else LaunchPage.CHATS,
-                            { when (it) { LaunchPage.HERDR -> "herdr"; else -> "Alma" } },
+                            { when (it) { LaunchPage.HERDR -> "herdr"; else -> "Suzuka" } },
                             { launch = it; me.yetone.alma.support.Defaults.set(LaunchPage.KEY, it) },
                         )
                     }
@@ -378,7 +378,7 @@ private fun SettingsRoot(
                 Labeled("Skills", "", disclosure = true) { push(SettingsPage.SKILLS) }
                 if (app.api != null) Labeled("Features to Show", Feature.summary(app.settings.hiddenFeatures), Sys.secondaryLabel, disclosure = true) { push(SettingsPage.FEATURES) }
                 Labeled("Providers", "", separator = app.api != null, disclosure = true) { push(ProvidersStore.PAGE) }
-                if (app.api != null) Labeled("Coding Agents", "", disclosure = true) { push(SettingsPage.AGENTS) }
+                // Coding Agents (herdr UI) settings entry removed.
                 if (app.api != null) BackgroundModelRow(app, BackgroundModel.Tool) { push(SettingsPage.MODEL + it.name) }
             }
 
@@ -462,7 +462,7 @@ private fun SettingsRoot(
             IosSection(header = "Voice", footer = "On, her reply to each message you send is read out. Her speaker reads any reply.") {
                 Labeled("Engine", DictationEngine.current.title, disclosure = true) { push(SettingsPage.VOICE) }
                 IosRow(contentPadding = SettingsGrid.controlRowPadding) {
-                    T("Read Alma's replies aloud", IosFont.body, Theme.Text.primary, Modifier.weight(1f), maxLines = 1)
+                    T("Read Suzuka's replies aloud", IosFont.body, Theme.Text.primary, Modifier.weight(1f), maxLines = 1)
                     IosToggle(me.yetone.alma.chat.VoiceOut.autoRead, { me.yetone.alma.chat.VoiceOut.autoRead = it })
                 }
                 IosRow(separator = false, contentPadding = SettingsGrid.controlRowPadding) {
@@ -535,12 +535,12 @@ private fun StatusText(app: AppModel) {
  */
 private fun notificationsFooter(app: AppModel): String = when {
     app.notificationStatus == NotificationStatus.Denied ->
-        "Alma can't tell you when a reply finishes or it has a question while you're away from your computer."
+        "Suzuka can't tell you when a reply finishes or it has a question while you're away from your computer."
     app.notificationStatus.isOn && app.pushBlocked == "relay" ->
-        "Your computer uses a self-hosted relay without push keys, so it can't notify this phone. Notifications reach the Alma app only through the Alma relay."
+        "Your computer uses a self-hosted relay without push keys, so it can't notify this phone. Notifications reach the Suzuka app only through the Suzuka relay."
     app.notificationStatus.isOn && app.pushCapable == false ->
-        "Notifications travel through Remote Access. Turn it on in Alma on your computer (Settings → Remote Access) and pair again."
-    else -> "Alma tells you when a reply finishes or it has a question, while you're away from your computer."
+        "Notifications travel through Remote Access. Turn it on in Suzuka on your computer (Settings → Remote Access) and pair again."
+    else -> "Suzuka tells you when a reply finishes or it has a question, while you're away from your computer."
 }
 
 /** The version row. Held, it copies the version: it is what people paste
@@ -911,7 +911,7 @@ private fun TerminalSchemePicker() {
 
     val macName = if (dark) TerminalScheme.macDarkTheme else TerminalScheme.macLightTheme
     val macSubtitle = when {
-        macName == null -> "The computer uses Alma's stock look"
+        macName == null -> "The computer uses Suzuka's stock look"
         else -> TerminalScheme.base46(macName)?.title ?: "The computer's theme is not here yet"
     }
 
@@ -921,7 +921,7 @@ private fun TerminalSchemePicker() {
                 TerminalScheme.Choice.Mac, "Same as Computer", macSubtitle,
                 TerminalScheme.base46(macName) ?: TerminalScheme.alma(dark), separator = true,
             )
-            row(TerminalScheme.Choice.Alma, "Alma", "Follows this device's appearance", TerminalScheme.alma(dark), separator = false)
+            row(TerminalScheme.Choice.Alma, "Suzuka", "Follows this device's appearance", TerminalScheme.alma(dark), separator = false)
         }
         IosSection(header = "Dark") {
             val list = TerminalScheme.darkSchemes
@@ -983,8 +983,8 @@ object PhoneUse {
     fun set(v: String) { choice = v; me.yetone.alma.support.Defaults.set(KEY, v) }
 
     fun label(v: String) = when (v) {
-        BOTH -> "Alma and herdr"
-        ALMA -> "Alma only"
+        BOTH -> "Suzuka and herdr"
+        ALMA -> "Suzuka only"
         HERDR -> "herdr only"
         else -> "Same as computer"
     }
@@ -1062,8 +1062,8 @@ private fun SkillsSettings(app: AppModel) {
     SettingsPageScaffold("Skills") {
         prefs?.let { p ->
             IosSection(
-                footer = if (p.autoSave) "After a chat with many tool calls, Alma saves what it learned as a skill."
-                else "After a chat with many tool calls, Alma suggests a skill under the reply for you to create or dismiss.",
+                footer = if (p.autoSave) "After a chat with many tool calls, Suzuka saves what it learned as a skill."
+                else "After a chat with many tool calls, Suzuka suggests a skill under the reply for you to create or dismiss.",
             ) {
                 IosRow(separator = p.enabled, contentPadding = SettingsGrid.controlRowPadding) {
                     T("Learn skills from chats", IosFont.body, Theme.Text.primary, Modifier.weight(1f), maxLines = 1)

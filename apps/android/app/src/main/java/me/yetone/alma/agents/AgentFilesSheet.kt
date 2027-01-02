@@ -100,7 +100,7 @@ class AgentFilesModel(val paneID: String, private val backend: Backend) {
     private fun checked(r: HttpResponse): HttpResponse {
         if (r.isOK) return r
         if (r.status == 404 && (r.json?.get("error")?.string ?: "Route not found") == "Route not found") {
-            throw AgentError("Update Alma on your computer to browse an agent's files.")
+            throw AgentError("Update Suzuka on your computer to browse an agent's files.")
         }
         throw AgentError(r.json?.get("error")?.string ?: "HTTP ${r.status}")
     }

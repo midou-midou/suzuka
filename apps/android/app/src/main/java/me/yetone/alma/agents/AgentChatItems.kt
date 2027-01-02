@@ -46,19 +46,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.text.style.TextAlign
 import me.yetone.alma.design.*
 import me.yetone.alma.app.LocalApp
-import me.yetone.alma.chat.MacVoice
-import me.yetone.alma.chat.MessageContextMenu
-import me.yetone.alma.chat.MessageMenu
-import me.yetone.alma.chat.MessagePreview
-import me.yetone.alma.chat.SelectTextSheet
-import me.yetone.alma.chat.SpeechText
 import kotlinx.coroutines.launch
-import me.yetone.alma.chat.VoiceOut
 import me.yetone.alma.chat.copyToClipboard
 import me.yetone.alma.chat.longPressMenu
 import me.yetone.alma.markdown.CodeBlockView
 import me.yetone.alma.markdown.LinkedText
-import me.yetone.alma.markdown.LocalMarkdownSelectable
 import me.yetone.alma.markdown.MarkdownText
 import me.yetone.alma.support.Haptics
 import me.yetone.alma.support.JsonValue
@@ -527,91 +519,13 @@ val HerdrChatItem.imageURLs: List<String>
 /** [id]: the chat item it shows; none (a subagent's report) has nothing to quote. */
 @Composable
 private fun AssistantText(text: String, id: String = "") {
-    var menu by remember { mutableStateOf(false) }
-    val anchor = rememberContextMenuAnchor()
-    var selecting by remember { mutableStateOf(false) }
-    val context = LocalContext.current
-    val app = LocalApp.current
-    val quote = LocalHerdrQuote.current?.takeIf { id.isNotEmpty() }
-    val paneID = LocalHerdrPaneID.current
-    val resend = LocalHerdrResend.current
-    val rewind = LocalHerdrRewind.current
-    val branch = LocalHerdrBranch.current
-    val turnUser = if (id.isNotEmpty()) LocalHerdrTurnUsers.current[id] else null
-    // A long press is the message's menu (Reply, Quote, Read Aloud, Retry,
-    // Branch, Copy, Select Text, Share), so the markdown hosts no selection
-    // of its own; Select Text picks any part.
     // chat/LiveTranslate.kt: an agent's reply may show its translation.
-    CompositionLocalProvider(LocalMarkdownSelectable provides false, me.yetone.alma.chat.LocalLiveTranslatable provides true) {
-        Column(Modifier.fillMaxWidth().contextMenuAnchor(anchor).longPressMenu { menu = true }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    CompositionLocalProvider(me.yetone.alma.chat.LocalLiveTranslatable provides true) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             MarkdownText(text)
             HerdrMedia.imagePaths(text).forEach { key(it) { RemoteImage(HerdrMedia.url(it)) } }
         }
     }
-    if (anchor.nearing || menu) {
-        val speakID = "hdc:${id.ifEmpty { text.hashCode().toString() }}"
-        val speaking = VoiceOut.phase(speakID) != VoiceOut.Phase.Idle
-        val plain = HerdrQuote.plainText(text)
-        val items = buildList {
-            if (quote != null) {
-                HerdrQuote.replyQuote(id, text, paneID ?: "")?.let { reply ->
-                    add(MenuItem("Reply", "arrowshape.turn.up.left") {
-                        Haptics.selection()
-                        quote(reply)
-                    })
-                }
-                if (text.isNotEmpty()) {
-                    add(MenuItem("Quote…", "text.quote") { selecting = true })
-                }
-            }
-            if (SpeechText.hasContent(text)) {
-                add(MenuItem(if (speaking) "Stop Reading" else "Read Aloud", if (speaking) "stop.fill" else "speaker.wave.2") {
-                    Haptics.selection()
-                    VoiceOut.toggle(speakID, text, app?.api?.let { MacVoice(it.backend) })
-                })
-            }
-            val hasTurnActions = (resend != null && turnUser != null) || (branch != null && id.isNotEmpty()) || (rewind != null && turnUser != null)
-            if (hasTurnActions) {
-                if (isNotEmpty()) add(MenuItem.Divider)
-                if (resend != null && turnUser != null) {
-                    add(MenuItem("Retry", "arrow.clockwise") {
-                        Haptics.impact(Haptics.Impact.Light)
-                        resend.retry(turnUser)
-                    })
-                }
-                if (branch != null && id.isNotEmpty()) {
-                    add(MenuItem(if (branch.branching) "Branching…" else "Branch", "arrow.triangle.branch", enabled = !branch.branching) {
-                        Haptics.selection()
-                        branch.branch(id, "after")
-                    })
-                }
-                if (rewind != null && turnUser != null) {
-                    add(MenuItem("Rewind to here", "arrow.uturn.backward") { rewind(turnUser.messageID) })
-                }
-            }
-            if (isNotEmpty()) add(MenuItem.Divider)
-            addAll(MessageMenu(text) { selecting = true })
-            if (plain.isNotEmpty() && plain != text.trim()) {
-                add(MenuItem("Copy as Plain Text", "doc.text") {
-                    copyToClipboard(context, plain)
-                    Haptics.impact(Haptics.Impact.Light)
-                })
-            }
-        }
-        MessageContextMenu({ menu }, items, alignEnd = false, anchor = anchor, onDismiss = { menu = false }) { MessagePreview(text, user = false) }
-    }
-    if (selecting) SelectTextSheet(
-        text,
-        onQuoteSelection = quote?.let { q ->
-            { s: me.yetone.alma.chat.QuotedSelection ->
-                // The context from the occurrence selected, in the text as the sheet showed it.
-                val shown = HerdrQuote.shown(text)
-                Cite.quoting(s.text, shown, s.start, s.end, messageId = id, threadId = paneID ?: "")?.let { cite ->
-                    q(AgentQuote(cite, s.text.trim()))
-                }
-            }
-        },
-    ) { selecting = false }
 }
 
 @Composable
@@ -627,33 +541,21 @@ private fun UserBubble(item: HerdrChatItem) {
             // What Alma added under a card's task folds under the bubble.
             val (text, boardContext) = remember(unwrapped) { BoardContext.split(unwrapped) }
             if (text.isNotEmpty()) {
-                var menu by remember { mutableStateOf(false) }
-                val anchor = rememberContextMenuAnchor()
-                var selecting by remember { mutableStateOf(false) }
-                val context = LocalContext.current
-                val quote = LocalHerdrQuote.current?.takeIf { !item.id.startsWith("sending-") }
-                val paneID = LocalHerdrPaneID.current
-                // A sent message the chat can go back to before (AgentRewind.kt);
-                // not one still on its way.
-                val rewind = LocalHerdrRewind.current?.takeIf { !item.id.startsWith("sending-") }
-                // Edit and Retry go back to before it as well, and send it
-                // again (AgentResend.kt); not one waiting behind a turn.
-                val resend = LocalHerdrResend.current?.takeIf { HerdrResend.offered(item.id, item.queued) }
-                val branch = LocalHerdrBranch.current?.takeIf { HerdrResend.offered(item.id, item.queued) }
                 // The quotes on top read as their cards, one a quote, the
                 // rest below them.
                 val cites = LocalHerdrCites.current[item.id].orEmpty()
                 val rest = if (cites.isEmpty()) text else HerdrQuote.splitAll(text)?.second ?: text
-                val bodyText = rest.ifEmpty { text }
                 // Measured before its fill and padding: the flight lands on
                 // the whole pill (design/SendFlight.kt).
-                val bubble = Modifier.sendFlightTarget(item.id).contextMenuAnchor(anchor).longPressMenu { menu = true }
+                val bubble = Modifier.sendFlightTarget(item.id)
                     .background(Theme.Bubble.user, RoundedCornerShape(Theme.Radius.bubble))
                     .padding(horizontal = 14.dp, vertical = 10.dp)
                 if (cites.isEmpty()) {
                     // Links drawn in the bubble's own colour, underlined, behind
                     // their site's favicon: the accent is lost on the bubble.
-                    LinkedText(text, IosFont.message, Theme.Bubble.userText, bubble)
+                    SelectionContainer {
+                        LinkedText(text, IosFont.message, Theme.Bubble.userText, bubble)
+                    }
                 } else {
                     // As wide as the wider of the card's words and the
                     // message, the card filling it.
@@ -661,66 +563,13 @@ private fun UserBubble(item: HerdrChatItem) {
                         cites.forEachIndexed { i, cite ->
                             CiteCard(cite, Modifier.fillMaxWidth().outset(7.dp, if (i == 0) 4.dp else 0.dp))
                         }
-                        if (rest.isNotEmpty()) LinkedText(rest, IosFont.message, Theme.Bubble.userText, Modifier.fillMaxWidth())
+                        if (rest.isNotEmpty()) {
+                            SelectionContainer {
+                                LinkedText(rest, IosFont.message, Theme.Bubble.userText, Modifier.fillMaxWidth())
+                            }
+                        }
                     }
                 }
-                if (anchor.nearing || menu) {
-                    val sent = unwrapped.ifEmpty { text }
-                    val plain = HerdrQuote.plainText(text)
-                    val items = buildList {
-                        if (quote != null) {
-                            HerdrQuote.replyQuote(item.id, bodyText, paneID ?: "")?.let { reply ->
-                                add(MenuItem("Reply", "arrowshape.turn.up.left") {
-                                    Haptics.selection()
-                                    quote(reply)
-                                })
-                            }
-                            add(MenuItem("Quote…", "text.quote") { selecting = true })
-                        }
-                        if (resend != null || branch != null || rewind != null) {
-                            if (isNotEmpty()) add(MenuItem.Divider)
-                            if (resend != null) {
-                                add(MenuItem("Edit", "pencil") {
-                                    Haptics.selection()
-                                    resend.edit(HerdrEdit(item.id, text))
-                                })
-                                add(MenuItem("Retry", "arrow.clockwise") {
-                                    Haptics.impact(Haptics.Impact.Light)
-                                    resend.retry(HerdrEdit(item.id, sent))
-                                })
-                            }
-                            if (branch != null) {
-                                add(MenuItem(if (branch.branching) "Branching…" else "Branch", "arrow.triangle.branch", enabled = !branch.branching) {
-                                    Haptics.selection()
-                                    branch.branch(item.id, "before")
-                                })
-                            }
-                            if (rewind != null) {
-                                add(MenuItem("Rewind to here", "arrow.uturn.backward") { rewind(item.id) })
-                            }
-                        }
-                        if (isNotEmpty()) add(MenuItem.Divider)
-                        addAll(MessageMenu(text) { selecting = true })
-                        if (plain.isNotEmpty() && plain != text.trim()) {
-                            add(MenuItem("Copy as Plain Text", "doc.text") {
-                                copyToClipboard(context, plain)
-                                Haptics.impact(Haptics.Impact.Light)
-                            })
-                        }
-                    }
-                    MessageContextMenu({ menu }, items, alignEnd = true, anchor = anchor, onDismiss = { menu = false }) { MessagePreview(text, user = true) }
-                }
-                if (selecting) SelectTextSheet(
-                    bodyText,
-                    onQuoteSelection = quote?.let { q ->
-                        { s: me.yetone.alma.chat.QuotedSelection ->
-                            val shown = HerdrQuote.shown(bodyText)
-                            Cite.quoting(s.text, shown, s.start, s.end, messageId = item.id, threadId = paneID ?: "")?.let { cite ->
-                                q(AgentQuote(cite, s.text.trim()))
-                            }
-                        }
-                    },
-                ) { selecting = false }
             }
             if (boardContext != null) BoardContextFold(boardContext)
             if (item.queued) {

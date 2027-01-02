@@ -63,7 +63,8 @@ class SafeUriHandler(
  * `alma://thread/<id>/message/<msg-id>` names a message in it.
  */
 fun threadLinkId(link: String): String? {
-    if (!link.startsWith("alma://thread/")) return null
-    val id = link.removePrefix("alma://thread/").substringBefore('?').substringBefore('#').substringBefore('/')
+    val normalized = link.replaceFirst(Regex("^suzuka:"), "alma:")
+    if (!normalized.startsWith("alma://thread/")) return null
+    val id = normalized.removePrefix("alma://thread/").substringBefore('?').substringBefore('#').substringBefore('/')
     return id.takeIf { it.isNotEmpty() && it != "new" }
 }

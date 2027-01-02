@@ -346,9 +346,9 @@ object LeadL {
     val sortRecent get() = p("Recently Active", "最近活跃", "最近の更新順")
     val failed get() = p("Couldn't change the lead", "没能修改 Lead", "リードを変更できませんでした")
     val unsupported get() = p(
-        "The Alma on this computer doesn't have Lead yet. Update it, then try again.",
-        "这台电脑上的 Alma 还没有 Lead。更新 Alma 后再试。",
-        "このコンピュータの Alma にはまだ Lead がありません。アップデートしてからもう一度お試しください。",
+        "The Suzuka on this computer doesn't have Lead yet. Update it, then try again.",
+        "这台电脑上的 Suzuka 还没有 Lead。更新 Suzuka 后再试。",
+        "このコンピュータの Suzuka にはまだ Lead がありません。アップデートしてからもう一度お試しください。",
     )
     val newLead get() = p("New lead", "新建 Lead", "新しいリード")
     val handOff get() = p("Hand off…", "交接…", "引き継ぐ…")
@@ -391,7 +391,7 @@ object LeadL {
         else p("Continued in $t · $agent on $computer", "已在「$t」继续 · $computer 上的 $agent", "$t で続行 · $computer の $agent")
 
     fun agent(id: String) = when (id) {
-        "alma" -> "Alma"
+        "alma" -> "Suzuka"
         "claude" -> "Claude Code"
         "codex" -> "Codex"
         "pi" -> "pi"

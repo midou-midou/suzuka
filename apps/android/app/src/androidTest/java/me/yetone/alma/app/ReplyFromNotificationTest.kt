@@ -122,9 +122,14 @@ class ReplyFromNotificationTest {
 
     @Test fun theButtonsAreThereWhenTheyCanBeUsed() {
         fun Notification.words() = actions.orEmpty().map { it.title.toString() }
-        assertEquals(listOf("Stop", "Reply"), card("t").words())
+        val active = card("t") { it.copy(startedAt = System.currentTimeMillis() - 5_000L) }
+        assertEquals(listOf("Stop", "Reply"), active.words())
+        assertEquals("no blinking indeterminate progress bar", false, active.extras.getBoolean(Notification.EXTRA_PROGRESS_INDETERMINATE, false))
+        assertEquals("native chronometer shows elapsed time", true, active.extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER, false))
         assertEquals("a message being rewritten would be replaced", listOf("Stop"), card("t") { it.copy(canReply = false) }.words())
-        assertEquals("a question is answered in the app", emptyList<String>(), card("t") { it.copy(waiting = ReplyLive.Waiting.Question) }.words())
+        val question = card("t") { it.copy(waiting = ReplyLive.Waiting.Question, startedAt = System.currentTimeMillis()) }
+        assertEquals("a question is answered in the app", emptyList<String>(), question.words())
+        assertEquals("chronometer stops while waiting on user", false, question.extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER, false))
         assertEquals("Couldn't send", card("t") { it.copy(unsent = true) }.extras.getCharSequence(Notification.EXTRA_TEXT).toString())
     }
 

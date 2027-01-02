@@ -25,23 +25,23 @@ object Log {
     val deviceLine: String
         get() {
             val m = Platform.context.resources.displayMetrics
-            return "Alma ${Platform.versionString} · ${Build.MANUFACTURER} ${Build.MODEL} Android ${Build.VERSION.RELEASE} · ${(m.widthPixels / m.density).toInt()}×${(m.heightPixels / m.density).toInt()}@${"%.1f".format(m.density)}x"
+            return "Suzuka ${Platform.versionString} · ${Build.MANUFACTURER} ${Build.MODEL} Android ${Build.VERSION.RELEASE} · ${(m.widthPixels / m.density).toInt()}×${(m.heightPixels / m.density).toInt()}@${"%.1f".format(m.density)}x"
         }
 }
 
 class LogChannel(val category: String) {
     fun info(message: String) {
-        ALog.i("Alma.$category", message)
+        ALog.i("Suzuka.$category", message)
         LogStore.append(LogEntry(LogEntry.Level.Info, category, message))
     }
 
     fun error(message: String) {
-        ALog.e("Alma.$category", message)
+        ALog.e("Suzuka.$category", message)
         LogStore.append(LogEntry(LogEntry.Level.Error, category, message))
     }
 
     fun debug(message: String) {
-        ALog.d("Alma.$category", message)
+        ALog.d("Suzuka.$category", message)
     }
 }
 

@@ -36,7 +36,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "me.yetone.alma"
+        applicationId = "com.midou.suzuka"
         minSdk = 28
         targetSdk = 36
         // Kept in step with the iOS app's MARKETING_VERSION.
@@ -46,10 +46,10 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
-    // The release key lives outside the repo, in ~/.config/alma-android
-    // (keystore.properties + release.jks). Without it a release build is
+    // The release key lives outside the repo, in ~/.config/suzuka-android
+    // (keystore.properties + suzuka.jks). Without it a release build is
     // signed with the debug key, which can't update an installed release.
-    val releaseKey = File(System.getProperty("user.home"), ".config/alma-android/keystore.properties")
+    val releaseKey = File(System.getProperty("user.home"), ".config/suzuka-android/keystore.properties")
         .takeIf { it.isFile }
         ?.let { f -> Properties().apply { f.inputStream().use { load(it) } } to f.parentFile }
     signingConfigs {
@@ -68,6 +68,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            if (releaseKey != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
+        }
         release {
             // baseline-prof.txt names the libraries' code itself; their own rules
             // would mark all of it as in everyday use (postmortem/545).

@@ -180,8 +180,8 @@ class Dictation {
         val engine = DictationEngine.current
         if (!authorized()) {
             state = State.Failed(
-                if (engine.usesSystem) "Allow Alma to use the microphone and speech recognition in Settings."
-                else "Allow Alma to use the microphone in Settings."
+                if (engine.usesSystem) "Allow Suzuka to use the microphone and speech recognition in Settings."
+                else "Allow Suzuka to use the microphone in Settings."
             )
             return
         }
@@ -215,9 +215,9 @@ class Dictation {
                     state = State.Failed(
                         if (engine == DictationEngine.Alma) {
                             ASRDownloads.start(ASRModel.senseVoice)
-                            "No speech recognizer on this phone. SenseVoice is downloading for Alma's engine."
+                            "No speech recognizer on this phone. SenseVoice is downloading for Suzuka's engine."
                         } else {
-                            "No speech recognizer on this phone. Pick Alma in Settings → Voice Input."
+                            "No speech recognizer on this phone. Pick Suzuka in Settings → Voice Input."
                         }
                     )
                     return
@@ -294,9 +294,9 @@ class Dictation {
                                         if (engine == DictationEngine.Alma) {
                                             recognizerFailed = true
                                             ASRDownloads.start(ASRModel.senseVoice)
-                                            "$RECOGNIZER_DENIED SenseVoice is downloading for Alma's engine."
+                                            "$RECOGNIZER_DENIED SenseVoice is downloading for Suzuka's engine."
                                         } else {
-                                            "$RECOGNIZER_DENIED Pick Alma in Settings → Voice Input."
+                                            "$RECOGNIZER_DENIED Pick Suzuka in Settings → Voice Input."
                                         }
                                     )
                                 } else {
@@ -586,7 +586,7 @@ private class AudioPipe : DictationPipe {
                 // A pause with nothing said: keep listening.
                 SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> listen()
                 SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS ->
-                    onError(if (Dictation.authorized()) Dictation.RECOGNIZER_DENIED else "Allow Alma to use the microphone in Settings.")
+                    onError(if (Dictation.authorized()) Dictation.RECOGNIZER_DENIED else "Allow Suzuka to use the microphone in Settings.")
                 SpeechRecognizer.ERROR_AUDIO -> onError("No microphone input.")
                 SpeechRecognizer.ERROR_RECOGNIZER_BUSY, SpeechRecognizer.ERROR_CLIENT -> {}
                 else -> if (onDevice) {

@@ -10,6 +10,8 @@
 
 package me.yetone.alma.app
 
+import android.app.Notification
+import android.app.NotificationManager
 import android.content.Context
 import android.content.res.Configuration
 import android.os.Build
@@ -31,6 +33,36 @@ object LiveUpdate {
             chip?.trim()?.takeIf { it.isNotEmpty() }?.let { putString(EXTRA_CHIP, it) }
         })
     }
+
+    /** Platform [Notification.Builder] counterpart (used with API 36 ProgressStyle). */
+    fun request(b: Notification.Builder, chip: String?): Notification.Builder {
+        if (Build.VERSION.SDK_INT < 36) return b
+        val trimmed = chip?.trim()?.takeIf { it.isNotEmpty() }
+        b.setSmallIcon(mark(Build.MANUFACTURER))
+        b.addExtras(Bundle().apply {
+            putBoolean(EXTRA_PROMOTED, true)
+            if (trimmed != null) putString(EXTRA_CHIP, trimmed)
+        })
+        if (trimmed != null) b.setShortCriticalText(trimmed)
+        return b
+    }
+
+    /** Samsung One UI 7/8+ natively promotes standard MediaSession players into
+     *  the lock-screen Now Bar without requiring Live Updates allowlisting. */
+    internal fun isSamsung(maker: String = Build.MANUFACTURER): Boolean =
+        maker.equals("samsung", ignoreCase = true)
+
+    /** Option C vendor routing for read-aloud playback:
+     *  - Samsung -> standard MediaSession + MediaStyle (native Now Bar, no allowlist needed)
+     *  - Others  -> Android 16 Live Updates (ProgressStyle) + XiaomiFocus island. */
+    internal fun usesMediaSessionForVoice(maker: String = Build.MANUFACTURER): Boolean =
+        isSamsung(maker)
+
+    /** Whether the OS currently allows this app to post promoted Live Updates. */
+    fun canPromote(c: Context): Boolean =
+        Build.VERSION.SDK_INT >= 36 &&
+            runCatching { c.getSystemService(NotificationManager::class.java)?.canPostPromotedNotifications() == true }
+                .getOrDefault(false)
 
     /** The mark in the chip and on the card, tinted by the system to one
      *  colour. Phone makers draw the chip as a black island with white ink,

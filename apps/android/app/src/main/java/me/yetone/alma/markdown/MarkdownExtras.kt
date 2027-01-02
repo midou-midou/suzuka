@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
@@ -481,16 +482,20 @@ fun FootnotesView(text: String) {
             if (dot <= 0) null else l.substring(0, dot) to MarkdownParse.parse(l.substring(dot + 2))
         }
     }
+    val selectable = LocalMarkdownSelectable.current
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Hairline()
         CompositionLocalProvider(LocalContentColor provides Theme.Text.secondary) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                val style = sysFont(14).copy(lineHeight = 19.sp)
-                for ((n, doc) in notes) Row {
-                    Text("$n.", Modifier.widthIn(min = 22.dp).padding(end = 6.dp), style = style.copy(fontFeatureSettings = "tnum"), color = Theme.Text.secondary)
-                    Box(Modifier.weight(1f)) { MdInlineText(doc.firstChild ?: doc, style) }
+            val content: @Composable () -> Unit = {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    val style = sysFont(14).copy(lineHeight = 19.sp)
+                    for ((n, doc) in notes) Row {
+                        Text("$n.", Modifier.widthIn(min = 22.dp).padding(end = 6.dp), style = style.copy(fontFeatureSettings = "tnum"), color = Theme.Text.secondary)
+                        Box(Modifier.weight(1f)) { MdInlineText(doc.firstChild ?: doc, style) }
+                    }
                 }
             }
+            if (selectable) SelectionContainer { content() } else content()
         }
     }
 }

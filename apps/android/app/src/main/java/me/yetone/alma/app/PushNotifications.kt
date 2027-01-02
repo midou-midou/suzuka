@@ -132,7 +132,7 @@ object PushCenter {
         val nm = c.getSystemService(NotificationManager::class.java) ?: return
         NotificationChime.ensureChannel(
             c, nm, CHANNEL, LEGACY_CHANNEL,
-            "Replies and questions", "When a reply finishes or Alma has a question for you."
+            "Replies and questions", "When a reply finishes or Suzuka has a question for you."
         )
         NotificationChime.ensureQuietChannel(nm, QUIET_CHANNEL, "Replies and questions (silent)", "Notifications that don't ring.")
         status = read()
@@ -208,7 +208,7 @@ object PushCenter {
         if (app.leadMutesNotification(threadId, needsYou = false)) return
         val model = app.openThreadModel(threadId) ?: return
         val thread = app.threads.firstOrNull { it.id == threadId }
-        val title = thread?.displayTitle ?: model.title.takeIf { it.isNotBlank() }?.let { ChatThread.displayTitle(it) } ?: "Alma"
+        val title = thread?.displayTitle ?: model.title.takeIf { it.isNotBlank() }?.let { ChatThread.displayTitle(it) } ?: "Suzuka"
         val reply = model.messages.lastOrNull { it.role == MessageRole.Assistant }?.plainText?.trim().orEmpty()
         post(app, PushInfo(threadId, "reply", app.pairing?.pushKey), title, reply.ifEmpty { "Reply finished" }, urgent = false)
     }
@@ -217,10 +217,10 @@ object PushCenter {
     fun noteQuestion(app: AppModel, q: PendingQuestion) {
         val threadId = q.threadId?.takeIf { it.isNotEmpty() } ?: return
         if (app.leadMutesNotification(threadId, needsYou = true)) return
-        val title = app.threads.firstOrNull { it.id == threadId }?.title?.trim()?.takeIf { it.isNotEmpty() } ?: "Alma"
+        val title = app.threads.firstOrNull { it.id == threadId }?.title?.trim()?.takeIf { it.isNotEmpty() } ?: "Suzuka"
         val first = q.questions.firstOrNull()
         val body = listOfNotNull(first?.header?.trim(), first?.question?.trim()).filter { it.isNotEmpty() }.joinToString(" — ")
-            .ifEmpty { "Alma has a question for you" }
+            .ifEmpty { "Suzuka has a question for you" }
         post(app, PushInfo(threadId, "question", app.pairing?.pushKey), title, body, urgent = true)
     }
 
@@ -228,7 +228,7 @@ object PushCenter {
     fun noteApproval(app: AppModel, a: PendingApproval) {
         val threadId = a.threadId?.takeIf { it.isNotEmpty() } ?: return
         if (app.leadMutesNotification(threadId, needsYou = true)) return
-        val title = app.threads.firstOrNull { it.id == threadId }?.title?.trim()?.takeIf { it.isNotEmpty() } ?: "Alma"
+        val title = app.threads.firstOrNull { it.id == threadId }?.title?.trim()?.takeIf { it.isNotEmpty() } ?: "Suzuka"
         val body = listOfNotNull(a.title.trim().takeIf { it.isNotEmpty() }?.let { L10n.tr(it) }, a.asked?.trim()?.takeIf { it.isNotEmpty() })
             .joinToString(" — ")
             .ifEmpty { "Needs approval" }
@@ -275,12 +275,12 @@ object PushCenter {
             val ring = NotifyGate.shared.remote(prefs, urgent = false, quiet = quiet)
             if (ring == Ring.None) return
             val open = if (kind == "agent" && paneId != null) me.yetone.alma.agents.AgentRoute.pane(paneId) else threadId
-            show(PushInfo(open, kind, data["mac"], System.currentTimeMillis()), title.ifEmpty { "Alma" }, body, ring, tag = DIGEST_TAG)
+            show(PushInfo(open, kind, data["mac"], System.currentTimeMillis()), title.ifEmpty { "Suzuka" }, body, ring, tag = DIGEST_TAG)
             return
         }
         if (kind == "agent" && paneId != null) {
             me.yetone.alma.agents.AgentNotifications.postRemote(
-                paneId, title.ifEmpty { "Alma" }, body, data["category"], data["screen"], data["mac"],
+                paneId, title.ifEmpty { "Suzuka" }, body, data["category"], data["screen"], data["mac"],
                 mesh = data["mesh"], quiet = quiet,
             )
             return
@@ -345,7 +345,7 @@ object PushCenter {
         val quiet = ring == Ring.Quiet
         val n = NotificationCompat.Builder(context, if (quiet) QUIET_CHANNEL else CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_alma)
-            .setContentTitle(clamp(title, TITLE_MAX).ifEmpty { "Alma" })
+            .setContentTitle(clamp(title, TITLE_MAX).ifEmpty { "Suzuka" })
             .setContentText(clamp(body, BODY_MAX))
             .setStyle(NotificationCompat.BigTextStyle().bigText(clamp(body, BODY_MAX)))
             .setCategory(if (info.kind == "question" || info.legionAsk != null) NotificationCompat.CATEGORY_MESSAGE else NotificationCompat.CATEGORY_STATUS)

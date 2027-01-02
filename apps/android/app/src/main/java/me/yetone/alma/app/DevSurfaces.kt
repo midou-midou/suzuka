@@ -18,7 +18,6 @@ import me.yetone.alma.artifacts.SourceView
 import me.yetone.alma.artifacts.TerminalInputModeButton
 import me.yetone.alma.artifacts.TerminalSessionInfo
 import me.yetone.alma.artifacts.TerminalSessionView
-import me.yetone.alma.chat.MessagePreview
 import me.yetone.alma.chat.SelectTextSheet
 import me.yetone.alma.design.*
 import me.yetone.alma.networking.AlmaApi
@@ -123,13 +122,6 @@ private fun DevMessageSurfaces(screen: String) {
         }
         if (screen == "msgcodeurl") DevCodeUrlChat()
         if (screen == "msgmermaid") DevMermaidChat()
-        if (screen == "msgpreview") {
-            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.25f)))
-            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically), horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(Modifier.clip(RoundedCornerShape(14.dp))) { MessagePreview("Can you check why the iOS archive fails?", user = true) }
-                Box(Modifier.clip(RoundedCornerShape(14.dp))) { MessagePreview(ANSWER, user = false) }
-            }
-        }
     }
     if (screen == "msgselect") SelectTextSheet(ANSWER) {}
 }

@@ -61,7 +61,7 @@ internal fun BackgroundSessionsView(app: AppModel, listActions: RowActions) {
                     ContentUnavailable(
                         if (query.isEmpty()) "No background sessions" else "No results",
                         if (query.isEmpty()) "clock.arrow.circlepath" else "magnifyingglass",
-                        if (query.isEmpty()) "Chats Alma starts for background tasks show up here." else "Try another search.",
+                        if (query.isEmpty()) "Chats Suzuka starts for background tasks show up here." else "Try another search.",
                         Modifier.padding(top = 120.dp),
                     )
                 }
@@ -72,7 +72,7 @@ internal fun BackgroundSessionsView(app: AppModel, listActions: RowActions) {
                 }
                 item(key = "footer") {
                     T(
-                        "Chats Alma started for background tasks and herdr follow-ups. Favorite one to keep it on the main list.",
+                        "Chats Suzuka started for background tasks and herdr follow-ups. Favorite one to keep it on the main list.",
                         IosFont.footnote, Theme.Text.secondary,
                         modifier = Modifier.padding(horizontal = Theme.Spacing.gutter).padding(top = 10.dp),
                     )

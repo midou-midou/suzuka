@@ -322,7 +322,7 @@ private fun BrowserContent(path: String, chrome: Boolean, live: BrowserLiveModel
         !live.bound -> Box(Modifier.fillMaxSize().iosBottomSafeArea(), contentAlignment = Alignment.Center) {
             ContentUnavailable(
                 "Browser is closed", "safari",
-                "Enter an address above to open it in Alma's browser on your computer, or wait for Alma to browse.",
+                "Enter an address above to open it in Suzuka's browser on your computer, or wait for Suzuka to browse.",
             )
         }
         live.hasFrame || live.videoTrack != null -> BrowserPage(live, zoom, onZoom)

@@ -49,35 +49,28 @@ class ListShapeTest {
     ) = ListShape.Live(threads, loaded, projects, labels, waiting, unseen, subagents, emptySet(), leads, kids)
 
     private fun pick(
-        layout: ThreadsLayout = ThreadsLayout.Recents, query: String = "", hidden: String? = null, favorites: Map<String, Boolean> = emptyMap(),
+        layout: ThreadsLayout = ThreadsLayout.Recents, query: String = "", favorites: Map<String, Boolean> = emptyMap(),
         leadUnread: Boolean = false, scope: Set<String> = emptySet(), edits: Int = 0,
     ) = ListShape.Pick(
-        "mac", edits, query, layout, hidden, favorites, leadUnread, scope, listOf("w3", "w1"), emptyMap(), ProjectThreadSort.entries.first(), null, ChatSort.entries.first(),
+        "mac", edits, query, layout, favorites, leadUnread, scope, listOf("w3", "w1"), emptyMap(), ProjectThreadSort.entries.first(), null, ChatSort.entries.first(),
     )
 
     private fun ids(l: List<ChatThread>) = l.map { it.id }
 
-    /** A bot's chat and a room stand on top of the list, never in it too. */
-    @Test fun botsAndRoomsOnTopLeaveTheList() {
-        val l = live(listOf(chat("a"), chat("dm"), chat("room"), chat("b")))
-        assertEquals(listOf("a", "b"), ids(ListShape.of(l, pick().copy(hubIds = setOf("dm", "room"))).filtered))
-        assertEquals(4, ListShape.of(l, pick()).filtered.size)
-    }
-
     @Test fun theMainListLeavesOutWhatHasItsOwnPlace() {
         val threads = listOf(
-            chat("home"), chat("a", project = "w1"), chat("old", status = "archived"), chat("run", run = true),
+            chat("a", project = "w1"), chat("old", status = "archived"), chat("run", run = true),
             chat("kept", run = true, favorite = true), chat("asks"), chat("new"), chat("kid", lead = "a"), chat("pinned", pin = 1),
         )
         val seen = mapOf("new" to start, "kid" to start)
-        val s = ListShape.of(live(threads, waiting = setOf("asks"), unseen = seen), pick(hidden = "home"))
+        val s = ListShape.of(live(threads, waiting = setOf("asks"), unseen = seen), pick())
         assertEquals(listOf("asks"), ids(s.needsYou))
         assertEquals("a Lead's chat stays out of New Replies", listOf("new"), ids(s.replies))
         assertEquals(setOf("kid"), s.suppressedIds)
         assertEquals(1, s.archivedCount)
         assertEquals("a kept run is on the list", 1, s.backgroundCount)
-        assertTrue("home, archived, run and what waits on top are off it",
-            ids(s.filtered).none { it in setOf("home", "old", "run", "new") })
+        assertTrue("archived, run and what waits on top are off it",
+            ids(s.filtered).none { it in setOf("old", "run", "new") })
         assertTrue(ids(s.filtered).containsAll(listOf("a", "kept", "kid")))
         assertEquals(listOf("pinned"), ids(s.pinned))
         assertTrue(s.anyProjectChat)

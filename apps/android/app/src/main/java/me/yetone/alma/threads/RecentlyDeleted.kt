@@ -153,7 +153,7 @@ internal fun RecentlyDeletedView(app: AppModel) {
                 }
                 trash.isEmpty() -> ContentUnavailable(
                     "No Recently Deleted Chats", "trash",
-                    if (app.trashUnsupported) "Update Alma on the computer to keep deleted chats for 30 days." else null,
+                    if (app.trashUnsupported) "Update Suzuka on the computer to keep deleted chats for 30 days." else null,
                 )
             }
         },

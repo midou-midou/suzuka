@@ -28,4 +28,14 @@ class LiveUpdateMarkTest {
         assertEquals(R.drawable.ic_stat_alma, LiveUpdate.mark("Google"))
         assertEquals(R.drawable.ic_stat_alma, LiveUpdate.mark("google"))
     }
+
+    @Test
+    fun optionCRoutesSamsungVoiceToMediaSessionAndOthersToLiveUpdate() {
+        assertEquals(true, LiveUpdate.isSamsung("samsung"))
+        assertEquals(true, LiveUpdate.isSamsung("Samsung"))
+        assertEquals(true, LiveUpdate.usesMediaSessionForVoice("samsung"))
+        assertEquals(false, LiveUpdate.usesMediaSessionForVoice("Xiaomi"))
+        assertEquals(false, LiveUpdate.usesMediaSessionForVoice("Google"))
+        assertEquals(false, LiveUpdate.usesMediaSessionForVoice("OnePlus"))
+    }
 }

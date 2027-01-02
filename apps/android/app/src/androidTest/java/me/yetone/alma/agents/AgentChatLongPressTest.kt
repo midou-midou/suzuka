@@ -26,6 +26,7 @@ import me.yetone.alma.networking.BackendSocket
 import me.yetone.alma.networking.HttpResponse
 import me.yetone.alma.relay.SocketMessage
 import me.yetone.alma.support.JsonValue
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -225,16 +226,16 @@ class AgentChatLongPressTest {
             save("0-open")
             assertScrolls("1-plain")
 
-            // Held on an answer: the menu comes up; Back puts it away.
+            // Held on an answer: native text selection may start without opening
+            // the removed custom context menu; Back clears selection and scrolling works.
             fun target() = anAnswer().second.let { (it.left + 120f) to (it.top + 25f) }
             var (x, y) = target()
             println("CHATLP press at $x,$y")
             press(x, y, 900)
             Thread.sleep(800)
             save("2-menu")
-            assertTrue("a held answer brings up its menu", menuShown())
+            assertFalse("a held answer no longer brings up the custom menu", menuShown())
             back()
-            waitUntil(5_000, "the menu put away") { !menuShown() }
             assertScrolls("3-after-back")
 
             // Held, then the finger carried on as if to scroll; the menu

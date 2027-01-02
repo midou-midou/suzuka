@@ -68,6 +68,7 @@ class AlmaActivity : ComponentActivity() {
         PushCenter.attach(this)
         ReplyKeepAlive.watch(app, this)
         AgentsOngoing.watch(app, this)
+        VoiceLiveService.watch(app, this)
         OrientationLock.attach(this)
         me.yetone.alma.support.HighRefresh.attach(this)
         val firstCreate = !processCreated
@@ -237,7 +238,7 @@ class AlmaActivity : ComponentActivity() {
             app.pendingIntent = PendingShortcut(action)
             return
         }
-        val data = intent?.dataString ?: return
+        val data = intent?.dataString?.replaceFirst(Regex("^suzuka:"), "alma:") ?: return
         PairingLink.parse(data)?.let { app.pendingPairingLink = it; return }
         AlmaWidgetRoute.parse(data)?.let { action ->
             Log.app.info("widget $action")

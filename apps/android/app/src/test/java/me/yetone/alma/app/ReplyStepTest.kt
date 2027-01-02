@@ -69,4 +69,14 @@ class ReplyStepTest {
         val s = ReplyStep.ofParts(listOf(tool(0, "WebSearch", "input-available", "query" to "长".repeat(200))))
         assertEquals(60, s.detail.length)
     }
+
+    @Test fun chipsFitStatusBarPillWidth() {
+        for (k in ReplyStep.Kind.entries) {
+            val step = ReplyStep(k)
+            val en = step.chip(zh = false)
+            val zh = step.chip(zh = true)
+            org.junit.Assert.assertTrue("EN chip too long: $en", en.length in 1..7)
+            org.junit.Assert.assertTrue("ZH chip too long: $zh", zh.length in 1..4)
+        }
+    }
 }

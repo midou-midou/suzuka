@@ -786,7 +786,7 @@ object LanProbe {
             got += n
         }
         if (got == head.size && String(head, Charsets.US_ASCII) == "HTTP/") return null
-        return if (got == 0) "connected, then closed without an answer (a VPN's proxy?)" else "connected, but not Alma's server answering"
+        return if (got == 0) "connected, then closed without an answer (a VPN's proxy?)" else "connected, but not Suzuka's server answering"
     }
 
     /** Any path the LAN server isn't upgrading answers 404 (lan-direct-server.ts). */

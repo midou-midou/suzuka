@@ -29,7 +29,7 @@ enum class AppIconChoice(
         aliasClassName = "me.yetone.alma.app.MainActivity",
         defaultEnabled = true,
         title = "Default",
-        subtitle = "Classic line art with themed icon support",
+        subtitle = "Mint background with themed icon support",
     ),
     Alt1(
         key = "alt1",

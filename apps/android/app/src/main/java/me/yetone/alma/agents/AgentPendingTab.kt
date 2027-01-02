@@ -730,12 +730,7 @@ private fun pendingThumbnail(bitmap: Bitmap): ImageBitmap {
 private suspend fun attachPendingBitmap(t: PendingTab, image: Bitmap) {
     val png = withContext(Dispatchers.Default) { ByteArrayOutputStream().also { image.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray() }
     val thumb = pendingThumbnail(image)
-    if (png.size < 8_000_000) {
-        t.uploadBytes(thumb, png, "image/png")
-    } else {
-        val jpeg = withContext(Dispatchers.Default) { ByteArrayOutputStream().also { image.compress(Bitmap.CompressFormat.JPEG, 85, it) }.toByteArray() }
-        t.uploadBytes(thumb, jpeg, "image/jpeg")
-    }
+    t.uploadBytes(thumb, png, "image/png")
 }
 
 private suspend fun attachPendingPhoto(context: Context, t: PendingTab, uri: Uri) {
@@ -745,10 +740,11 @@ private suspend fun attachPendingPhoto(context: Context, t: PendingTab, uri: Uri
         runCatching { ImageDecoder.decodeBitmap(ImageDecoder.createSource(data)) { d, _, _ -> d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE } }.getOrNull()
     } ?: return
     val thumb = pendingThumbnail(image)
-    if (resolver.getType(uri) == "image/png") {
-        t.uploadBytes(thumb, data, "image/png")
+    val mime = resolver.getType(uri)?.lowercase()
+    if (mime in setOf("image/png", "image/jpeg", "image/jpg", "image/webp", "image/gif")) {
+        t.uploadBytes(thumb, data, if (mime == "image/jpg") "image/jpeg" else mime!!)
     } else {
-        val jpeg = withContext(Dispatchers.Default) { ByteArrayOutputStream().also { image.compress(Bitmap.CompressFormat.JPEG, 85, it) }.toByteArray() }
+        val jpeg = withContext(Dispatchers.Default) { ByteArrayOutputStream().also { image.compress(Bitmap.CompressFormat.JPEG, 100, it) }.toByteArray() }
         t.uploadBytes(thumb, jpeg, "image/jpeg")
     }
 }

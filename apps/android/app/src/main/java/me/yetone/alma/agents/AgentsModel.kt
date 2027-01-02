@@ -320,7 +320,7 @@ class AgentsModel(val backend: Backend, private val scope: CoroutineScope, val c
                 val r = backend.post("/api/herdr/restart-agent", JsonValue.of(*body.toTypedArray()))
                 val e = r.json?.get("error")
                 when {
-                    r.status == 404 -> failRestart(id, "Update Alma on your computer to restart $name from here.")
+                    r.status == 404 -> failRestart(id, "Update Suzuka on your computer to restart $name from here.")
                     e != null -> failRestart(id, AgentRestart.message(e["code"]?.string, e["message"]?.string, name))
                     !r.isOK -> failRestart(id, "The computer answered with HTTP ${r.status}.")
                     else -> finishRestart(id)
@@ -380,7 +380,7 @@ class AgentsModel(val backend: Backend, private val scope: CoroutineScope, val c
                 val r = backend.post("/api/herdr/permission-mode", JsonValue.of(*fields.toTypedArray()))
                 val e = r.json?.get("error")
                 when {
-                    r.status == 404 -> failRestart(id, "Update Alma on your computer to change permissions from here.")
+                    r.status == 404 -> failRestart(id, "Update Suzuka on your computer to change permissions from here.")
                     e != null -> failRestart(id, AgentRestart.message(e["code"]?.string, e["message"]?.string, name))
                     !r.isOK -> failRestart(id, "The computer answered with HTTP ${r.status}.")
                     else -> {
@@ -461,7 +461,7 @@ class AgentsModel(val backend: Backend, private val scope: CoroutineScope, val c
 
     /** An Alma from before scheduled sends answers 404. */
     private fun checkScheduledSend(r: me.yetone.alma.networking.HttpResponse) {
-        if (r.status == 404) throw AgentError("This computer's Alma can't schedule sends yet. Update it first.", "unsupported")
+        if (r.status == 404) throw AgentError("This computer's Suzuka can't schedule sends yet. Update it first.", "unsupported")
         val err = r.json?.get("error")
         if (err != null) throw AgentError(err["message"]?.string ?: "herdr error", err["code"]?.string)
         if (!r.isOK) throw AgentError("The computer answered with HTTP ${r.status}.")
@@ -794,7 +794,7 @@ class AgentsModel(val backend: Backend, private val scope: CoroutineScope, val c
             try {
                 val r = backend.post(path, JsonValue.of())
                 if (r.status == 404 && herdrSetup?.phase == phase) {
-                    herdrSetup = HerdrSetup(before.phase, "Update Alma on your computer to do this from here.")
+                    herdrSetup = HerdrSetup(before.phase, "Update Suzuka on your computer to do this from here.")
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -1639,7 +1639,7 @@ class AgentsModel(val backend: Backend, private val scope: CoroutineScope, val c
         val r = backend.put("/api/herdr/workspace-dirs", JsonValue.of("workspace" to workspace.id, "dirs" to dirs))
         if (!r.isOK) {
             r.json?.get("error")?.get("message")?.string?.takeIf { it.isNotEmpty() }?.let { throw AgentError(it) }
-            if (r.status == 404) throw AgentError("Update Alma on that computer to give a workspace more folders.")
+            if (r.status == 404) throw AgentError("Update Suzuka on that computer to give a workspace more folders.")
             throw AgentError("The computer answered with HTTP ${r.status}.")
         }
         val out = r.json?.get("dirs")?.array.orEmpty().mapNotNull { it.string }
@@ -1671,7 +1671,7 @@ class AgentsModel(val backend: Backend, private val scope: CoroutineScope, val c
         if (!r.isOK) {
             if (was != null) put(was)
             r.json?.get("error")?.get("message")?.string?.takeIf { it.isNotEmpty() }?.let { throw AgentError(it) }
-            if (r.status == 404) throw AgentError("Update Alma on that computer to give chats a worktree.")
+            if (r.status == 404) throw AgentError("Update Suzuka on that computer to give chats a worktree.")
             throw AgentError("The computer answered with HTTP ${r.status}.")
         }
         val got = WorktreeSetting.from(r.json)
@@ -2005,7 +2005,7 @@ class AgentsModel(val backend: Backend, private val scope: CoroutineScope, val c
         val r = backend.get("/api/herdr/archive")
         val next = HerdrArchive.from(r.json)
         if (!r.isOK || next == null) {
-            if (r.status == 404 || (r.isOK && next == null)) throw AgentError("Update Alma on your computer to archive chats.")
+            if (r.status == 404 || (r.isOK && next == null)) throw AgentError("Update Suzuka on your computer to archive chats.")
             throw AgentError(archiveError(r.json) ?: "The computer answered with HTTP ${r.status}.")
         }
         if (seq != archiveSeq) return
@@ -2026,7 +2026,7 @@ class AgentsModel(val backend: Backend, private val scope: CoroutineScope, val c
     /** Closes the chat's tab on the computer, kept to open again later. */
     suspend fun archiveChat(pane: HerdrPane) {
         val r = backend.post("/api/herdr/archive", JsonValue.of("pane" to pane.id))
-        if (r.status == 404 && r.json?.get("error") == null) throw AgentError("Update Alma on your computer to archive chats.")
+        if (r.status == 404 && r.json?.get("error") == null) throw AgentError("Update Suzuka on your computer to archive chats.")
         archiveError(r.json)?.let { throw AgentError(it) }
         if (!r.isOK) throw AgentError("The computer answered with HTTP ${r.status}.")
     }
@@ -2140,7 +2140,7 @@ class AgentsModel(val backend: Backend, private val scope: CoroutineScope, val c
         val p = r.json?.get("path")?.string
         if (!r.isOK || p == null) {
             // An older Alma on the Mac takes images only.
-            if (r.status == 415 && name != null) throw AgentError("Update Alma on your computer to send files.")
+            if (r.status == 415 && name != null) throw AgentError("Update Suzuka on your computer to send files.")
             throw AgentError(r.json?.get("error")?.string ?: "Upload failed (HTTP ${r.status}).")
         }
         return p
@@ -2167,12 +2167,12 @@ class AgentsModel(val backend: Backend, private val scope: CoroutineScope, val c
                 if (done) path += "&done=1"
                 val r = backend.request("POST", path, mapOf("content-type" to mimeType), chunk)
                 if (!r.isOK) {
-                    if (r.status == 415) throw AgentError("Update Alma on your computer to send files.")
+                    if (r.status == 415) throw AgentError("Update Suzuka on your computer to send files.")
                     throw AgentError(r.json?.get("error")?.string ?: "Upload failed (HTTP ${r.status}).")
                 }
                 if (done) return r.json?.get("path")?.string ?: throw AgentError("Upload failed.")
                 // An older Alma saves each part as a file of its own.
-                if (r.json?.get("received") == null) throw AgentError("Update Alma on your computer to send videos.")
+                if (r.json?.get("received") == null) throw AgentError("Update Suzuka on your computer to send videos.")
                 offset = end
             }
         }

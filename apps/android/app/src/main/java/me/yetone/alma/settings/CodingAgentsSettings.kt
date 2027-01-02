@@ -59,7 +59,7 @@ internal data class CodingAgent(
             "region" -> "$name isn't available in your region" to "Its download was refused where the computer is."
             "checksum" -> "The download was damaged" to "This usually passes. Try again."
             "disk" -> "Not enough disk space" to "Free up some space on the computer, then try again."
-            "permission" -> "Alma couldn't write the files" to "A folder on the computer isn't writable."
+            "permission" -> "Suzuka couldn't write the files" to "A folder on the computer isn't writable."
             "timeout" -> "It took too long" to "The connection may be slow. Try again."
             "unsupported" -> "This computer isn't supported yet" to ""
             "needs" -> "Something the installer needs is missing" to error
@@ -195,7 +195,7 @@ internal fun CodingAgentsSettings(app: AppModel, store: CodingAgentsStore = reme
         val list = store.agents
         when {
             store.old -> IosSection {
-                IosRow(separator = false) { T("Update Alma on your computer to do this from here.", IosFont.body, Sys.secondaryLabel) }
+                IosRow(separator = false) { T("Update Suzuka on your computer to do this from here.", IosFont.body, Sys.secondaryLabel) }
             }
             list != null -> {
                 val (there, others) = list.partition { it.installed }

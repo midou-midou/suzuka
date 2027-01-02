@@ -79,7 +79,7 @@ fun QRScannerView(onCode: (String) -> Unit, onCancel: () -> Unit) {
             contentAlignment = Alignment.Center,
         ) { Sym("xmark", IosFont.body.semibold, Color.White, ) }
         T(
-            "Scan the QR in Alma → Settings → Remote Access", IosFont.footnote, Color.White.copy(alpha = 0.85f),
+            "Scan the QR in Suzuka → Settings → Remote Access", IosFont.footnote, Color.White.copy(alpha = 0.85f),
             Modifier.align(Alignment.BottomCenter).iosBottomSafeArea().padding(bottom = 40.dp),
         )
     }

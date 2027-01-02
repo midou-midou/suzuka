@@ -228,7 +228,7 @@ object HerdrSent {
     /** What a card says when the computer won't hand the file over. */
     internal fun failure(status: Int, error: String?): String = when {
         // An older Alma's catch-all.
-        status == 404 && error == "Route not found" -> "Update Alma on your computer to do this from here."
+        status == 404 && error == "Route not found" -> "Update Suzuka on your computer to do this from here."
         status == 404 -> "No longer on the computer"
         status == 413 -> "Too large to open here"
         else -> "Couldn't open"

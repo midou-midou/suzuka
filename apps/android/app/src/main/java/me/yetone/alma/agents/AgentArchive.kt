@@ -98,7 +98,7 @@ data class ArchiveHits(
     /** Why a chat may be missing from the hits. */
     enum class Unread(val note: String) {
         Cut("Not everything was read, so some chats may be missing."),
-        Outdated("Only names were searched. Update Alma on that computer to search what was said."),
+        Outdated("Only names were searched. Update Suzuka on that computer to search what was said."),
         Failed("Only names were searched: the computer didn't answer."),
     }
 

@@ -410,7 +410,7 @@ class AlmaPipe(private val rescorer: Rescorer) : DictationPipe {
                 // refusal is the phone's speech service, so SenseVoice goes on.
                 SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS ->
                     if (Dictation.authorized()) { if (finishing) settle?.complete(shown) else liveGaveUp(error) }
-                    else onError("Allow Alma to use the microphone in Settings.")
+                    else onError("Allow Suzuka to use the microphone in Settings.")
                 SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> {}
                 else -> if (finishing) {
                     settle?.complete(shown)

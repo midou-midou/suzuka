@@ -88,7 +88,7 @@ object NavRestore {
         val obj = JsonValue.parse(raw) ?: return null
         val savedAt = obj["savedAt"]?.string?.toLongOrNull() ?: return null
         val ids = obj["ids"]?.array?.mapNotNull { it.string } ?: emptyList()
-        val side = if (obj["side"]?.string == SidebarSide.Herdr.name) SidebarSide.Herdr else SidebarSide.Alma
+        val side = SidebarSide.Alma
         return NavRestoreSnapshot(ids = ids, side = side, savedAt = savedAt)
     }
 
@@ -150,5 +150,5 @@ object NavRestore {
     }
 
     private fun normalizeSide(side: SidebarSide): SidebarSide =
-        if (side == SidebarSide.Herdr) SidebarSide.Herdr else SidebarSide.Alma
+        SidebarSide.Alma
 }

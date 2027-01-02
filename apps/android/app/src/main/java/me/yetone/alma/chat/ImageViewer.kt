@@ -443,10 +443,10 @@ private fun ChromeGlyph(symbol: String, description: String, glass: dev.chrisban
 /** Save to Photos: the picture goes into Pictures/Alma. Returns the error to show, or null. */
 private fun saveToGallery(context: Context, image: Bitmap): String? {
     val values = ContentValues().apply {
-        put(MediaStore.Images.Media.DISPLAY_NAME, "Alma-${System.currentTimeMillis()}.png")
+        put(MediaStore.Images.Media.DISPLAY_NAME, "Suzuka-${System.currentTimeMillis()}.png")
         put(MediaStore.Images.Media.MIME_TYPE, "image/png")
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Alma")
+            put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Suzuka")
             put(MediaStore.Images.Media.IS_PENDING, 1)
         }
     }
@@ -455,7 +455,7 @@ private fun saveToGallery(context: Context, image: Bitmap): String? {
         resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
     } catch (_: SecurityException) {
         null
-    } ?: return "Allow Alma to add photos in Settings to save images."
+    } ?: return "Allow Suzuka to add photos in Settings to save images."
     return try {
         val ok = resolver.openOutputStream(uri)?.use { image.compress(Bitmap.CompressFormat.PNG, 100, it) } ?: false
         if (!ok) {

@@ -1,8 +1,8 @@
 // The Mac's Remote Access screen shows a QR that encodes a deep link; the
 // same link is what the user pastes when the camera route isn't available.
 //
-//   plaintext: alma://connect?u=<https relay connect URL>
-//   encrypted: alma://connect?u=<relay origin>&k=<connect code>&e2e=1
+//   plaintext: suzuka://connect?u=<https relay connect URL>
+//   encrypted: suzuka://connect?u=<relay origin>&k=<connect code>&e2e=1
 
 package me.yetone.alma.pairing
 
@@ -23,7 +23,7 @@ data class PairingLink(val target: URI, val e2e: Boolean, val code: String) {
         fun parse(raw: String): PairingLink? {
             val trimmed = raw.trim()
             val uri = try { URI(trimmed) } catch (_: Throwable) { return null }
-            if (uri.scheme?.lowercase() != "alma") return null
+            if (uri.scheme?.lowercase() !in setOf("suzuka", "alma")) return null
             val route = uri.host ?: (uri.rawSchemeSpecificPart ?: "").substringBefore('?').trim('/')
             if (route != "connect") return null
             val query = uri.rawQuery ?: trimmed.substringAfter('?', "")

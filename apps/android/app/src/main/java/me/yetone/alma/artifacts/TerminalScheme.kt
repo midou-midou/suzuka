@@ -79,12 +79,12 @@ data class TerminalScheme(
         /** The desktop's stock look with no base46 theme active
          *  (src/index.css `:root` / `.dark` fed through buildTerminalThemeFromCSS). */
         val almaLight = TerminalScheme(
-            id = "alma-light", title = "Alma", isDark = false, background = 0xffffff, foreground = 0x1a1a1a, selection = 0xadd6ff,
+            id = "alma-light", title = "Suzuka", isDark = false, background = 0xffffff, foreground = 0x1a1a1a, selection = 0xadd6ff,
             ansi = listOf(0x000000, 0xe45649, 0x50a14f, 0xc18401, 0x4078f2, 0xa626a4, 0x0184bc, 0x1a1a1a,
                 0xa0a1a7, 0xe45649, 0x50a14f, 0xc18401, 0x4078f2, 0xa626a4, 0x0184bc, 0x1a1a1a),
         )
         val almaDark = TerminalScheme(
-            id = "alma-dark", title = "Alma", isDark = true, background = 0x282c34, foreground = 0xdcdfe4, selection = 0x3e4451,
+            id = "alma-dark", title = "Suzuka", isDark = true, background = 0x282c34, foreground = 0xdcdfe4, selection = 0x3e4451,
             ansi = listOf(0x282c34, 0xe06c75, 0x98c379, 0xe5c07b, 0x61afef, 0xc678dd, 0x56b6c2, 0xdcdfe4,
                 0x5c6370, 0xe06c75, 0x98c379, 0xe5c07b, 0x61afef, 0xc678dd, 0x56b6c2, 0xffffff),
         )
@@ -138,8 +138,8 @@ data class TerminalScheme(
         /** Settings row value. */
         fun title(of: Choice): String = when (of) {
             Choice.Mac -> "Same as Computer"
-            Choice.Alma -> "Alma"
-            is Choice.Scheme -> base46(of.id)?.title ?: "Alma"
+            Choice.Alma -> "Suzuka"
+            is Choice.Scheme -> base46(of.id)?.title ?: "Suzuka"
         }
 
         fun contrastRatio(a: Int, b: Int): Double {

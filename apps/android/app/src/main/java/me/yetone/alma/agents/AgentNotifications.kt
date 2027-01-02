@@ -302,17 +302,17 @@ object AgentNotifications {
             var agents = app.agents
             if (mac != null && key != null && key != mac) {
                 agents = app.peerPairing(mac)?.let { app.peerAgents[it.id] }
-                    ?: return@launch couldNotAnswer(paneID, mac, tag, was, "It's on another device. Open Alma to answer.")
+                    ?: return@launch couldNotAnswer(paneID, mac, tag, was, "It's on another device. Open Suzuka to answer.")
             }
-            if (agents == null) return@launch couldNotAnswer(paneID, mac, tag, was, "Alma isn't paired with this device.")
+            if (agents == null) return@launch couldNotAnswer(paneID, mac, tag, was, "Suzuka isn't paired with this device.")
             // The tunnel may have died while the phone slept: one more go.
             for (attempt in 0 until 2) {
                 try {
                     when (action) {
                         ACTION_ALLOW, ACTION_DENY -> {
-                            if (screen == null) return@launch couldNotAnswer(paneID, mac, tag, was, "Open Alma to answer.")
+                            if (screen == null) return@launch couldNotAnswer(paneID, mac, tag, was, "Open Suzuka to answer.")
                             if (!answer(agents, paneID, action == ACTION_ALLOW, screen)) {
-                                return@launch couldNotAnswer(paneID, mac, tag, was, "The question changed. Open Alma to see it.")
+                                return@launch couldNotAnswer(paneID, mac, tag, was, "The question changed. Open Suzuka to see it.")
                             }
                         }
                         ACTION_REPLY -> {

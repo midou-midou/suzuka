@@ -140,7 +140,7 @@ object CrashLog {
 
     private fun report(thread: Thread, error: Throwable): String {
         val trace = StringWriter().also { error.printStackTrace(PrintWriter(it)) }.toString()
-        val device = runCatching { Log.deviceLine }.getOrDefault("Alma ${runCatching { Platform.versionString }.getOrDefault("?")}")
+        val device = runCatching { Log.deviceLine }.getOrDefault("Suzuka ${runCatching { Platform.versionString }.getOrDefault("?")}")
         return "${Instant.now()} · $device · thread ${thread.name}\n${trace.take(16_000)}"
     }
 }

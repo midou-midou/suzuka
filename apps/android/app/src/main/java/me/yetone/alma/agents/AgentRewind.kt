@@ -65,7 +65,7 @@ object HerdrRewind {
     const val CONVERSATION = "conversation"
     const val CODE = "code"
 
-    const val TOO_OLD = "Update Alma on that computer to rewind its chats."
+    const val TOO_OLD = "Update Suzuka on that computer to rewind its chats."
     const val LOST = "Lost touch with the computer while rewinding. Check the chat."
 
     /** How long a rewind may take: the agent restarts on the cut session. */
@@ -81,7 +81,7 @@ object HerdrRewind {
     /** The agents whose sessions can be forked into a new tab. */
     private val branchAgents = setOf("claude", "codex", "pi", "omp")
 
-    const val BRANCH_TOO_OLD = "Update Alma on that computer to branch a chat."
+    const val BRANCH_TOO_OLD = "Update Suzuka on that computer to branch a chat."
     const val BRANCH_LOST = "Lost touch with the computer while branching. Check the chat."
 
     fun agentOf(pane: HerdrPane): String? =

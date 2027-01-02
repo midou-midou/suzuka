@@ -51,7 +51,7 @@ private class DevDockBackend : Backend {
     private val shells = mutableListOf("Terminal 1")
     private val all = listOf(
         "ios-native/project.yml" to "modified",
-        "ios-native/Alma/Chat/ChatView.swift" to "modified",
+        "ios-native/Suzuka/Chat/ChatView.swift" to "modified",
         "scripts/build-sqlite.sh" to "untracked",
     )
 
@@ -68,7 +68,7 @@ private class DevDockBackend : Backend {
             JsonValue.of("id" to "u1", "kind" to "user", "time" to ago(90_000), "text" to "Fix the iOS archive"),
             tool("w1", "Write", mapOf("file_path" to "scripts/build-sqlite.sh", "content" to "#!/bin/sh\nset -eu\nxcodebuild -create-xcframework\n"), 90_000),
             tool("e1", "Edit", mapOf("file_path" to "/Users/me/alma/ios-native/project.yml", "old_string" to "iOS: \"16.0\"", "new_string" to "iOS: \"17.0\""), 3_600),
-            tool("e2", "Edit", mapOf("file_path" to "/Users/me/alma/ios-native/Alma/Chat/ChatView.swift", "old_string" to "if #available(iOS 17, *) {\n    scroll()\n}", "new_string" to "scroll()"), 1_800),
+            tool("e2", "Edit", mapOf("file_path" to "/Users/me/alma/ios-native/Suzuka/Chat/ChatView.swift", "old_string" to "if #available(iOS 17, *) {\n    scroll()\n}", "new_string" to "scroll()"), 1_800),
             tool("e3", "Edit", mapOf("file_path" to "/Users/me/alma/ios-native/project.yml", "old_string" to "SWIFT_VERSION: \"5.9\"", "new_string" to "SWIFT_VERSION: \"6.0\"\nSWIFT_STRICT_CONCURRENCY: complete"), 600),
             tool("s1", "Bash", mapOf("command" to "alma send file ~/Downloads/archive-log.txt"), 300, "sent"),
             tool("a1", "Agent", mapOf("description" to "Find every menu test", "subagent_type" to "Explore", "prompt" to "…"), 120, "Four menu tests, all in MenuUITests."),
@@ -174,7 +174,7 @@ private class DevDockBackend : Backend {
         if (!path.startsWith("/ws/terminal/")) throw RelayError.NotConnected()
         // A shell in the chat's folder.
         val prompt = "\u001b[1;32mme@mac-mini\u001b[0m \u001b[1;34m~/alma\u001b[0m (fix-ios-archive) $ git status -sb\r\n" +
-            "## fix-ios-archive...origin/fix-ios-archive [ahead 1]\r\nM  ios-native/project.yml\r\n M ios-native/Alma/Chat/ChatView.swift\r\n" +
+            "## fix-ios-archive...origin/fix-ios-archive [ahead 1]\r\nM  ios-native/project.yml\r\n M ios-native/Suzuka/Chat/ChatView.swift\r\n" +
             "?? scripts/build-sqlite.sh\r\n\u001b[1;32mme@mac-mini\u001b[0m \u001b[1;34m~/alma\u001b[0m (fix-ios-archive) $ "
         val ch = Channel<SocketMessage>(Channel.UNLIMITED)
         ch.trySend(SocketMessage.Text(JsonValue.of("type" to "terminal_output", "data" to prompt).encoded().decodeToString()))

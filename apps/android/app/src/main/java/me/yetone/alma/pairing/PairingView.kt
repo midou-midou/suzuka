@@ -31,7 +31,7 @@ fun PairingView(app: AppModel, onDone: (() -> Unit)? = null) {
     fun apply(raw: String) {
         val link = PairingLink.parse(raw)
         if (link == null) {
-            error = "That isn't an Alma pairing link."
+            error = "That isn't a Suzuka pairing link."
             Haptics.notify(Haptics.Notify.Error)
             return
         }
@@ -53,7 +53,7 @@ fun PairingView(app: AppModel, onDone: (() -> Unit)? = null) {
                 modifier = Modifier.size(88.dp).clip(RoundedCornerShape(22.dp)),
             )
             Spacer(Modifier.height(28.dp))
-            T(if (onDone == null) "Alma" else "Add a Device", sysFont(34, FontWeight.Bold), Sys.label)
+            T(if (onDone == null) "Suzuka" else "Add a Device", sysFont(34, FontWeight.Bold), Sys.label)
             Spacer(Modifier.height(6.dp))
             T(
                 if (onDone == null) "Your computer's agent, in your pocket." else "Switch between your devices in Settings.",
@@ -72,7 +72,7 @@ fun PairingView(app: AppModel, onDone: (() -> Unit)? = null) {
                 )
             }
             T(
-                "On your computer, open Alma → Settings → Remote Access.", IosFont.footnote, Sys.tertiaryLabel,
+                "On your computer, open Suzuka → Settings → Remote Access.", IosFont.footnote, Sys.tertiaryLabel,
                 Modifier.padding(top = 18.dp, bottom = 24.dp), align = TextAlign.Center,
             )
         }
@@ -96,7 +96,7 @@ fun PairingView(app: AppModel, onDone: (() -> Unit)? = null) {
                 AlertButton("Connect") { apply(pasted); pasted = "" },
             ),
             onDismiss = { pasting = false },
-            field = AlertField("alma://connect?…", pasted, { pasted = it }, autocap = false),
+            field = AlertField("suzuka://connect?…", pasted, { pasted = it }, autocap = false),
         )
     }
     error?.let { msg ->

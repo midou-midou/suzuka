@@ -4,19 +4,9 @@ import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
-import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.hasAnyDescendant
-import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isRoot
-import androidx.compose.ui.test.swipe
-import androidx.compose.ui.geometry.Offset
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import me.yetone.alma.design.MenuItem
-import me.yetone.alma.design.rememberContextMenuAnchor
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -97,25 +87,5 @@ class SelectAndMenuScrollTest {
             found = views.flatMap { scrollers(it) }.firstOrNull { it.isAttachedToWindow && it.height > 0 }
         }
         return found
-    }
-
-    @Test fun aLongMessageMenuScrollsToItsLastItem() {
-        val items = (1..24).map { MenuItem("Action $it", "doc.on.doc") {} }
-        rule.setContent {
-            val anchor = rememberContextMenuAnchor()
-            MessageContextMenu({ true }, items, alignEnd = false, anchor = anchor, onDismiss = {}) {
-                MessagePreview((1..60).joinToString("\n") { "Paragraph $it" }, user = false)
-            }
-        }
-        rule.waitForIdle()
-        Thread.sleep(500)
-        // The menu's own root, in the page's window or in one of its own; drag within its lower part.
-        repeat(4) {
-            rule.onNode(isRoot() and hasAnyDescendant(hasText("Action 1"))).performTouchInput {
-                swipe(Offset(centerX, height * 0.9f), Offset(centerX, height * 0.45f), 300)
-            }
-            rule.waitForIdle()
-        }
-        rule.onNodeWithText("Action 24").assertIsDisplayed()
     }
 }

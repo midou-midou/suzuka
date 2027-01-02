@@ -19,16 +19,16 @@ import me.yetone.alma.support.L10n
 internal data class ReplyStep(val kind: Kind, val detail: String = "") {
     enum class Kind { Thinking, Searching, Reading, Editing, Running, Delegating, Tool, Writing }
 
-    /** The chip's few letters: it has room for about four Chinese characters. */
+    /** The chip's few letters: Android 16 / Now Bar chips fit ~7 Latin chars or ~4 Chinese chars. */
     fun chip(zh: Boolean = L10n.chinese): String = when (kind) {
-        Kind.Thinking -> if (zh) "思考中" else "Thinking"
-        Kind.Searching -> if (zh) "查资料" else "Searching"
-        Kind.Reading -> if (zh) "读取中" else "Reading"
-        Kind.Editing -> if (zh) "改文件" else "Editing"
-        Kind.Running -> if (zh) "执行中" else "Running"
-        Kind.Delegating -> if (zh) "分派中" else "Delegating"
-        Kind.Tool -> if (zh) "用工具" else "Using tool"
-        Kind.Writing -> if (zh) "撰写中" else "Writing"
+        Kind.Thinking -> if (zh) "思考中" else "Think"
+        Kind.Searching -> if (zh) "查资料" else "Search"
+        Kind.Reading -> if (zh) "读取中" else "Read"
+        Kind.Editing -> if (zh) "改文件" else "Edit"
+        Kind.Running -> if (zh) "执行中" else "Run"
+        Kind.Delegating -> if (zh) "分派中" else "Agent"
+        Kind.Tool -> if (zh) "用工具" else "Tool"
+        Kind.Writing -> if (zh) "撰写中" else "Write"
     }
 
     fun line(zh: Boolean = L10n.chinese): String {

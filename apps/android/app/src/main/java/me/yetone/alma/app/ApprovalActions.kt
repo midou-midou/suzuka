@@ -47,7 +47,7 @@ internal object ApprovalActions {
             // The app holds one computer's link: another's request waits
             // until that one is opened.
             if (mac != null && app.pairing != null && app.pairing?.pushKey != mac) {
-                return@launch say(app, c, "It's on another device. Open Alma to answer.")
+                return@launch say(app, c, "It's on another device. Open Suzuka to answer.")
             }
             app.pendingApprovals.firstOrNull { it.requestId == requestId }
                 ?.let { return@launch app.answerApproval(it, word) }
@@ -56,7 +56,7 @@ internal object ApprovalActions {
             val sent = runCatching { api?.respondApproval(requestId, word) }
             if (sent.getOrNull() == null) {
                 Log.app.error("approval answer failed: ${sent.exceptionOrNull()?.message ?: "no link"}")
-                say(app, c, "Open Alma to answer.")
+                say(app, c, "Open Suzuka to answer.")
             }
         }
     }
@@ -77,7 +77,7 @@ class ApprovalReceiver : BroadcastReceiver() {
         // The shade unlocks the phone before it sends an Allow; Xiaomi's own
         // card may not.
         if (XiaomiFocus.on && word != "deny" && context.getSystemService(KeyguardManager::class.java)?.isDeviceLocked == true) {
-            Toast.makeText(context, L10n.tr("Open Alma to answer."), Toast.LENGTH_LONG).show()
+            Toast.makeText(context, L10n.tr("Open Suzuka to answer."), Toast.LENGTH_LONG).show()
             return
         }
         PushCenter.removeApproval(id)

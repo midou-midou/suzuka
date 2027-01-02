@@ -45,7 +45,7 @@ fun DesktopUpdateRows(app: AppModel) {
     var checkError by remember { mutableStateOf<String?>(null) }
     u.current?.let { current ->
         IosRow {
-            T("Alma on the Computer", IosFont.body, Theme.Text.primary, maxLines = 1)
+            T("Suzuka on the Computer", IosFont.body, Theme.Text.primary, maxLines = 1)
             Spacer(Modifier.width(SettingsGrid.valueGapX).weight(1f))
             T(current, IosFont.body, Sys.secondaryLabel, maxLines = 1)
         }
@@ -115,7 +115,7 @@ fun UpdateAllDevicesRow(app: AppModel) {
     }
     if (confirming) {
         IosConfirmationDialog(
-            title = "Update Alma on all your devices?",
+            title = "Update Suzuka on all your devices?",
             message = "Each one downloads its update and restarts on it. A reply being written there stops.",
             buttons = listOf(
                 AlertButton("Cancel", AlertButton.Role.Cancel),
@@ -168,8 +168,8 @@ fun DesktopRestartConfirmation(app: AppModel, version: String?, onAsking: (Boole
     LaunchedEffect(open) { if (!open && !pending && result == null) onDismiss() }
     if (open) {
         IosConfirmationDialog(
-            title = "Restart Alma on the computer to update?",
-            message = "Alma closes and reopens on the new version, which takes a few seconds. A reply being written stops.",
+            title = "Restart Suzuka on the computer to update?",
+            message = "Suzuka closes and reopens on the new version, which takes a few seconds. A reply being written stops.",
             buttons = listOf(
                 AlertButton("Cancel", AlertButton.Role.Cancel),
                 AlertButton("Restart Now") {
@@ -196,7 +196,7 @@ fun DesktopRestartConfirmation(app: AppModel, version: String?, onAsking: (Boole
         IosAlert(
             title = if (r == AppModel.DesktopInstall.AskedOnComputer) "Confirm on the computer" else "Couldn't restart",
             message = when (r) {
-                AppModel.DesktopInstall.AskedOnComputer -> "This version of Alma on the computer asks there before it restarts. Updates after this one can be finished from the phone."
+                AppModel.DesktopInstall.AskedOnComputer -> "This version of Suzuka on the computer asks there before it restarts. Updates after this one can be finished from the phone."
                 is AppModel.DesktopInstall.Failed -> r.message
                 else -> null
             },
@@ -242,7 +242,7 @@ fun DesktopUpdateNote(app: AppModel, enter: androidx.compose.animation.EnterTran
         ) {
             Sym("arrow.down.circle", IosFont.subheadline, Theme.accent)
             Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                T("Alma $v is ready", IosFont.subheadline.semibold, Theme.Text.primary, maxLines = 1)
+                T("Suzuka $v is ready", IosFont.subheadline.semibold, Theme.Text.primary, maxLines = 1)
                 T(desktopUpdateWhere(pairing?.name), IosFont.caption, Sys.secondaryLabel, maxLines = 1)
             }
             Box(

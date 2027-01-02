@@ -55,10 +55,9 @@ enum class SidebarSide { Alma, Herdr }
 /** Set over herdr's list on a phone: picks the other side of the switch. */
 val LocalSidePick = compositionLocalOf<((SidebarSide) -> Unit)?> { null }
 
-/** The tabs there are; the side shown always has its own. */
-internal fun switchSides(side: SidebarSide, herdr: Boolean, alma: Boolean): List<SidebarSide> = listOfNotNull(
-    SidebarSide.Alma.takeIf { alma || side == SidebarSide.Alma },
-    SidebarSide.Herdr.takeIf { herdr || side == SidebarSide.Herdr },
+/** Herdr UI is removed; only the Alma/Suzuka side is available. */
+internal fun switchSides(side: SidebarSide, herdr: Boolean, alma: Boolean): List<SidebarSide> = listOf(
+    SidebarSide.Alma,
 )
 
 /** Alma | herdr. The side shown stays picked. Supports both
@@ -206,7 +205,7 @@ fun SideSwitch(
                         }
                         Spacer(Modifier.width(5.dp))
                         T(
-                            when (s) { SidebarSide.Alma -> "Alma"; SidebarSide.Herdr -> "herdr" },
+                            when (s) { SidebarSide.Alma -> "Suzuka"; SidebarSide.Herdr -> "herdr" },
                             IosFont.footnote.copy(fontWeight = if (on) FontWeight.SemiBold else FontWeight.Medium),
                             if (on) Sys.label else Sys.secondaryLabel,
                             Modifier.padding(horizontal = 3.dp),

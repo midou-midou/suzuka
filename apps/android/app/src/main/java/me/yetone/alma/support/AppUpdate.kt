@@ -223,8 +223,8 @@ object AppUpdate {
     private var download: Job? = null
 
     private val dir: File get() = File(Platform.context.filesDir, "update")
-    private fun apkFile(r: Release) = File(dir, "Alma-${r.version}.apk")
-    private fun profileFile(r: Release) = File(dir, "Alma-${r.version}.dm")
+    private fun apkFile(r: Release) = File(dir, "Suzuka-${r.version}.apk")
+    private fun profileFile(r: Release) = File(dir, "Suzuka-${r.version}.dm")
 
     private fun stored(): Release? {
         val j = Defaults.json(FOUND) ?: return null
@@ -735,7 +735,7 @@ object AppUpdate {
         val pi = PendingIntent.getActivity(ctx, 0, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val n = NotificationCompat.Builder(ctx, CHANNEL)
             .setSmallIcon(R.drawable.ic_stat_alma)
-            .setContentTitle("Alma updated to $current")
+            .setContentTitle("Suzuka updated to $current")
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setAutoCancel(true)

@@ -155,7 +155,7 @@ fun AgentSubagentSheet(paneID: String, tool: HerdrToolCall, onDismiss: () -> Uni
                         SubagentHeader(tool, model, running)
                         T(
                             if (phase == AgentSubagentModel.Phase.Outdated)
-                                "Update Alma on your computer to follow the subagent's own steps. Its result is below."
+                                "Update Suzuka on your computer to follow the subagent's own steps. Its result is below."
                             else "No transcript was found for this subagent.",
                             IosFont.footnote,
                             Theme.Text.secondary,

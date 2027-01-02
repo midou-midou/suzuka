@@ -107,7 +107,7 @@ fun BrowserGuideCard(guide: BrowserGuideModel, model: ThreadModel, openScreen: (
             Heading(guide, state)
             if (state == BrowserGuide.Need.Install) {
                 if (guide.canHelp) Steps(guide)
-                else T("Open this chat in Alma on your computer: the steps and the folder are there.", IosFont.subheadline, Theme.Text.primary, Modifier.padding(top = 12.dp))
+                else T("Open this chat in Suzuka on your computer: the steps and the folder are there.", IosFont.subheadline, Theme.Text.primary, Modifier.padding(top = 12.dp))
             }
             if (guide.opened && guide.canHelp && state != BrowserGuide.Need.Ready) {
                 // The two steps left take a hand on the computer; this is one.
@@ -134,15 +134,15 @@ private fun Hairline() = Box(Modifier.fillMaxWidth().height(0.5.dp).background(T
 private fun Heading(guide: BrowserGuideModel, state: BrowserGuide.Need) {
     val name = guide.browserName ?: L10n.tr("your browser")
     val title = when (state) {
-        BrowserGuide.Need.Install -> "Let Alma use your browser"
+        BrowserGuide.Need.Install -> "Let Suzuka use your browser"
         BrowserGuide.Need.Away -> "Open $name to go on"
         BrowserGuide.Need.Outdated -> "Reload the extension once"
         BrowserGuide.Need.Ready -> "Connected to $name"
     }
     val text = when (state) {
-        BrowserGuide.Need.Install -> "Add its extension on your computer, once. Alma works in a tab group of its own and leaves your tabs alone."
-        BrowserGuide.Need.Away -> "Alma's extension is in it and connects by itself."
-        BrowserGuide.Need.Outdated -> "Press the reload button on Alma's card. After that it updates by itself."
+        BrowserGuide.Need.Install -> "Add its extension on your computer, once. Suzuka works in a tab group of its own and leaves your tabs alone."
+        BrowserGuide.Need.Away -> "Suzuka's extension is in it and connects by itself."
+        BrowserGuide.Need.Outdated -> "Press the reload button on Suzuka's card. After that it updates by itself."
         BrowserGuide.Need.Ready -> null
     }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -360,7 +360,7 @@ private fun BrowserGuidePicture(live: Boolean) {
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp),
                     ) {
                         T(
-                            "Alma", small(9.5f).copy(fontWeight = FontWeight.SemiBold), Theme.Palette.card,
+                            "Suzuka", small(9.5f).copy(fontWeight = FontWeight.SemiBold), Theme.Palette.card,
                             Modifier.background(ink, RoundedCornerShape(5.dp)).padding(horizontal = 6.dp, vertical = 2.dp), maxLines = 1,
                         )
                         repeat(2) { GroupTab(ink) }

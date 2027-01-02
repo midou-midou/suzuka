@@ -44,7 +44,7 @@ enum class DictationEngine(val raw: String) {
 
     val title: String
         get() = when (this) {
-            Alma -> "Alma"
+            Alma -> "Suzuka"
             System -> "System"
             Streaming -> "Paraformer"
             SenseVoice -> "SenseVoice"

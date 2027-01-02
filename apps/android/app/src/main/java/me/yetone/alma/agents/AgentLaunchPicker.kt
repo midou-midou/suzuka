@@ -86,7 +86,7 @@ fun AgentModelButton(launch: AgentModelPicking, modifier: Modifier = Modifier, r
                 })
                 if (launch.outdated) {
                     add(MenuItem.Divider)
-                    add(MenuItem("Update Alma on the computer to see which is in use", enabled = false))
+                    add(MenuItem("Update Suzuka on the computer to see which is in use", enabled = false))
                 }
             },
             offset = aboveTools, alignment = Alignment.BottomStart, focusable = false,
@@ -232,7 +232,7 @@ fun AgentModelSheet(launch: AgentModelPicking, onDismiss: () -> Unit, initialQue
             }
             if (launch.outdated) {
                 item("outdated") {
-                    T("Update Alma on the computer to see which is in use", IosFont.footnote, Theme.Text.secondary,
+                    T("Update Suzuka on the computer to see which is in use", IosFont.footnote, Theme.Text.secondary,
                         Modifier.fillMaxWidth().padding(horizontal = 22.dp, vertical = 12.dp))
                 }
             }

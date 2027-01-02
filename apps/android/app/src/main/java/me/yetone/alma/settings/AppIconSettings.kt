@@ -73,7 +73,7 @@ internal fun AppIconPicker() {
 
     SettingsPageScaffold("App Icon") {
         IosSection(
-            footer = "Changes Alma's icon on your Home Screen and in the app. Your launcher may take a moment to update.",
+            footer = "Changes Suzuka's icon on your Home Screen and in the app. Your launcher may take a moment to update.",
         ) {
             choices.forEachIndexed { index, choice ->
                 val selected = choice == current

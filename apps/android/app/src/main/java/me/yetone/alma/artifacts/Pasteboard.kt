@@ -21,7 +21,7 @@ internal object Pasteboard {
     var string: String?
         get() = try { cm?.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(Platform.context)?.toString() } catch (_: Throwable) { null }
         set(value) {
-            try { cm?.setPrimaryClip(ClipData.newPlainText("Alma", value ?: "")) } catch (_: Throwable) {}
+            try { cm?.setPrimaryClip(ClipData.newPlainText("Suzuka", value ?: "")) } catch (_: Throwable) {}
         }
 
     fun addListener(l: ClipboardManager.OnPrimaryClipChangedListener) { cm?.addPrimaryClipChangedListener(l) }

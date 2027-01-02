@@ -27,9 +27,9 @@ internal object DevBrowserGuide {
         if (mode.isEmpty()) return emptyList()
         app.devUseBackend(Computer(mode))
         val said = when (mode) {
-            "away" -> "EXTENSION_AWAY: Alma's browser extension is in a browser that isn't open."
-            "outdated" -> "EXTENSION_OUTDATED: Alma's browser extension is an old one."
-            else -> "EXTENSION_NOT_INSTALLED: Alma's browser extension isn't in a browser yet."
+            "away" -> "EXTENSION_AWAY: Suzuka's browser extension is in a browser that isn't open."
+            "outdated" -> "EXTENSION_OUTDATED: Suzuka's browser extension is an old one."
+            else -> "EXTENSION_NOT_INSTALLED: Suzuka's browser extension isn't in a browser yet."
         }
         fun msg(id: String, role: String, at: Long, vararg parts: Map<String, Any>) = ChatMessage.from(JsonValue.of(
             "id" to id, "threadId" to threadId, "createdAt" to now.minusSeconds(at).toString(),
@@ -83,7 +83,7 @@ internal object DevBrowserGuide {
                         mapOf("success" to true, "browsers" to listOf(b("chrome", "Chrome"), b("edge", "Edge"), b("arc", "Arc")))
                     }
                     "extensions", "browser" -> if (mode == "failing") {
-                        mapOf("success" to false, "code" to "busy", "error" to "Alma on your computer is busy. Try again.")
+                        mapOf("success" to false, "code" to "busy", "error" to "Suzuka on your computer is busy. Try again.")
                     } else {
                         openedAt = System.currentTimeMillis()
                         mapOf("success" to true, "browser" to "Chrome")

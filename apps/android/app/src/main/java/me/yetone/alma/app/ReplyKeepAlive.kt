@@ -59,6 +59,8 @@ internal data class ReplyLive(
     val canReply: Boolean = false,
     /** The chat's newest message didn't get away. */
     val unsent: Boolean = false,
+    /** Wall-clock ms when the current reply turn started (drives the native chronometer). */
+    val startedAt: Long = 0L,
 ) {
     enum class Waiting { Approval, Question }
 
@@ -66,7 +68,7 @@ internal data class ReplyLive(
         /** The turns under way; one that waits on you comes first. Null when none is. */
         fun of(app: AppModel, pinned: Boolean): ReplyLive? {
             val ids = app.generatingIds + app.subagentWorkingIds
-            if (ids.isEmpty()) return if (pinned) ReplyLive(null, "Alma", null, null) else null
+            if (ids.isEmpty()) return if (pinned) ReplyLive(null, "Suzuka", null, null) else null
             val approval = app.pendingApprovals.firstOrNull { it.threadId in ids } ?: app.pendingApprovals.firstOrNull()
             val question = app.pendingQuestions.firstOrNull { it.threadId in ids } ?: app.pendingQuestions.firstOrNull()
             val waiting = when {
@@ -76,7 +78,7 @@ internal data class ReplyLive(
             }
             val asked = (approval?.threadId ?: question?.threadId)?.takeIf { id -> app.threads.any { it.id == id } }
             val id = asked ?: ids.firstOrNull { id -> app.threads.any { it.id == id } } ?: ids.first()
-            val title = app.threads.firstOrNull { it.id == id }?.title?.trim()?.takeIf { it.isNotEmpty() } ?: "Alma"
+            val title = app.threads.firstOrNull { it.id == id }?.title?.trim()?.takeIf { it.isNotEmpty() } ?: "Suzuka"
             val model = app.openThreadModel(id)
             val step = if (waiting == null) model?.let { ReplyStep.of(it.messages) } else null
             return ReplyLive(id, title, waiting, app.pairing?.pushKey, step = step, ask = approval,
@@ -110,7 +112,7 @@ class ReplyKeepAlive : Service() {
             if (!running) stopSelf(startId)
             return START_NOT_STICKY
         }
-        val n = notification(this, current ?: ReplyLive(null, "Alma", null, null))
+        val n = notification(this, current ?: ReplyLive(null, "Suzuka", null, null))
         val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC else 0
         runCatching { ServiceCompat.startForeground(this, NOTIFICATION_ID, n, type) }
             .onFailure { Log.app.error("keep-alive start failed: ${it.message}"); stopSelf() }
@@ -148,6 +150,8 @@ class ReplyKeepAlive : Service() {
         /** A turn is under way; started once the app is in front if not yet. */
         private var wanted = false
         private var current: ReplyLive? = null
+        /** Wall-clock start of the currently tracked turn, keyed by threadId (or empty). */
+        private var turnStarted: Pair<String, Long>? = null
         /** Written on the notification during the turn under way, with its chat. */
         private var said: Pair<String, String>? = null
         private val main = Handler(Looper.getMainLooper())
@@ -163,7 +167,13 @@ class ReplyKeepAlive : Service() {
                 // ALMA_DEV_KEEPALIVE=1 holds it on, to test without a real turn.
                 val pinned = me.yetone.alma.support.DevFlags.env("ALMA_DEV_KEEPALIVE") == "1"
                 var saidAt = 0L
-                snapshotFlow { ReplyLive.of(app, pinned) }.distinctUntilChanged().collectLatest { s ->
+                snapshotFlow { ReplyLive.of(app, pinned) }.distinctUntilChanged().collectLatest { raw ->
+                    val s = raw?.let {
+                        val key = it.threadId.orEmpty()
+                        val startMs = turnStarted?.takeIf { (k, _) -> k == key }?.second
+                            ?: System.currentTimeMillis().also { now -> turnStarted = key to now }
+                        it.copy(startedAt = startMs)
+                    }
                     val was = current
                     if (s != null && was != null && running && s == was.copy(step = s.step)) {
                         // Only the step moved on: say it no more than once a
@@ -174,6 +184,7 @@ class ReplyKeepAlive : Service() {
                     saidAt = android.os.SystemClock.elapsedRealtime()
                     current = s
                     wanted = s != null
+                    if (s == null) turnStarted = null
                     if (s?.threadId != said?.first) said = null
                     finishing?.let { main.removeCallbacks(it) }
                     finishing = null
@@ -182,7 +193,7 @@ class ReplyKeepAlive : Service() {
                         // moment before it goes; a turn stopped while it
                         // waited on you simply goes.
                         if (running && was?.threadId != null && was.waiting == null) {
-                            runCatching { NotificationManagerCompat.from(c).notify(NOTIFICATION_ID, notification(c, was.copy(done = true))) }
+                            runCatching { NotificationManagerCompat.from(c).notify(NOTIFICATION_ID, notification(c, was.copy(done = true, startedAt = 0L))) }
                             finishing = Runnable { finishing = null; if (current == null) stop(c) }.also { main.postDelayed(it, DONE_MS) }
                         } else stop(c)
                     }
@@ -215,7 +226,7 @@ class ReplyKeepAlive : Service() {
             // background; a turn begun while away simply goes without.
             if (!ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) return
             runCatching { c.startForegroundService(Intent(c, ReplyKeepAlive::class.java)) }
-                .onSuccess { running = true; Log.app.info("keep-alive on (reply in progress)") }
+                .onSuccess { running = true; Log.app.info("keep-alive on (reply in progress, canPromote=${LiveUpdate.canPromote(c)})") }
                 .onFailure { Log.app.error("keep-alive refused: ${it.message}") }
         }
 
@@ -241,19 +252,26 @@ class ReplyKeepAlive : Service() {
                 ReplyLive.Waiting.Question -> L10n.tr("Needs your input")
                 null -> s.step?.line() ?: L10n.tr("Replying…")
             }
+            val timed = s.waiting == null && !s.done && s.startedAt > 0L
             val b = NotificationCompat.Builder(c, CHANNEL)
                 .setSmallIcon(R.drawable.ic_stat_alma)
                 .setContentTitle(s.title)
                 .setContentText(text)
+                .apply { if (text.length > 36) setStyle(NotificationCompat.BigTextStyle().bigText(text)) }
                 .setPriority(NotificationCompat.PRIORITY_LOW)
-                .setCategory(if (s.waiting != null) NotificationCompat.CATEGORY_STATUS else NotificationCompat.CATEGORY_PROGRESS)
+                .setCategory(NotificationCompat.CATEGORY_STATUS)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setSilent(true)
-                .setShowWhen(false)
+                .setShowWhen(timed)
+                .apply {
+                    if (timed) {
+                        setWhen(s.startedAt)
+                        setUsesChronometer(true)
+                    }
+                }
                 .apply { if (said != null) setRemoteInputHistory(arrayOf(said)) }
                 .setColor(if (s.waiting != null) LiveUpdate.WAITING else LiveUpdate.ink(c))
-                .apply { if (s.waiting == null && !s.done) setProgress(0, 0, true) }
                 .setContentIntent(PendingIntent.getActivity(c, NOTIFICATION_ID, tap, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
                 .apply {
                     if (s.waiting == ReplyLive.Waiting.Approval && s.ask != null) ApprovalActions.add(this, c, s.ask, s.mac)

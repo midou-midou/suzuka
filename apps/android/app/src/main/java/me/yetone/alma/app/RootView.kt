@@ -107,14 +107,14 @@ fun RootView(app: AppModel) {
             val crash = me.yetone.alma.support.CrashLog.last
             val context = androidx.compose.ui.platform.LocalContext.current
             IosAlert(
-                title = "Alma opened in safe mode",
-                message = "Alma didn't finish opening the last two times, so it opened on the chat list without restoring the last page. Updating Alma usually fixes this.",
+                title = "Suzuka opened in safe mode",
+                message = "Suzuka didn't finish opening the last two times, so it opened on the chat list without restoring the last page. Updating Suzuka usually fixes this.",
                 buttons = listOfNotNull(
                     crash?.let { text ->
                         AlertButton("Share Crash Report") {
                             guard.alertPending = false
                             val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain")
-                                .putExtra(android.content.Intent.EXTRA_SUBJECT, "Alma crash report")
+                                .putExtra(android.content.Intent.EXTRA_SUBJECT, "Suzuka crash report")
                                 .putExtra(android.content.Intent.EXTRA_TEXT, text)
                             runCatching { context.startActivity(android.content.Intent.createChooser(send, null)) }
                         }
@@ -135,7 +135,7 @@ fun RootView(app: AppModel) {
         }
         app.pendingPairingLink?.let { l ->
             IosAlert(
-                title = "Connect Alma to this computer?",
+                title = "Connect Suzuka to this computer?",
                 message = "${l.host}\n${if (l.e2e) "End-to-end encrypted." else "Not end-to-end encrypted."}",
                 buttons = listOf(
                     AlertButton("Cancel", AlertButton.Role.Cancel) { app.pendingPairingLink = null },
@@ -423,7 +423,7 @@ private fun UpdateNote() {
         ) {
             Sym("arrow.down.circle.fill", IosFont.subheadline, Theme.accent)
             T(
-                if (AppUpdate.ready) "Alma ${r.version} is ready · Restart" else "Alma ${r.version} is available",
+                if (AppUpdate.ready) "Suzuka ${r.version} is ready · Restart" else "Suzuka ${r.version} is available",
                 IosFont.subheadline.semibold, Theme.Text.primary, maxLines = 1,
             )
         }

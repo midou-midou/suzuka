@@ -1275,7 +1275,7 @@ private fun AgentChatView(
                             phase.code == "transcript_not_found" -> "The agent hasn't written anything in this session yet."
                             // An agent on another machine hc can't read files on.
                             phase.code == "remote_unavailable" ->
-                                "Alma can't read ${pane.agentName}'s chat on the computer it runs on. Use the screen view instead."
+                                "Suzuka can't read ${pane.agentName}'s chat on the computer it runs on. Use the screen view instead."
                             // It has been talking, so "send it a message" would be wrong: Alma hasn't found its session yet.
                             // Say which pane, where the computer looked and why it didn't match.
                             phase.code == "no_agent_session" && pane.opensInChat &&
@@ -1284,7 +1284,7 @@ private fun AgentChatView(
                             phase.code == "no_agent_session" && pane.opensInChat -> "Send ${pane.agentName} a message to start."
                             // An Alma on the computer older than this agent's support.
                             phase.code == "unsupported_agent" && (pane.agent == "pi" || pane.agent == "codex") ->
-                                "Update Alma on your computer to read ${if (pane.agent == "pi") "pi" else "Codex"}'s chats here. Use the screen view until then."
+                                "Update Suzuka on your computer to read ${if (pane.agent == "pi") "pi" else "Codex"}'s chats here. Use the screen view until then."
                             else -> "This pane's agent doesn't share a transcript. Use the screen view instead."
                         },
                     )
@@ -3548,30 +3548,25 @@ private fun AgentComposer(
         }
     }
 
-    /** A pasted image goes up as PNG, so a screenshot's text stays sharp;
-     *  only one too big for that goes as JPEG. */
+    /** A pasted image goes up as lossless PNG at full resolution. */
     suspend fun attach(image: Bitmap) {
         val png = withContext(Dispatchers.Default) { ByteArrayOutputStream().also { image.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray() }
-        if (png.size < 8_000_000) {
-            upload(image, png, "image/png")
-        } else {
-            val jpeg = withContext(Dispatchers.Default) { ByteArrayOutputStream().also { image.compress(Bitmap.CompressFormat.JPEG, 85, it) }.toByteArray() }
-            upload(image, jpeg, "image/jpeg")
-        }
+        upload(image, png, "image/png")
     }
 
-    /** A photo from the library: PNG stays PNG; anything else (HEIC
-     *  included) goes up as JPEG, which every agent can read. */
+    /** A photo from the library goes up as original bytes without compression;
+     *  only formats agents cannot read directly (e.g. HEIC) are transcoded at full resolution. */
     suspend fun attachPhoto(uri: Uri) {
         val resolver = context.contentResolver
         val data = withContext(Dispatchers.IO) { runCatching { resolver.openInputStream(uri)?.use { it.readBytes() } }.getOrNull() } ?: return
         val image = withContext(Dispatchers.Default) {
             runCatching { ImageDecoder.decodeBitmap(ImageDecoder.createSource(data)) { d, _, _ -> d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE } }.getOrNull()
         } ?: return
-        if (resolver.getType(uri) == "image/png") {
-            upload(image, data, "image/png")
+        val mime = resolver.getType(uri)?.lowercase()
+        if (mime in setOf("image/png", "image/jpeg", "image/jpg", "image/webp", "image/gif")) {
+            upload(image, data, if (mime == "image/jpg") "image/jpeg" else mime!!)
         } else {
-            val jpeg = withContext(Dispatchers.Default) { ByteArrayOutputStream().also { image.compress(Bitmap.CompressFormat.JPEG, 85, it) }.toByteArray() }
+            val jpeg = withContext(Dispatchers.Default) { ByteArrayOutputStream().also { image.compress(Bitmap.CompressFormat.JPEG, 100, it) }.toByteArray() }
             upload(image, jpeg, "image/jpeg")
         }
     }
@@ -4476,10 +4471,10 @@ private fun sessionMissText(pane: HerdrPane, miss: AgentChatModel.SessionMiss?):
     val why = when {
         miss?.thread != null && miss.rivals.isNotEmpty() ->
             "Another ${pane.agentName} tab in this folder, ${miss.rivals.joinToString(", ")}, could have started the same session " +
-                "(${miss.thread.take(8)}), so Alma won't guess which pane it belongs to. " +
-                "Send a message in this pane, or close the other tab, and Alma will pick up the session that answers."
+                "(${miss.thread.take(8)}), so Suzuka won't guess which pane it belongs to. " +
+                "Send a message in this pane, or close the other tab, and Suzuka will pick up the session that answers."
         miss != null -> "No ${pane.agentName} session in this folder has started since this pane opened."
-        else -> "Alma can't tell which ${pane.agentName} session this pane is in yet."
+        else -> "Suzuka can't tell which ${pane.agentName} session this pane is in yet."
     }
     val where = buildList {
         add("Pane ${pane.id}")

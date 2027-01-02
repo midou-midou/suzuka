@@ -237,6 +237,13 @@ interface VoiceSink {
     /** Whether the phone has a voice for [locale]: many phones sold in
      *  China ship no text-to-speech engine, or one without Chinese. */
     suspend fun canSay(locale: Locale): Boolean
+    /** Pauses active playback. Returns true if an audio clip was paused
+     *  in-place (so [play] stays suspended until [resume]), or false if
+     *  the current utterance was stopped and should be replayed on resume. */
+    fun pause(): Boolean = false
+    /** Resumes paused playback and re-acquires audio focus. Returns true if
+     *  focus was acquired (and any paused in-place clip was restarted). */
+    fun resume(): Boolean = begin()
     /** Cuts off what is playing; a pending play or say returns at once. */
     fun halt()
     /** Done for now: lets the focus go so other audio comes back up. */
@@ -264,40 +271,60 @@ object VoiceOut {
         /** Waiting for the first sound. */
         Loading,
         Speaking,
+        Paused,
+    }
+
+    /** Live metadata for the reading currently under way (drives VoiceLiveService). */
+    data class Session(
+        val id: String,
+        val title: String,
+        val threadId: String? = null,
+        val routeKind: String = "reply",
+        val mac: String? = null,
+        val chunkIndex: Int = 0,
+        val chunkCount: Int = 0,
+        val snippet: String = "",
+        val phase: Phase = Phase.Loading,
+    ) {
+        val isPlaying: Boolean get() = phase == Phase.Loading || phase == Phase.Speaking
+        val isPaused: Boolean get() = phase == Phase.Paused
     }
 
     /** Settings → Voice: read out her reply to each message sent from this
      *  phone, said or typed. Off unless turned on (never set reads as off);
      *  off, only the speaker reads. */
     const val AUTO_READ_KEY = "voiceOut.autoRead"
-    private val autoReadState by lazy { sharedStateOf(Defaults.bool(AUTO_READ_KEY)) }
+    private val autoReadState by lazy { sharedStateOf(runCatching { Defaults.bool(AUTO_READ_KEY) }.getOrDefault(false)) }
     var autoRead: Boolean
         get() = autoReadState.value
         set(value) {
             autoReadState.value = value
-            Defaults.set(AUTO_READ_KEY, value)
+            runCatching { Defaults.set(AUTO_READ_KEY, value) }
         }
 
     /** Settings → Voice: read with the phone's own voice first; the Mac's
      *  only when the phone has none for the language. Off (never set): Alma's
      *  voice from the Mac, the phone's when the Mac can't. */
     const val PHONE_FIRST_KEY = "voiceOut.phoneFirst"
-    private val phoneFirstState by lazy { sharedStateOf(Defaults.bool(PHONE_FIRST_KEY)) }
+    private val phoneFirstState by lazy { sharedStateOf(runCatching { Defaults.bool(PHONE_FIRST_KEY) }.getOrDefault(false)) }
     var phoneFirst: Boolean
         get() = phoneFirstState.value
         set(value) {
             phoneFirstState.value = value
-            Defaults.set(PHONE_FIRST_KEY, value)
+            runCatching { Defaults.set(PHONE_FIRST_KEY, value) }
             if (value) forgetMacFailure()
         }
 
     /** The message being read (the last one of a turn read as one). */
     var activeId by sharedStateOf<String?>(null); private set
     var phase by sharedStateOf(Phase.Idle); private set
+    var session by sharedStateOf<Session?>(null); private set
 
     fun phase(of: String): Phase = if (activeId == of) phase else Phase.Idle
 
-    private val sink: VoiceSink by lazy { SystemVoiceSink() }
+    private val defaultSink: VoiceSink by lazy { SystemVoiceSink() }
+    internal var sinkOverride: VoiceSink? = null
+    private val sink: VoiceSink get() = sinkOverride ?: defaultSink
     private val scope = MainScope()
     /** How long one piece may take on the Mac before the phone reads it. */
     private const val PIECE_TIMEOUT_MS = 12_000L
@@ -313,23 +340,53 @@ object VoiceOut {
     private const val MAC_COOLDOWN_MS = 120_000L
     /** A voice turn not answered within this long is not read when it is. */
     const val REPLY_WINDOW_MS = 15 * 60 * 1000L
+    private const val SNIPPET_MAX = 60
 
     private var macQuietUntil = 0L
     private var job: Job? = null
     private var generation = 0
+    @Volatile
+    private var paused = false
+    private var resumeGate: CompletableDeferred<Unit>? = null
+    private var pausedInPlace = false
     private class Awaiting(val known: Set<String>, val since: Long)
     private val awaiting = mutableMapOf<String, Awaiting>()
 
-    /** The speaker: reads the message, or stops it if it is the one reading. */
-    fun toggle(id: String, text: String, source: VoiceSource?) {
-        if (activeId == id) {
-            stop()
-            return
-        }
-        speak(id, text, source)
+    private fun updateSession(block: (Session) -> Session) {
+        session = session?.let(block)
     }
 
-    fun speak(id: String, text: String, source: VoiceSource?): Boolean {
+    private fun trimSnippet(s: String): String {
+        val clean = s.replace(Regex("\\s+"), " ").trim()
+        return if (clean.length <= SNIPPET_MAX) clean else clean.take(SNIPPET_MAX - 1).trimEnd() + "…"
+    }
+
+    /** The speaker: reads the message, resumes if paused, or stops if active. */
+    fun toggle(
+        id: String,
+        text: String,
+        source: VoiceSource?,
+        title: String? = null,
+        threadId: String? = null,
+        routeKind: String = "reply",
+        mac: String? = null,
+    ) {
+        if (activeId == id) {
+            if (phase == Phase.Paused) resume() else stop()
+            return
+        }
+        speak(id, text, source, title = title, threadId = threadId, routeKind = routeKind, mac = mac)
+    }
+
+    fun speak(
+        id: String,
+        text: String,
+        source: VoiceSource?,
+        title: String? = null,
+        threadId: String? = null,
+        routeKind: String = "reply",
+        mac: String? = null,
+    ): Boolean {
         stop()
         // One voice at a time: reading aloud stops a voice message playing.
         VoicePlayback.stop()
@@ -342,22 +399,84 @@ object VoiceOut {
         failure = null
         generation += 1
         val mine = generation
+        paused = false
+        pausedInPlace = false
+        resumeGate = null
         activeId = id
         phase = Phase.Loading
-        val mac = if (System.currentTimeMillis() < macQuietUntil) null else source
-        job = scope.launch { run(pieces, mac, mine) }
+        session = Session(
+            id = id,
+            title = title?.trim()?.takeIf { it.isNotEmpty() } ?: "Suzuka",
+            threadId = threadId?.takeIf { it.isNotEmpty() },
+            routeKind = routeKind,
+            mac = mac,
+            chunkIndex = 0,
+            chunkCount = pieces.size,
+            snippet = trimSnippet(pieces.first()),
+            phase = Phase.Loading,
+        )
+        val macSource = if (System.currentTimeMillis() < macQuietUntil) null else source
+        job = scope.launch { run(pieces, macSource, mine) }
         return true
     }
 
+    /** Pauses the current reading; the live window / media card stays up. */
+    fun pause() {
+        if (activeId == null || paused) return
+        paused = true
+        resumeGate = CompletableDeferred()
+        pausedInPlace = sink.pause()
+        phase = Phase.Paused
+        updateSession { it.copy(phase = Phase.Paused) }
+    }
+
+    /** Resumes a paused reading. */
+    fun resume() {
+        if (activeId == null || !paused) return
+        if (Dictation.anyActive) return
+        VoicePlayback.stop()
+        if (!sink.resume()) {
+            failure = L10n.tr("Another app is using the audio.")
+            return
+        }
+        paused = false
+        val wasInPlace = pausedInPlace
+        pausedInPlace = false
+        val nextPhase = if (wasInPlace) Phase.Speaking else Phase.Loading
+        phase = nextPhase
+        updateSession { it.copy(phase = nextPhase) }
+        val gate = resumeGate
+        resumeGate = null
+        gate?.complete(Unit)
+    }
+
+    fun togglePause() {
+        if (activeId == null) return
+        if (paused) resume() else pause()
+    }
+
     fun stop() {
-        if (activeId == null && job == null) return
+        if (activeId == null && job == null && session == null) return
         generation += 1
+        paused = false
+        pausedInPlace = false
+        resumeGate?.cancel()
+        resumeGate = null
         job?.cancel()
         job = null
         sink.halt()
         activeId = null
         phase = Phase.Idle
+        session = null
         sink.end()
+    }
+
+    private suspend fun awaitIfPaused(mine: Int): Boolean {
+        while (paused && mine == generation) {
+            val gate = resumeGate ?: break
+            gate.await()
+        }
+        return mine == generation
     }
 
     private suspend fun run(pieces: List<String>, macSource: VoiceSource?, mine: Int) {
@@ -370,7 +489,11 @@ object VoiceOut {
         val timeout = if (phone) PIECE_TIMEOUT_MS else PIECE_TIMEOUT_ALONE_MS
         val fetches = mutableMapOf<Int, Deferred<ByteArray?>>()
         try {
-            for (i in pieces.indices) {
+            var i = 0
+            while (i < pieces.size) {
+                if (!awaitIfPaused(mine)) return
+                val snippet = trimSnippet(pieces[i])
+                updateSession { it.copy(chunkIndex = i, chunkCount = pieces.size, snippet = snippet) }
                 mac?.let { source ->
                     for (j in i..minOf(i + LOOKAHEAD, pieces.lastIndex)) {
                         if (fetches[j] == null) {
@@ -384,8 +507,10 @@ object VoiceOut {
                 if (mac != null && fetch != null) {
                     val audio = fetch.await()
                     if (mine != generation) return
+                    if (!awaitIfPaused(mine)) return
                     if (audio != null) {
                         phase = Phase.Speaking
+                        updateSession { it.copy(chunkIndex = i, snippet = snippet, phase = Phase.Speaking) }
                         played = sink.play(audio)
                         if (mine != generation) return
                     }
@@ -407,15 +532,27 @@ object VoiceOut {
                         failure = L10n.tr("Not connected to the computer.") + " " + L10n.tr(NO_PHONE_VOICE)
                         break
                     }
+                    if (!awaitIfPaused(mine)) return
                     phase = Phase.Speaking
+                    updateSession { it.copy(chunkIndex = i, snippet = snippet, phase = Phase.Speaking) }
                     sink.say(pieces[i])
                     if (mine != generation) return
+                    if (paused) {
+                        // TTS cannot resume mid-utterance: wait for resume and replay this chunk.
+                        if (!awaitIfPaused(mine)) return
+                        continue
+                    }
                 }
+                i += 1
             }
             if (mine != generation) return
             job = null
             activeId = null
             phase = Phase.Idle
+            session = null
+            paused = false
+            pausedInPlace = false
+            resumeGate = null
             sink.end()
         } finally {
             fetches.values.forEach { it.cancel() }
@@ -464,7 +601,13 @@ object VoiceOut {
     /** The turn in [thread] is over (or a message landed while it is idle):
      *  read what she said since the spoken message, if anything. Returns
      *  the id read under, null if nothing started. */
-    fun turnEnded(thread: String, messages: List<ChatMessage>, source: VoiceSource?): String? {
+    fun turnEnded(
+        thread: String,
+        messages: List<ChatMessage>,
+        source: VoiceSource?,
+        title: String? = null,
+        mac: String? = null,
+    ): String? {
         val wait = awaiting[thread] ?: return null
         if (System.currentTimeMillis() - wait.since >= REPLY_WINDOW_MS) {
             awaiting.remove(thread)
@@ -476,7 +619,7 @@ object VoiceOut {
         awaiting.remove(thread)
         if (!autoRead) return null
         val text = replies.joinToString("\n") { it.plainText }
-        return if (speak(last.id, text, source)) last.id else null
+        return if (speak(last.id, text, source, title = title, threadId = thread, routeKind = "reply", mac = mac)) last.id else null
     }
 
     /** What she said that wasn't there before: her own words, not a notice
@@ -487,11 +630,10 @@ object VoiceOut {
             SpeechText.hasContent(m.plainText)
     }
 
-    /** Leaving the conversation (another page, another thread) ends both
-     *  the reading and the wait. */
+    /** Leaving the conversation clears any pending auto-read wait for [thread]
+     *  without interrupting an active reading (it keeps playing via VoiceLiveService). */
     fun leave(thread: String) {
         awaiting.remove(thread)
-        stop()
     }
 }
 
@@ -516,10 +658,12 @@ private class SystemVoiceSink : VoiceSink {
         val req = focus ?: AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
             .setAudioAttributes(attributes)
             .setOnAudioFocusChangeListener { change ->
-                // A call, or another app taking the audio: stop rather
-                // than sit "speaking" over silence.
-                if (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
+                // A permanent focus loss stops playback; a transient interruption
+                // (e.g. phone call) pauses so the user can resume from the live card.
+                if (change == AudioManager.AUDIOFOCUS_LOSS) {
                     android.os.Handler(android.os.Looper.getMainLooper()).post { VoiceOut.stop() }
+                } else if (change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
+                    android.os.Handler(android.os.Looper.getMainLooper()).post { VoiceOut.pause() }
                 }
             }
             .build()
@@ -624,6 +768,30 @@ private class SystemVoiceSink : VoiceSink {
         }
     }
 
+    override fun pause(): Boolean {
+        val p = player
+        if (p != null) {
+            val pausedClip = runCatching {
+                if (p.isPlaying) { p.pause(); true } else false
+            }.getOrDefault(false)
+            if (pausedClip) {
+                end()
+                return true
+            }
+        }
+        try { tts?.stop() } catch (_: Throwable) {}
+        waiting?.complete(Unit)
+        waiting = null
+        end()
+        return false
+    }
+
+    override fun resume(): Boolean {
+        if (!begin()) return false
+        player?.let { p -> runCatching { p.start() } }
+        return true
+    }
+
     override fun halt() {
         player?.let { p -> try { p.stop() } catch (_: Throwable) {} }
         player = null
@@ -641,19 +809,35 @@ private class SystemVoiceSink : VoiceSink {
 
 // MARK: - The speaker
 
-/** Beside her last bubble: read this reply, or stop. */
+/** Beside her last bubble: read this reply, resume, or stop. */
 @Composable
-fun SpeakButton(id: String, text: String, modifier: Modifier = Modifier) {
+fun SpeakButton(
+    id: String,
+    text: String,
+    modifier: Modifier = Modifier,
+    title: String? = null,
+    threadId: String? = null,
+    routeKind: String = "reply",
+) {
     val app = me.yetone.alma.app.LocalApp.current
     val phase = VoiceOut.phase(id)
     Box(
         modifier
             .size(28.dp)
             .clip(CircleShape)
-            .semantics { contentDescription = if (phase == VoiceOut.Phase.Idle) "Read Aloud" else "Stop Reading" }
+            .semantics {
+                contentDescription = when (phase) {
+                    VoiceOut.Phase.Idle -> "Read Aloud"
+                    VoiceOut.Phase.Paused -> "Resume Reading"
+                    VoiceOut.Phase.Loading, VoiceOut.Phase.Speaking -> "Stop Reading"
+                }
+            }
             .pressable {
                 Haptics.selection()
-                VoiceOut.toggle(id, text, app?.api?.let { MacVoice(it.backend) })
+                VoiceOut.toggle(
+                    id, text, app?.api?.let { MacVoice(it.backend) },
+                    title = title, threadId = threadId, routeKind = routeKind, mac = app?.pairing?.pushKey,
+                )
             },
         contentAlignment = Alignment.Center,
     ) {
@@ -661,6 +845,7 @@ fun SpeakButton(id: String, text: String, modifier: Modifier = Modifier) {
             VoiceOut.Phase.Idle -> Sym("speaker.wave.2", IosFont.footnote.medium, Theme.Personal.muted)
             VoiceOut.Phase.Loading -> me.yetone.alma.design.Spinner(size = 12.dp, color = Theme.accent)
             VoiceOut.Phase.Speaking -> Sym("stop.fill", IosFont.footnote.medium, Theme.accent)
+            VoiceOut.Phase.Paused -> Sym("play.fill", IosFont.footnote.medium, Theme.accent)
         }
     }
 }
