@@ -35,7 +35,7 @@ func newProjRig(t *testing.T) *projRig {
 	return &projRig{rig: newRig(t, Options{File: file}), root: root, proj: proj, file: file}
 }
 
-func (p *projRig) projFile() string { return filepath.Join(p.proj, ".alma", "boards.json") }
+func (p *projRig) projFile() string { return filepath.Join(p.proj, ".suzuka", "boards.json") }
 
 func (p *projRig) text() string {
 	p.t.Helper()
@@ -288,7 +288,7 @@ func TestProjectBoardsMoveInAndOut(t *testing.T) {
 	if err := reloaded.DeleteBoard("Team"); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := os.Stat(filepath.Join(p.proj, ".alma")); !os.IsNotExist(err) {
+	if _, err := os.Stat(filepath.Join(p.proj, ".suzuka")); !os.IsNotExist(err) {
 		t.Fatal(".alma is still there", err)
 	}
 	eq(t, len(getCards(t, reloaded, bid)), 2)
@@ -392,7 +392,7 @@ func TestProjectBoardsReasoningEffort(t *testing.T) {
 	otherCards := getCards(t, other, bid)
 	eq(t, str(otherCards[0], "reasoningEffort"), "xhigh")
 
-	// Clearing removes it from .alma/boards.json and propagates on sync.
+	// Clearing removes it from .suzuka/boards.json and propagates on sync.
 	p.update(cid, "reasoningEffort", "")
 	cards = entryCards(entries(p.read())[0])
 	if cards[0].Has("reasoningEffort") {

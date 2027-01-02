@@ -15,6 +15,7 @@ import (
 // name a start failure gives), the resolved spawn, Node's cwd, the auth
 // method and the API env.
 type ProbeLaunch struct {
+	ProviderID   string
 	AcpCommand   string
 	Command      string
 	Args         []string

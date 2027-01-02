@@ -3,7 +3,7 @@ package server
 // Leads and legion live where Node kept them: app.getPath('userData')
 // (server.ts: <userData>/leads/leads.json, <userData>/legion/legion.json),
 // the folder chat_threads.db is in. G159/G160 put them under
-// ~/.config/alma instead, so on every system an update showed no leads and
+// ~/.config/suzuka instead, so on every system an update showed no leads and
 // no squads (Discord: Harry, Windows: %APPDATA%\alma\leads). What was made
 // in that folder since is merged back once (adoptConfigStore).
 
@@ -17,10 +17,10 @@ import (
 )
 
 // userDataDir is <userData>/<name>: dataDir (chat_threads.db's folder, else
-// the default). ALMA_USER_DATA_DIR still wins, as in userConfigDir, so a
+// the default). SUZUKA_USER_DATA_DIR still wins, as in userConfigDir, so a
 // test or a dev run keeps to its own folder.
 func userDataDir(dataDir, name string) string {
-	if d := os.Getenv("ALMA_USER_DATA_DIR"); d != "" {
+	if d := os.Getenv("SUZUKA_USER_DATA_DIR"); d != "" {
 		return filepath.Join(d, name)
 	}
 	if dataDir == "" {
@@ -39,15 +39,15 @@ func (s *Server) legionFile() string {
 	return filepath.Join(userDataDir(s.cfg.DataDir, "legion"), "legion.json")
 }
 
-// adoptConfigStore merges what G159/G160 wrote at ~/.config/alma/<name>/
+// adoptConfigStore merges what G159/G160 wrote at ~/.config/suzuka/<name>/
 // <file> into the store at want, then renames that file aside (.moved) so
 // it is merged once. Nothing happens when they are the same file.
 func adoptConfigStore(want, name string, merge func(into, from *jsonx.Object)) {
 	home, err := os.UserHomeDir()
-	if err != nil || os.Getenv("ALMA_USER_DATA_DIR") != "" {
+	if err != nil || os.Getenv("SUZUKA_USER_DATA_DIR") != "" {
 		return
 	}
-	old := filepath.Join(home, ".config", "alma", name, filepath.Base(want))
+	old := filepath.Join(home, ".config", "suzuka", name, filepath.Base(want))
 	adoptStore(old, want, merge)
 }
 

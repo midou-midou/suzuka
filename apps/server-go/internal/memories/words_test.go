@@ -219,8 +219,8 @@ func TestExtractFindByWords(t *testing.T) {
 
 // The turn is not marked as extracted when no model could be asked.
 func TestAfterTurnWithoutAModel(t *testing.T) {
-	t.Setenv("ALMA_USER_DATA_DIR", t.TempDir())
-	t.Setenv("ALMA_PLUGINS_DIR", t.TempDir())
+	t.Setenv("SUZUKA_USER_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_PLUGINS_DIR", t.TempDir())
 	db := routetest.DB(t, g322Schema+`
 ALTER TABLE chat_threads ADD COLUMN is_incognito INTEGER;
 ALTER TABLE chat_threads ADD COLUMN model TEXT;

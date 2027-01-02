@@ -19,14 +19,9 @@ import (
 )
 
 func (s *Service) registerSetupRoutes(r *router.Registry) {
-	r.Handle(http.MethodPost, "/api/herdr/setup/onboard", Group, true, s.onboardRoute)
-	r.Handle(http.MethodPost, "/api/herdr/agents/install", Group, true, s.agentsInstallRoute)
-	r.Handle(http.MethodPost, "/api/herdr/agents/dismiss", Group, true, s.agentsDismissRoute)
+	// UI-only setup/onboard/migrate/move-to-tui routes removed.
 	r.Handle(http.MethodGet, "/api/herdr/agents/versions", Group, false, s.agentVersionsRoute)
 	r.Handle(http.MethodPost, "/api/herdr/agents/update", Group, true, s.agentsUpdateRoute)
-	r.Handle(http.MethodGet, "/api/herdr/migrate", Group, false, s.migrateGet)
-	r.Handle(http.MethodPost, "/api/herdr/migrate", Group, true, s.migratePost)
-	r.Handle(http.MethodPost, "/api/herdr/move-to-tui", Group, true, s.moveToTuiPost)
 }
 
 // Onboard is onboard(agents): Herdr Core installed and started, and the

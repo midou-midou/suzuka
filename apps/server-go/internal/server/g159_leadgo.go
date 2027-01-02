@@ -121,12 +121,12 @@ func (s *Server) leadGoNodeEnv() []string {
 	return []string{leadsGoKey + "=1"}
 }
 
-// leadAPIURL is getApiBaseUrl(): ALMA_API_URL, else this server's port.
+// leadAPIURL is getApiBaseUrl(): SUZUKA_API_URL, else this server's port.
 func (s *Server) leadAPIURL() string {
-	if u := s.nodeGetenv("ALMA_API_URL"); u != "" {
+	if u := s.nodeGetenv("SUZUKA_API_URL"); u != "" {
 		return u
 	}
-	if p := s.nodeGetenv("ALMA_PORT"); p != "" {
+	if p := s.nodeGetenv("SUZUKA_PORT"); p != "" {
 		return "http://localhost:" + p
 	}
 	return ""

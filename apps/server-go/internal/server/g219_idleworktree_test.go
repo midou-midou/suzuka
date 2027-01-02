@@ -16,7 +16,7 @@ import (
 // G219: the first message of a thread whose project works in worktrees is
 // prepared Node-less, its worktree made in Go (a fake Create: no git runs).
 func TestG219IdleWorktree(t *testing.T) {
-	t.Setenv("ALMA_USER_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_USER_DATA_DIR", t.TempDir())
 	path := filepath.Join(t.TempDir(), "chat_threads.db")
 	if _, err := schema.Migrate(context.Background(), path); err != nil {
 		t.Fatal(err)

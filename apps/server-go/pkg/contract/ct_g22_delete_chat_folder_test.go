@@ -36,7 +36,7 @@ func ctG22DeleteChatFolder(t *testing.T, c *ctClient, model string) {
 	t.Helper()
 	home := ctSandboxHome(t, c)
 	name := uniq("g22-chat")
-	dir := filepath.Join(home, "Documents", "Alma", "2026-11-25", name)
+	dir := filepath.Join(home, "Documents", "Suzuka", "2026-11-25", name)
 	ctWriteFile(t, dir, "outputs/report.md", "report")
 	w := ctWorkspace(t, c, dir)
 	wid := str(w["id"])

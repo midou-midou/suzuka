@@ -37,7 +37,7 @@ func TestMoveChatFolder(t *testing.T) {
 	mpWrite(t, src, "outputs/report.md", "new report")
 	mpWrite(t, src, "work/app/index.html", "<h1>hi</h1>")
 	mpWrite(t, src, "notes.txt", "root file")
-	mpWrite(t, src, ".alma/todos-t1.md", "- [ ] x")
+	mpWrite(t, src, ".suzuka/todos-t1.md", "- [ ] x")
 	mpWrite(t, src, "site", "a file")
 	if err := os.MkdirAll(filepath.Join(src, "tmp"), 0o755); err != nil {
 		t.Fatal(err)
@@ -57,7 +57,7 @@ func TestMoveChatFolder(t *testing.T) {
 		"outputs/report 2.md": "new report",
 		"work/app/index.html": "<h1>hi</h1>",
 		"notes.txt":           "root file",
-		".alma/todos-t1.md":   "- [ ] x",
+		".suzuka/todos-t1.md":   "- [ ] x",
 		"site/index.html":     "x",
 		"site 2":              "a file",
 	} {

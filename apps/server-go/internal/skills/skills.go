@@ -465,8 +465,8 @@ func (s *Service) load(ctx context.Context, db *sql.DB, ws wsKey, force bool) ([
 		bundled = scanDir(s.bundledDir, "bundled")
 	}
 	refreshAgentCopies(bundled, agentDirs(home)) // agentcopy.go (Discord: royce)
-	personal := scanDir(filepath.Join(home, ".config", "alma", "skills"), "personal")
-	var claudeCode, codex, agents, marketplace []*jsonx.Object
+	personal := scanDir(filepath.Join(home, ".config", "suzuka", "skills"), "personal")
+	var claudeCode, codex, agents, gemini, marketplace []*jsonx.Object
 	if !off["claudeCode"] {
 		claudeCode = scanDir(filepath.Join(home, ".claude", "skills"), "claude-code")
 	}
@@ -479,6 +479,9 @@ func (s *Service) load(ctx context.Context, db *sql.DB, ws wsKey, force bool) ([
 		for _, d := range agentplugins.SkillDirs(home) {
 			agents = append(agents, scanDir(d, "agents")...)
 		}
+	}
+	if !off["gemini"] {
+		gemini = scanGemini(home)
 	}
 	if !off["claudePlugins"] {
 		marketplace = scanMarketplace(filepath.Join(home, ".claude", "plugins"))
@@ -512,7 +515,7 @@ func (s *Service) load(ctx context.Context, db *sql.DB, ws wsKey, force bool) ([
 				return nil, errDefer // Node resolves it against its own cwd
 			}
 			byName := newOrdered()
-			for _, sub := range [][2]string{{".claude", "skills"}, {".agents", "skills"}, {".alma", "skills"}} {
+			for _, sub := range [][2]string{{".gemini", "skills"}, {".claude", "skills"}, {".agents", "skills"}, {".suzuka", "skills"}} {
 				for _, sk := range scanDir(filepath.Join(ws.s, sub[0], sub[1]), "project") {
 					byName.set(lowerName(sk), sk)
 				}
@@ -539,6 +542,7 @@ func (s *Service) load(ctx context.Context, db *sql.DB, ws wsKey, force bool) ([
 	isBundled := func(k string) bool { return bundledNames[k] }
 	add(project, isPinned)
 	add(marketplace, isBundled)
+	add(gemini, isBundled)
 	add(agents, isBundled)
 	add(codex, isPinned)
 	add(claudeCode, isBundled)
@@ -773,7 +777,7 @@ func disabledFolders(db *sql.DB) []string {
 		return nil
 	}
 	var out []string
-	for _, k := range []string{"agents", "claudeCode", "claudePlugins", "codex"} { // sorted
+	for _, k := range []string{"agents", "claudeCode", "claudePlugins", "codex", "gemini"} { // sorted
 		if v, ok := f.Get(k); ok && v == false {
 			out = append(out, k)
 		}

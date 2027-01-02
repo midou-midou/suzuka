@@ -114,10 +114,10 @@ func TestCtChromeRelayB37(t *testing.T) {
 	var cfgv struct{ Token string }
 	_ = json.Unmarshal(cfg, &cfgv)
 	rec.line("config.json token is the current one: %v", cfgv.Token == tok)
-	// Go writes the port this server is on; Node always wrote 23001.
+	// Go writes the port this server is on; Node always wrote 23015.
 	wantPort := port
 	if ctServer() != "go" {
-		wantPort = "23001"
+		wantPort = "23015"
 	}
 	rec.line("config.json %s", strings.NewReplacer(`"token": "`+cfgv.Token+`"`, `"token": "<CFGTOKEN>"`,
 		`"port": `+wantPort+`,`, `"port": <PORT>,`).Replace(string(cfg)))

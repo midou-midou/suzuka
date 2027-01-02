@@ -4,7 +4,7 @@
 // every other command (pair, unpair, status, chat, update, help, version, and
 // argument errors) is the Node CLI's, run as is.
 //
-// Environment, beyond the Node server's own (ALMA_PORT, ALMA_DATA_DIR, ...):
+// Environment, beyond the Node server's own (SUZUKA_PORT, SUZUKA_DATA_DIR, ...):
 //
 //	ALMA_NODE_SERVER  the Node server entry (default: server.mjs next to this
 //	                  binary, else bin/server.mjs in the working directory)
@@ -43,7 +43,7 @@ import (
 	"suzuka/apps/server-go/internal/store"
 )
 
-const defaultPort = 23001
+const defaultPort = 23015
 
 // buildVersion is stamped at release build time via
 // -ldflags "-X main.buildVersion=<version>" (almapack gs1_goserver.go and
@@ -73,10 +73,10 @@ func isTruthyEnv(v string) bool {
 // to Node.
 func parseArgs(argv []string) options {
 	o := options{command: "serve", port: defaultPort}
-	if p := leadingInt(os.Getenv("ALMA_PORT")); p > 0 {
+	if p := leadingInt(os.Getenv("SUZUKA_PORT")); p > 0 {
 		o.port = p
 	}
-	o.dataDir = os.Getenv("ALMA_DATA_DIR")
+	o.dataDir = os.Getenv("SUZUKA_DATA_DIR")
 	o.daemon = isTruthyEnv(os.Getenv("ALMA_DAEMON"))
 	commandSeen := false
 	for i := 0; i < len(argv); i++ {
@@ -280,12 +280,12 @@ func prepareDaemonEnv(ctx context.Context, baseEnv []string, o options) (env []s
 		} else {
 			dataDir = o.dataDir
 		}
-		env = setEnv(env, "ALMA_DATA_DIR", dataDir)
+		env = setEnv(env, "SUZUKA_DATA_DIR", dataDir)
 	} else if o.daemon && dataDir != "" {
-		env = setEnv(env, "ALMA_DATA_DIR", dataDir)
+		env = setEnv(env, "SUZUKA_DATA_DIR", dataDir)
 	}
 	if o.daemon && getEnvValue(env, "ALMA_SAFE_STORAGE_KEY") == "" && !isTruthyEnv(getEnvValue(env, "ALMA_DAEMON_NO_KEYCHAIN")) {
-		key, src, err := daemonKeyLoader(ctx, getEnvValue(env, "ALMA_KEYCHAIN_SERVICE"), dataDir)
+		key, src, err := daemonKeyLoader(ctx, getEnvValue(env, "SUZUKA_KEYCHAIN_SERVICE"), dataDir)
 		if err == nil && key != "" {
 			env = setEnv(env, "ALMA_SAFE_STORAGE_KEY", key)
 			log.Printf("[alma-server] daemon loaded safe-storage key from OS credential store (%s)", src)
@@ -293,7 +293,7 @@ func prepareDaemonEnv(ctx context.Context, baseEnv []string, o options) (env []s
 			log.Printf("[alma-server] daemon could not load safe-storage key (%v); encrypted secrets may be unavailable", err)
 		}
 	}
-	env = deleteEnv(env, "ALMA_KEYCHAIN_SERVICE")
+	env = deleteEnv(env, "SUZUKA_KEYCHAIN_SERVICE")
 	return env, dataDir
 }
 
@@ -350,7 +350,7 @@ func main() {
 	if err != nil {
 		log.Fatalf("[alma-server] listen: %v", err)
 	}
-	env := setEnv(os.Environ(), "ALMA_PORT", strconv.Itoa(port))
+	env := setEnv(os.Environ(), "SUZUKA_PORT", strconv.Itoa(port))
 	// The secrets table's keys (desktop-native ss_server_key.go) are for
 	// Node alone: env keeps them for it, and nothing else this process
 	// starts (terminals, CLIs) inherits them.
@@ -359,7 +359,7 @@ func main() {
 	os.Unsetenv("ALMA_SAFE_STORAGE_ELECTRON_CBC_KEY")
 	// Prevent terminals/CLIs spawned by the daemon from inheriting daemon markers.
 	os.Unsetenv("ALMA_DAEMON")
-	os.Unsetenv("ALMA_KEYCHAIN_SERVICE")
+	os.Unsetenv("SUZUKA_KEYCHAIN_SERVICE")
 	// The package launcher's wiring for the self-updater is read from the
 	// child's env (Go's, G182, or Node's electron/headless/self-update.ts).
 	os.Unsetenv("ALMA_SERVER_VERSIONS")

@@ -10,6 +10,13 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"log"
+	"net/http"
+	"os"
+	"path/filepath"
+	"sort"
+	"strconv"
+	"strings"
 	"suzuka/apps/server-go/internal/archiver"
 	"suzuka/apps/server-go/internal/compaction"
 	"suzuka/apps/server-go/internal/computeruse"
@@ -18,23 +25,14 @@ import (
 	"suzuka/apps/server-go/internal/originguard"
 	"suzuka/apps/server-go/internal/speechtext"
 	"suzuka/apps/server-go/internal/tts"
-	"log"
-	"net/http"
-	"os"
-	"path/filepath"
-	"sort"
-	"strconv"
-	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
 
 	"github.com/coder/websocket"
-	"suzuka/apps/server-go/pkg/ai/provider"
 	"suzuka/apps/server-go/internal/acphost"
 	"suzuka/apps/server-go/internal/acproutes"
 	"suzuka/apps/server-go/internal/acpsession"
-	"suzuka/apps/server-go/internal/activity"
 	"suzuka/apps/server-go/internal/activity/recorder"
 	"suzuka/apps/server-go/internal/afterturn"
 	"suzuka/apps/server-go/internal/agentplugins"
@@ -183,6 +181,7 @@ import (
 	"suzuka/apps/server-go/internal/workspaces"
 	"suzuka/apps/server-go/internal/worktrunk"
 	"suzuka/apps/server-go/internal/wshub"
+	"suzuka/apps/server-go/pkg/ai/provider"
 )
 
 // Config is what the server needs to run.
@@ -211,7 +210,6 @@ type Server struct {
 	localEmbed *localembed.Runner
 	// sysProxy reads the system proxy settings (G359).
 	sysProxy   *sysproxy.Resolver
-	embedSleep func(time.Duration) // G264's pause between batches; nil: real
 
 	Settings  *settings.Service
 	Archive   *archiver.Service
@@ -252,7 +250,6 @@ type Server struct {
 	Dingtalk      *dingtalk.Service               // the DingTalk robot (yetone/alma-releases#960): Go's alone
 	Crystal       *crystal.Service                // 结晶 routes and turn-end extractor (B21)
 	Briefs        *threadbriefs.Service           // the brief pipeline (B85)
-	Activity      *activity.Service               // the activity-recorder routes (B34, B87a)
 	lanes         botlane.Set                     // legacy hidden lane threads, which no client hears of
 	sideChats     botlane.Set                     // the chats beside coding agents' sessions, which no client lists (sidechat)
 	Webhooks      *webhooks.Service               // outside events that start work: /api/webhooks, /hooks/<name>
@@ -273,7 +270,6 @@ type Server struct {
 	schedOwner    atomic.Int32                    // G209: who holds the scheduled sends (g209_schedown.go)
 	parkCtx       atomic.Pointer[context.Context] // G239: Run's context, for what a park starts again
 	hbOwner       atomic.Int32                    // G211: who holds the heartbeat (g211_heartown.go)
-	activityNow   func() time.Time                // G212: the digest's clock (tests; nil = time.Now)
 	Bun           *bun.Sandbox                    // the bun executions started through /api/bun/execute (B33)
 	Chrome        *chromerelay.Hub                // the Chrome extension's socket and token (B37); nil while Node owns them
 	ChromeLive    *chromelive.Service             // the Remote Browser's /ws/chrome (G198); nil while Node serves it
@@ -358,17 +354,9 @@ type Server struct {
 	// bootPending (G273): Run has not finished lazyBoot, so a route of a
 	// service the boot may still attach in Go waits for it (lazyRoute).
 	bootPending atomic.Bool
-	// activityOwed (G23): an idle answer stood in for a route that runs
-	// ensureActivityServices() in Node (GET /api/activity-recorder/config),
-	// so Node's store exists from then on; later state reads ensure it.
-	activityOwed atomic.Bool
 	// herdrCoreOwned (herdr P1c): Go ran the boot's Herdr Core autostart
 	// (g23_herdrwatch.go), so a woken Node does not run it again.
 	herdrCoreOwned atomic.Bool
-	// actRec (G23) is the recorder Go stands in for once built.
-	actRec recorderShadow
-	// recGo (G24) is the recorder Go runs (g24_recorder.go).
-	recGo goRec
 	// plugHost (G23) is the plugin host Go stands in for while Node is idle.
 	plugHost  pluginHostShadow
 	plugLists *pluginListCache // G46b
@@ -390,7 +378,7 @@ func NewSecret() string {
 	return hex.EncodeToString(b)
 }
 
-// New wires the server. cfg.Child.Env must already carry ALMA_PORT; New
+// New wires the server. cfg.Child.Env must already carry SUZUKA_PORT; New
 // adds ALMA_GO_BRIDGE_SECRET.
 func New(cfg Config) *Server {
 	s := &Server{cfg: cfg, Secret: NewSecret()}
@@ -412,14 +400,10 @@ func New(cfg Config) *Server {
 	cfg.Child.Env = chromeRelayChildEnv(cfg.Child.Env, s.Registry, cfg.PublicPort)
 	cfg.Child.Env = urlChildEnv(cfg.Child.Env, s.Registry, iabhost.Group, "ALMA_GO_IAB_HOST_URL", cfg.PublicPort)    // B66
 	cfg.Child.Env = urlChildEnv(cfg.Child.Env, s.Registry, threadbriefs.Group, "ALMA_GO_BRIEFS_URL", cfg.PublicPort) // B85
-	cfg.Child.Env = urlChildEnv(cfg.Child.Env, s.Registry, activity.Group, "ALMA_GO_ACTIVITY_URL", cfg.PublicPort)   // B87a
 	if s.Registry.Enabled(pip.Group) {                                                                               // G164: the PiP stack is Go's
 		cfg.Child.Env = append(cfg.Child.Env, pipGoKey+"=1")
 	}
 
-	// G24: the activity recorder is Go's on a lazy native launch.
-	s.recGo.on = recorderInGo(s.Registry, cfg.Child.Env)
-	cfg.Child.Env = recorderChildEnv(cfg.Child.Env, s.recGo.on)
 	cfg.Child.Env = urlChildEnv(cfg.Child.Env, s.Registry, userquestion.Group, "ALMA_GO_QUESTIONS_URL", cfg.PublicPort)
 	cfg.Child.Env = urlChildEnv(cfg.Child.Env, s.Registry, toolapproval.Group, "ALMA_GO_TOOL_APPROVAL_URL", cfg.PublicPort)
 	if threadshttp.TitleEnabled() { // ALMA_NODE_TITLE=1 keeps titles in Node
@@ -519,7 +503,6 @@ func New(cfg Config) *Server {
 	cfg.Child.Env = turns.AIModelChildEnv(cfg.Child.Env)
 	cfg.Child.Env = turntools.BuiltinChildEnv(cfg.Child.Env)
 	cfg.Child.Env = turnkeys.TurnChildEnv(cfg.Child.Env, "http://127.0.0.1:"+strconv.Itoa(cfg.PublicPort))
-	cfg.Child.Env = activity.TurnContextChildEnv(cfg.Child.Env, "http://127.0.0.1:"+strconv.Itoa(cfg.PublicPort))
 	cfg.Child.Env = skills.TurnChildEnv(cfg.Child.Env, "http://127.0.0.1:"+strconv.Itoa(cfg.PublicPort))
 	cfg.Child.Env = workspaces.TurnProjectChildEnv(cfg.Child.Env, "http://127.0.0.1:"+strconv.Itoa(cfg.PublicPort))
 	cfg.Child.Env = turnrefs.ChildEnv(cfg.Child.Env, "http://127.0.0.1:"+strconv.Itoa(cfg.PublicPort))
@@ -839,7 +822,7 @@ func New(cfg Config) *Server {
 		// B102: ACP turns run their agents in Go when the acp group is on.
 		if r.Enabled(acphost.Group) {
 			s.ACP = acphost.New(acphost.Deps{Hooks: acpHooks{s}, Threads: s.Threads, DB: s.DB,
-				APIPort: strconv.Itoa(cfg.PublicPort), Stderr: os.Stderr, Questions: s.Questions, Approvals: s.Approvals, Secrets: s.acpSecrets})
+				APIPort: strconv.Itoa(cfg.PublicPort), DataDir: cfg.DataDir, Stderr: os.Stderr, Questions: s.Questions, Approvals: s.Approvals, Secrets: s.acpSecrets})
 		}
 		tr.ACP = func() turns.ACPHost {
 			if s.ACP == nil {
@@ -976,7 +959,8 @@ func New(cfg Config) *Server {
 		ths.RemoveWorktree = workspaces.RemoveWorktree // G336
 	}
 	s.acpRow = ths.TurnAssistantForBroadcast
-	ths.ACPCommands = s.acpCommandsGo // G397
+	ths.ACPCommands = s.acpCommandsGo                 // G397
+	ths.ProviderACPCommands = s.providerACPCommandsGo
 	ths.TrashIndex = &threadshttp.TrashIndex{Text: msgindex.Text, Tokenize: msgindex.Tokenize,
 		FTS: func(ctx context.Context, db *sql.DB, id, tid, text string) error {
 			return msgindex.WriteFTS(ctx, db, id, tid, text)
@@ -1199,7 +1183,7 @@ func New(cfg Config) *Server {
 		}
 	}
 	threadshttp.Register(r, ths)
-	threadshttp.RegisterPromptAppExecute(r, ths) // B96
+	threadshttp.RegisterPromptAppExecute(r, ths)                                              // B96
 	system.Register(r, func(ctx context.Context, u string, max int) (*system.Fetched, bool) { // B65
 		// site-icon.ts fetchLimited: bare fetch, redirects followed, 8 s
 		// for the whole answer.
@@ -1542,7 +1526,7 @@ func New(cfg Config) *Server {
 			Poll:     func(token string) error { return s.Telegram.StartOwned(telegrambridge.OwnedID, token) },
 			StopPoll: func() { s.Telegram.Stop(telegrambridge.OwnedID) },
 			Polling:  func() bool { return s.Telegram.Polling(telegrambridge.OwnedID) },
-			API: s.Telegram.Call,
+			API:      s.Telegram.Call,
 			// G42: the time clues of a user message the brain adds itself.
 			TimeClues: func(ctx context.Context, id string) error {
 				db := s.DB()
@@ -1654,9 +1638,7 @@ func New(cfg Config) *Server {
 		WaitReady: func(ctx context.Context) error { return s.Child.WaitReady(ctx) },
 		Forward:   func(ctx context.Context, body []byte) error { return s.Bridge.NativePower(ctx, body) },
 	}
-	if s.recOwned() {
-		s.NativePower.Observe = s.recorderPower // G24: lock and suspend pause the recorder
-	}
+
 	s.NativePower.Register(r)
 	(&iabstate.Service{Settings: s.Settings.Stored}).Register(r) // B98
 	s.Skills = &skills.Service{DB: s.DB, Bridge: skillsEnvBridge{Bridge: s.Bridge, s: s}}
@@ -1838,17 +1820,7 @@ func New(cfg Config) *Server {
 			s.TelegramBrain.SettingsWritten(previous, current)
 		}
 	}
-	if s.recOwned() {
-		// G24: restartSettingsDependents' recorder line (before the
-		// auto-archive one, as in Node).
-		prev := s.Settings.AfterWrite
-		s.Settings.AfterWrite = func(previous, current *jsonx.Object) {
-			if prev != nil {
-				prev(previous, current)
-			}
-			s.recorderSettingsWritten(previous, current)
-		}
-	}
+
 	if s.herdrRT != nil {
 		// Use Herdr turned on or off: herdr's reads start or stop with it.
 		prev := s.Settings.AfterWrite
@@ -2038,16 +2010,6 @@ func New(cfg Config) *Server {
 	(&support.Service{Rearview: rv, DB: s.DB, // B75
 		Models: &toolgen.Service{DB: s.DB, Net: &providers.Streamer{DB: s.DB, ResolveSystemProxy: s.systemProxy}},
 		Chain:  rvChain}).Register(r)
-	s.Activity = &activity.Service{DB: s.DB, State: s.activityState, IdleConfig: s.activityConfigIdle, // B34, B87a, B87b; G19b, G22: idle answers
-		Control: s.activityControl, OpenURL: activity.OpenExternal, // G23: idle update-config and stop
-		Gen: &toolgen.Service{DB: s.DB, Net: &providers.Streamer{DB: s.DB, ResolveSystemProxy: s.systemProxy}},
-		Model: activity.Model{
-			Tool:       &toolgen.Service{DB: s.DB, Net: &providers.Streamer{DB: s.DB, ResolveSystemProxy: s.systemProxy}},
-			MemoryPush: s.activityMemoryPush, // G322
-		}}
-	s.Activity.Analyzer = s.recorderAnalyzer     // G24: sessions/retry-failed
-	s.Activity.SemanticGo = s.activitySemanticGo // G266: search/semantic
-	s.Activity.Register(r)
 	s.Webhooks = &webhooks.Service{Deliver: s.webhookDeliver(), // Discord: Taichi94
 		LocalURL: func() string { return "http://127.0.0.1:" + strconv.Itoa(cfg.PublicPort) }}
 	if cfg.DataDir != "" {
@@ -2414,7 +2376,7 @@ func projectSortUIChanged(previous, current *jsonx.Object) bool {
 		}
 		return string(jsonx.Marshal(u.Val(key)))
 	}
-	for _, k := range []string{"projectThreadSort", "projectThreadOrder", "projectSidebarOrder", "showLeadChildrenInUnread", leadMuteKey, leadNeedsYouKey} {
+	for _, k := range []string{"projectThreadSort", "projectThreadOrder", "projectSidebarOrder", "showLeadChildrenInUnread", "quotaPins", leadMuteKey, leadNeedsYouKey} {
 		if readUI(previous, k) != readUI(current, k) {
 			return true
 		}
@@ -2821,7 +2783,6 @@ func (s *Server) stopServices(budget time.Duration) {
 	if s.Webhooks != nil {
 		stop("webhooks", s.Webhooks.Close)
 	}
-	stop("recorder", s.recorderClose)     // G24: the recorder's last writes land before the database closes
 	stop("pip", s.pipClose)               // G164: the PiP pump and its daemon client
 	stop("self-update", s.selfUpdateStop) // G182
 	if s.ACP != nil {
@@ -3147,10 +3108,6 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 		turns.ServeThinkingLedger(w, r) // G4a
 		return
 	}
-	if r.Method == http.MethodPost && r.URL.Path == activity.TurnContextPath && s.fromNode(r) {
-		activity.ServeTurnContext(w, r, s.DB(), time.Now())
-		return
-	}
 	if r.Method == http.MethodPost && r.URL.Path == turnprompt.ChannelPath && s.fromNode(r) {
 		turnprompt.ServeChannel(w, r)
 		return
@@ -3251,15 +3208,6 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		s.Briefs.ServeNode(w, r)
-		return
-	}
-	if s.Activity != nil && s.Registry.Enabled(activity.Group) && r.URL.Path == activity.NodeBridgePath && s.fromNode(r) {
-		s.openDB()
-		if r.Method != http.MethodPost {
-			http.NotFound(w, r)
-			return
-		}
-		s.Activity.ServeNode(w, r)
 		return
 	}
 	if s.WeixinBrain != nil && s.Registry.Enabled(weixin.Group) && r.Method == http.MethodPost && r.URL.Path == weixinbridge.Path && s.fromNode(r) {

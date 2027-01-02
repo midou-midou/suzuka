@@ -285,7 +285,7 @@ func (n nodeRunner) run(args ...string) string {
 // Go pool is open: each reads the other's vectors, and both write
 // concurrently under WAL. ALMA_TEST_NODE_MODULES is a node_modules with
 // both packages built for the `node` on PATH (on mac1:
-// ~/.cache/alma-ct/tree/node_modules). With ALMA_WRITE_NODE_FIXTURE=1 it
+// ~/.cache/suzuka-ct/tree/node_modules). With ALMA_WRITE_NODE_FIXTURE=1 it
 // also rewrites testdata/node.db.
 func TestNodeInterop(t *testing.T) {
 	modules := os.Getenv("ALMA_TEST_NODE_MODULES")

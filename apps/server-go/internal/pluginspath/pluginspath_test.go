@@ -14,17 +14,17 @@ func TestPluginsPath(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	t.Setenv("USERPROFILE", home)
-	t.Setenv("ALMA_PLUGINS_DIR", "")
+	t.Setenv("SUZUKA_PLUGINS_DIR", "")
 	w, err := routetest.Do(t, reg, "GET", "/api/plugins-path", "")
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := filepath.Join(home, ".config", "alma", "plugins")
+	want := filepath.Join(home, ".config", "suzuka", "plugins")
 	o := routetest.Obj(t, reg, "GET", "/api/plugins-path", "", 200)
 	if o.Val("globalPath") != want || len(o.Keys()) != 1 {
 		t.Fatalf("got %s, want %s", w.Body, want)
 	}
-	t.Setenv("ALMA_PLUGINS_DIR", "/custom/plugins/")
+	t.Setenv("SUZUKA_PLUGINS_DIR", "/custom/plugins/")
 	if o := routetest.Obj(t, reg, "GET", "/api/plugins-path", "", 200); o.Val("globalPath") != "/custom/plugins/" {
 		t.Fatalf("env override: %v", o)
 	}

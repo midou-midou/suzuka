@@ -5,7 +5,6 @@ import (
 	"strings"
 	"testing"
 
-	"suzuka/apps/server-go/internal/activity/activityhint"
 	"suzuka/apps/server-go/internal/nodebridge"
 )
 
@@ -29,9 +28,9 @@ func TestApplySystemTailInGo(t *testing.T) {
 		want string
 	}{
 		{"none", nodebridge.TurnSystemTail{}, base},
-		{"activity", nodebridge.TurnSystemTail{Activity: true}, base + "\n\n" + activityhint.Capability()},
+		{"activity", nodebridge.TurnSystemTail{Activity: true}, base},
 		{"quick", nodebridge.TurnSystemTail{QuickChat: true}, base + HummingbirdGuidance},
-		{"both", nodebridge.TurnSystemTail{Activity: true, QuickChat: true}, base + "\n\n" + activityhint.Capability() + HummingbirdGuidance},
+		{"both", nodebridge.TurnSystemTail{Activity: true, QuickChat: true}, base + HummingbirdGuidance},
 	} {
 		tail := tc.tail
 		p := &nodebridge.TurnPrepareResponse{TurnID: "t", SystemPrompt: base, SystemTailInGo: &tail,

@@ -114,7 +114,7 @@ func TestPlanResolveErrorsAndEmpty(t *testing.T) {
 		t.Fatalf("review-only task error: %q", e)
 	}
 	c.post("/api/plan", map[string]any{"dir": dir}).Want(400)
-	if _, err := os.Stat(filepath.Join(dir, ".alma", "plan", "plan.json")); err == nil {
+	if _, err := os.Stat(filepath.Join(dir, ".suzuka", "plan", "plan.json")); err == nil {
 		t.Fatalf("a rejected plan was written")
 	}
 }
@@ -152,7 +152,7 @@ func TestPlanLifecycle(t *testing.T) {
 	}
 	// Lifecycle endgame F6: the broadcast came as a pushed refs effect.
 	lifecycleF6Check(t, from, "plan_update")
-	if _, err := os.Stat(filepath.Join(dir, ".alma", "plan", "plan.json")); err != nil {
+	if _, err := os.Stat(filepath.Join(dir, ".suzuka", "plan", "plan.json")); err != nil {
 		t.Fatalf("plan.json not written: %v", err)
 	}
 
@@ -289,7 +289,7 @@ func TestPlanLifecycle(t *testing.T) {
 	if dig(rst, "progress", "done") != 0.0 || pbBlockStatus(rst, "T1:B1") != "ready" || rst["openFeedback"] != nil {
 		t.Fatalf("reset: %v", rst)
 	}
-	if _, err := os.Stat(filepath.Join(dir, ".alma", "plan", "results")); !os.IsNotExist(err) {
+	if _, err := os.Stat(filepath.Join(dir, ".suzuka", "plan", "results")); !os.IsNotExist(err) {
 		t.Fatalf("reset kept results: %v", err)
 	}
 
@@ -299,14 +299,14 @@ func TestPlanLifecycle(t *testing.T) {
 	if rep["title"] != "CT Plan 2" || rep["current"] != nil {
 		t.Fatalf("forced replace: %v", rep)
 	}
-	arch, _ := os.ReadDir(filepath.Join(dir, ".alma", "plan-archive"))
+	arch, _ := os.ReadDir(filepath.Join(dir, ".suzuka", "plan-archive"))
 	if len(arch) != 1 || !strings.HasSuffix(arch[0].Name(), "-ct-plan") {
 		t.Fatalf("archive after force: %v", arch)
 	}
 
 	// route: POST /api/plan/archive
 	ar := c.post("/api/plan/archive", body(nil)).Want(200).Obj()
-	if p := str(ar["archivedTo"]); !strings.HasPrefix(p, filepath.Join(dir, ".alma", "plan-archive")+string(filepath.Separator)) || !strings.HasSuffix(p, "-ct-plan-2") {
+	if p := str(ar["archivedTo"]); !strings.HasPrefix(p, filepath.Join(dir, ".suzuka", "plan-archive")+string(filepath.Separator)) || !strings.HasSuffix(p, "-ct-plan-2") {
 		t.Fatalf("archive: %v", ar)
 	}
 	if got := c.get("/api/plan" + q).Want(200).Obj(); got["exists"] != false {

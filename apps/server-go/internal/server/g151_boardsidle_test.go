@@ -159,7 +159,7 @@ func TestG151SwarmsIdleList(t *testing.T) {
 // The routes: answered while Node is idle, Node's otherwise.
 func TestG151BoardsIdleRoutes(t *testing.T) {
 	data := t.TempDir()
-	t.Setenv("ALMA_DATA_DIR", data)
+	t.Setenv("SUZUKA_DATA_DIR", data)
 	t.Setenv("ALMA_NODE_GEN_LAZY_BOARDS", "")
 	os.WriteFile(filepath.Join(data, "boards.json"), []byte(`{"boards":[{"id":"b1","name":"Alma","parallel":5}],"cards":[]}`), 0o644)
 	s := &Server{Child: nodechild.New(nodechild.Config{Lazy: true})}

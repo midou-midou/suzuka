@@ -79,7 +79,7 @@ func TestTurnBorrowed(t *testing.T) {
 	// Node's values stay the turn's.
 	var bi turnprep.BodyInputs
 	s.turnBorrowed(ctx, db, "t1", e, frame(float64(now), true, "bg done"), &bi)
-	if bi.NowMs != float64(now) || bi.Activity != true || bi.Ephemeral != "bg done" {
+	if bi.NowMs != float64(now) || bi.Activity == true || bi.Ephemeral != "bg done" {
 		t.Fatalf("node's: %+v", bi)
 	}
 	// Without Node's sections Go's own.
@@ -98,7 +98,7 @@ func TestTurnBorrowed(t *testing.T) {
 		s.turnBorrowed(ctx, db, "t1", e, jsonx.NewObject(), &bi)
 		drive := turnprep.BodyInputs{Isolated: isolated}
 		s.driveBorrowed(ctx, db, "t1", e, &drive)
-		if bi.Activity != !isolated || drive.Activity != !isolated {
+		if bi.Activity == true || drive.Activity == true {
 			t.Fatalf("recorder on, isolated %v: with a frame %v, without one %v", isolated, bi.Activity, drive.Activity)
 		}
 	}
@@ -163,35 +163,5 @@ func TestEnteredSendRetake(t *testing.T) {
 	m.retake("t", nodebridge.TurnRetryState{Attempt: 1})
 	if _, ok := m.take("t"); ok {
 		t.Fatal("a retry of a send a later one superseded")
-	}
-}
-
-// The recorder is opt-in: a turn says it is on only when the person switched
-// it on. activityRecorderPolicy.test.ts has the same rows for Node.
-func TestActivityRecorderOn(t *testing.T) {
-	db := routetest.DB(t, borrowedSchema)
-	ctx := context.Background()
-	if activityRecorderOn(ctx, nil) || activityRecorderOn(ctx, db) {
-		t.Fatal("on with no settings")
-	}
-	for raw, want := range map[string]bool{
-		`{}`:                                      false,
-		`{"activityRecorder":null}`:               false,
-		`{"activityRecorder":"on"}`:               false,
-		`{"activityRecorder":{}}`:                 false,
-		`{"activityRecorder":{"enableOcr":true}}`: false,
-		`{"activityRecorder":{"enabled":false}}`:  false,
-		`{"activityRecorder":{"enabled":"yes"}}`:  false,
-		`{"activityRecorder":{"enabled":true}}`:   true,
-		`[]`:                                      false,
-		`null`:                                    false,
-		`{"activity`:                              false,
-	} {
-		if _, err := db.Exec(`INSERT OR REPLACE INTO app_settings VALUES ('default', ?)`, raw); err != nil {
-			t.Fatal(err)
-		}
-		if got := activityRecorderOn(ctx, db); got != want {
-			t.Errorf("%s: %v, want %v", raw, got, want)
-		}
 	}
 }

@@ -199,7 +199,7 @@ func (t *turn) nativeRunScript(ctx context.Context, b PTCBridge, in *jsjson.Obje
 		Timeout:  r.timeout,
 		WorkDir:  open.WorkingDirectory,
 		Env: map[string]string{
-			"ALMA_API_URL":     open.APIBaseURL,
+			"SUZUKA_API_URL":     open.APIBaseURL,
 			"ALMA_PTC_SESSION": open.Session,
 			"ALMA_PTC_TOKEN":   open.Token,
 			"ALMA_BIN":         open.AlmaBin,

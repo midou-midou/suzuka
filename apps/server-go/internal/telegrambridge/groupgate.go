@@ -36,7 +36,7 @@ func groupGatePath() string {
 	if err != nil {
 		return ""
 	}
-	return filepath.Join(home, ".config", "alma", "groups", "allowed.json")
+	return filepath.Join(home, ".config", "suzuka", "groups", "allowed.json")
 }
 
 func newGroupGate(path string) *groupGate {
@@ -259,7 +259,7 @@ func loggedGroups() []int64 {
 	if err != nil {
 		return nil
 	}
-	entries, err := os.ReadDir(filepath.Join(home, ".config", "alma", "groups"))
+	entries, err := os.ReadDir(filepath.Join(home, ".config", "suzuka", "groups"))
 	if err != nil {
 		return nil
 	}

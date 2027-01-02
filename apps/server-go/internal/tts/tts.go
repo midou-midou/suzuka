@@ -175,8 +175,8 @@ func (s *Service) isWin() bool { return s.goos() == "windows" }
 // (mlxSupported).
 func (s *Service) appleSilicon() bool { return s.goos() == "darwin" && s.goarch() == "arm64" }
 
-// ttsRoot is ~/.config/alma/tts.
-func (s *Service) ttsRoot() string { return filepath.Join(s.home(), ".config", "alma", "tts") }
+// ttsRoot is ~/.config/suzuka/tts.
+func (s *Service) ttsRoot() string { return filepath.Join(s.home(), ".config", "suzuka", "tts") }
 
 func exists(p string) bool {
 	_, err := os.Stat(p)

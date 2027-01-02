@@ -252,7 +252,7 @@ func TestEnsureGitignoreExplicitGitignoreAndOffModes(t *testing.T) {
 
 func TestReadIgnoreModeFromStore(t *testing.T) {
 	dataDir := t.TempDir()
-	t.Setenv("ALMA_DATA_DIR", dataDir)
+	t.Setenv("SUZUKA_DATA_DIR", dataDir)
 	SetIgnoreModeReader(nil)
 
 	// Missing DB defaults to exclude

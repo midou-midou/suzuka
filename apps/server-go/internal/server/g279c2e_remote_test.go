@@ -18,7 +18,7 @@ func TestG279c2eRemoteAgent(t *testing.T) {
 	t.Cleanup(acpsession.ClearAcpProbeCaches)
 	home, bin := t.TempDir(), t.TempDir()
 	t.Setenv("ALMA_SSH_BIN", "ssh-test")
-	t.Setenv("ALMA_USER_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_USER_DATA_DIR", t.TempDir())
 	envs := map[string]string{"PATH": bin}
 	old := acpPrepHost
 	acpPrepHost = func() acpsession.Host {
@@ -44,7 +44,7 @@ CREATE TABLE remote_hosts (id TEXT PRIMARY KEY, name TEXT NOT NULL, ssh_target T
 	if err != nil || row == nil {
 		t.Fatal(err)
 	}
-	s := &Server{cfg: Config{PublicPort: 23001}}
+	s := &Server{cfg: Config{PublicPort: 23015}}
 	cfg, why := s.acpSessionConfig(ctx, db, row, "m", "/srv/proj")
 	if why != "" {
 		t.Fatal(why)

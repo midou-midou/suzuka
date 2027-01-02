@@ -13,8 +13,8 @@ import (
 
 func TestParseArgsDaemon(t *testing.T) {
 	t.Setenv("ALMA_DAEMON", "")
-	t.Setenv("ALMA_PORT", "")
-	t.Setenv("ALMA_DATA_DIR", "")
+	t.Setenv("SUZUKA_PORT", "")
+	t.Setenv("SUZUKA_DATA_DIR", "")
 
 	o := parseArgs([]string{"serve", "--daemon", "--port", "23005", "--data-dir", "/tmp/alma-test"})
 	if o.err || o.command != "serve" || !o.daemon || o.port != 23005 || o.dataDir != "/tmp/alma-test" {
@@ -54,12 +54,12 @@ func TestPrepareDaemonEnvLoadsKeyWithoutMutatingProcessEnv(t *testing.T) {
 	daemonKeyLoader = func(_ context.Context, svc, dir string) (string, string, error) {
 		calls++
 		gotSvc, gotDir = svc, dir
-		return wantKey, "com.yetone.alma", nil
+		return wantKey, "com.midou.suzuka", nil
 	}
 
 	dir := t.TempDir()
 	t.Setenv("ALMA_SAFE_STORAGE_KEY", "")
-	env, dataDir := prepareDaemonEnv(context.Background(), []string{"ALMA_KEYCHAIN_SERVICE=com.yetone.alma"}, options{
+	env, dataDir := prepareDaemonEnv(context.Background(), []string{"SUZUKA_KEYCHAIN_SERVICE=com.midou.suzuka"}, options{
 		command: "serve",
 		daemon:  true,
 		dataDir: dir,
@@ -67,8 +67,8 @@ func TestPrepareDaemonEnvLoadsKeyWithoutMutatingProcessEnv(t *testing.T) {
 	if calls != 1 {
 		t.Fatalf("loader calls = %d, want 1", calls)
 	}
-	if gotSvc != "com.yetone.alma" {
-		t.Fatalf("service = %q, want com.yetone.alma", gotSvc)
+	if gotSvc != "com.midou.suzuka" {
+		t.Fatalf("service = %q, want com.midou.suzuka", gotSvc)
 	}
 	absDir, _ := filepath.Abs(dir)
 	if dataDir != absDir || gotDir != absDir {
@@ -80,8 +80,8 @@ func TestPrepareDaemonEnvLoadsKeyWithoutMutatingProcessEnv(t *testing.T) {
 	if got := getEnvValue(env, "ALMA_DAEMON"); got != "1" {
 		t.Fatalf("child ALMA_DAEMON = %q, want 1", got)
 	}
-	if got := getEnvValue(env, "ALMA_KEYCHAIN_SERVICE"); got != "" {
-		t.Fatalf("child leaked ALMA_KEYCHAIN_SERVICE = %q", got)
+	if got := getEnvValue(env, "SUZUKA_KEYCHAIN_SERVICE"); got != "" {
+		t.Fatalf("child leaked SUZUKA_KEYCHAIN_SERVICE = %q", got)
 	}
 	if got := os.Getenv("ALMA_SAFE_STORAGE_KEY"); got != "" {
 		t.Fatalf("os.Environ leaked ALMA_SAFE_STORAGE_KEY = %q", got)

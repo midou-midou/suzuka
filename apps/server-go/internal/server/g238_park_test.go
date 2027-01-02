@@ -10,7 +10,7 @@ import (
 
 // TestG238ParkNode: parkNode parks only a woken lazy child.
 func TestG238ParkNode(t *testing.T) {
-	t.Setenv("ALMA_USER_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_USER_DATA_DIR", t.TempDir())
 	db := routetest.DB(t, `CREATE TABLE chat_threads (id TEXT PRIMARY KEY, title TEXT, metadata TEXT);`)
 	s := &Server{Child: nodechild.New(nodechild.Config{Lazy: true, Logf: t.Logf}), db: db, Registry: router.New("")}
 	if s.parkNode("never woken") {

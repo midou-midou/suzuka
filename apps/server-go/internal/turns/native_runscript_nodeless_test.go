@@ -93,7 +93,7 @@ func TestNodeLessRunScript(t *testing.T) {
 	}
 	c := fb.got[0]
 	root := tr.p.NativeTools.Root
-	if !strings.HasPrefix(c.Code, "// pre\n") || c.WorkDir != root || c.Env["ALMA_API_URL"] != "http://localhost:23005" || c.Env["ALMA_BIN"] != "/b/alma" ||
+	if !strings.HasPrefix(c.Code, "// pre\n") || c.WorkDir != root || c.Env["SUZUKA_API_URL"] != "http://localhost:23005" || c.Env["ALMA_BIN"] != "/b/alma" ||
 		!strings.HasPrefix(c.Env["ALMA_PTC_SESSION"], "ptc-") || c.Env["ALMA_PTC_TOKEN"] == "" {
 		t.Fatalf("sandbox %+v", c)
 	}

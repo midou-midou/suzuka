@@ -22,7 +22,7 @@ import (
 // request to it is open, a generation runs, a task Node runs is live or a
 // launch would start Node; the power feed is not use.
 func TestG245Parker(t *testing.T) {
-	t.Setenv("ALMA_USER_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_USER_DATA_DIR", t.TempDir())
 	t.Setenv(loopsWokenKill, "")
 	t.Setenv(schedWokenKill, "")
 	t.Setenv("ALMA_NODE_PARK_REARM", "")

@@ -19,7 +19,7 @@ import (
 // provisionSessionWorkspaceOrTemporary does, without handing the send to
 // Node. ALMA_NODE_SESSION_FALLBACK=1 leaves it to Node.
 func TestG335SessionFallback(t *testing.T) {
-	t.Setenv("ALMA_USER_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_USER_DATA_DIR", t.TempDir())
 	t.Setenv("ALMA_NODE_SESSION_FALLBACK", "")
 	dir := t.TempDir()
 	t.Setenv("HOME", dir)

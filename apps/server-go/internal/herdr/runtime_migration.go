@@ -128,6 +128,6 @@ func (r *Runtime) maySweep() bool {
 	if r.sharedDir == "" {
 		return true
 	}
-	primary := r.o.Getenv("ALMA_DATA_DIR") == ""
+	primary := r.o.Getenv("SUZUKA_DATA_DIR") == ""
 	return ClaimSweep(filepath.Join(r.sharedDir, "sweep.json"), float64(os.Getpid()), primary, r.o.Now(), SleepPidAlive)
 }

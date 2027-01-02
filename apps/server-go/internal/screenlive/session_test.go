@@ -175,7 +175,7 @@ var jpegB = base64.StdEncoding.EncodeToString([]byte("\xff\xd8jpeg-B"))
 
 func newRig(t *testing.T, displays []Display) *rig {
 	t.Helper()
-	t.Setenv("ALMA_USER_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_USER_DATA_DIR", t.TempDir())
 	r := &rig{helper: &fakeHelper{}, conn: &fakeConn{}, clock: newFakeClock(), logs: &[]string{}, files: map[string][]byte{}}
 	r.hub = NewHub(Deps{
 		Helper:          r.helper,

@@ -53,7 +53,7 @@ func TestG46DormantLists(t *testing.T) {
 	ctx := context.Background()
 	data := t.TempDir()
 	dir := filepath.Join(t.TempDir(), "plugins")
-	t.Setenv("ALMA_PLUGINS_DIR", dir)
+	t.Setenv("SUZUKA_PLUGINS_DIR", dir)
 	g46Plugin(t, dir, "auth", `"providers:manage"`)
 	g46Plugin(t, dir, "hooky", "")
 	db, err := store.Open(filepath.Join(data, "db.sqlite"))

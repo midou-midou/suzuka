@@ -10,7 +10,6 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
-	"runtime"
 	"strings"
 	"time"
 
@@ -213,11 +212,8 @@ func (s *Server) lazyWire() {
 	// went out before /ws/memory's upstream was in (TestCtRTPushHandover).
 	s.Bridge.Handover = s.awaitHandovers
 	s.Bridge.IdleSettings = func(previous, current *jsonx.Object) {
-		if !s.recOwned() {
-			s.activityFollowWrite(previous, current) // G23
-		}
 		s.herdrSkillsWritten(previous, current) // herdr P1
-		if r := nodeServiceReason(current, s.nativeRecorderInNode(), s.feishuBotGo(), s.discordBotGo(), s.relayGo(), s.telegramBotGo(), s.weixinBotGo(), s.raftGo()); r != "" {
+		if r := nodeServiceReason(current, false, s.feishuBotGo(), s.discordBotGo(), s.relayGo(), s.telegramBotGo(), s.weixinBotGo(), s.raftGo()); r != "" {
 			s.need("settings " + r)
 			return
 		}
@@ -269,8 +265,6 @@ func (s *Server) lazyBoot(ctx context.Context) {
 	if !s.lazy() {
 		return
 	}
-	// G24: initializeActivityRecorder, Go's whether Node starts now or not.
-	defer s.recorderBoot(ctx)
 	if !s.early.Load() {
 		reason := "boot: startup steps left to Node"
 		if s.earlyWhy != "" { // G371: which step, or which switch
@@ -342,18 +336,8 @@ func (s *Server) lazyBootNeed(ctx context.Context, db *sql.DB) string {
 	if s.selfUpdating() {
 		return "self-update"
 	}
-	if r := nodeServiceReason(st, s.nativeRecorderInNode(), s.feishuBotGo(), s.discordBotGo(), s.relayGo(), s.telegramBotGo(), s.weixinBotGo(), s.raftGo()); r != "" {
+	if r := nodeServiceReason(st, false, s.feishuBotGo(), s.discordBotGo(), s.relayGo(), s.telegramBotGo(), s.weixinBotGo(), s.raftGo()); r != "" {
 		return r
-	}
-	// initializeActivityRecorder upgrades a stored config in place (G24:
-	// Go does, recorderBoot).
-	if _, ok := jsonx.AsObject(field(st, "activityRecorder")); ok && !s.recOwned() {
-		return "activityRecorder settings"
-	}
-	// A recorder from the default-on days with no choice stored: Node's
-	// initializeActivityRecorder writes it down as opted in and starts it.
-	if s.nativeRecorderInNode() && legacyRecorderOptIn(runtime.GOOS, nil, hasActivityRecords(ctx, db)) {
-		return "activityRecorder opt-in upgrade"
 	}
 	// Node's loop timer, unless Go runs the loops (G50).
 	if r := loopsBootNeed(ctx, db); r != "" && !(r == "thread loops" && s.loopsInGo()) {
@@ -452,11 +436,7 @@ func nodeServiceReason(st *jsonx.Object, native, feishuGo, discordGo, relayGo, t
 			return "mobileRelay"
 		}
 	}
-	// shouldAutoStartActivityRecorder, for Node's headless entry: opt-in
-	// everywhere (X: @AnderLu29).
-	if native && field(sec("activityRecorder"), "enabled") == true {
-		return "activityRecorder"
-	}
+
 	return ""
 }
 
@@ -483,14 +463,14 @@ func cronJobsNeed(db *sql.DB) string {
 }
 
 // userConfigDir is CRON_DIR / personalStateDir for Node's headless entry
-// (app.isPackaged false): $ALMA_USER_DATA_DIR/<name>, else
-// ~/.config/alma/<name>.
+// (app.isPackaged false): $SUZUKA_USER_DATA_DIR/<name>, else
+// ~/.config/suzuka/<name>.
 func userConfigDir(name string) string {
-	if d := os.Getenv("ALMA_USER_DATA_DIR"); d != "" {
+	if d := os.Getenv("SUZUKA_USER_DATA_DIR"); d != "" {
 		return filepath.Join(d, name)
 	}
 	home, _ := os.UserHomeDir()
-	return filepath.Join(home, ".config", "alma", name)
+	return filepath.Join(home, ".config", "suzuka", name)
 }
 
 // lazyRouteStarted is, for a route group whose service Node starts at

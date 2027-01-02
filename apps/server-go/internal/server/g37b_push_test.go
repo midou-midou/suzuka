@@ -35,7 +35,7 @@ func pushServer(t *testing.T) (*Server, *sql.DB, *[]string) {
 
 func pushServerWith(t *testing.T, schema string) (*Server, *sql.DB, *[]string) {
 	t.Helper()
-	t.Setenv("ALMA_USER_DATA_DIR", t.TempDir()) // no personal state.json
+	t.Setenv("SUZUKA_USER_DATA_DIR", t.TempDir()) // no personal state.json
 	return pushServerOn(t, routetest.DB(t, schema))
 }
 
@@ -120,7 +120,7 @@ func TestG37bReplyNotifyGo(t *testing.T) {
 	if err := run("t1", "m1", ""); err != nil || len(*sent) != n {
 		t.Fatalf("channel thread: %v %v", err, *sent)
 	}
-	dir := filepath.Join(os.Getenv("ALMA_USER_DATA_DIR"), "personal")
+	dir := filepath.Join(os.Getenv("SUZUKA_USER_DATA_DIR"), "personal")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)
 	}

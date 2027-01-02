@@ -84,7 +84,7 @@ func TestCtProjectConsultB72(t *testing.T) {
 
 	// An outgrown transcript: ten turns of 3000 characters fold the oldest
 	// four into a summary before the answer.
-	file := filepath.Join(dir, ".alma", "project-card-consult.json")
+	file := filepath.Join(dir, ".suzuka", "project-card-consult.json")
 	var old []any
 	for i := 0; i < 9; i++ {
 		role := "user"

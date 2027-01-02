@@ -233,7 +233,7 @@ type rig struct {
 
 func newRig(t *testing.T, o Options) *rig {
 	t.Helper()
-	t.Setenv("ALMA_USER_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_USER_DATA_DIR", t.TempDir())
 	r := &rig{t: t, herdr: newFake(), clock: &clock{now: time.Date(2026, 12, 9, 10, 0, 0, 0, time.Local)}}
 	o.Host = func() Host { return r.herdr }
 	if o.Changed == nil {

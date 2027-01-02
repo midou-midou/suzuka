@@ -118,10 +118,18 @@ func (s *Service) Register(r *router.Registry) {
 	r.Handle(http.MethodPost, "/api/quotas/refresh", Group, false, s.serve)
 }
 
-// serve is GET /api/quotas and POST /api/quotas/refresh: {accounts, pending},
-// pending while a read is still under way.
+// serve is GET /api/quotas, GET /api/quotas?cached=1, and POST /api/quotas/refresh:
+// {accounts, pending}, pending while a read is still under way.
+// When cached=1/true on GET, only already-kept accounts are returned and no source
+// Read (CLI/vendor request) is triggered.
 func (s *Service) serve(w http.ResponseWriter, r *http.Request, _ []byte, _ bool) error {
-	accounts, pending := s.Accounts(r.Context(), r.Method == http.MethodPost)
+	var accounts []Account
+	var pending bool
+	if r.Method == http.MethodGet && (r.URL.Query().Get("cached") == "1" || r.URL.Query().Get("cached") == "true") {
+		accounts = s.CachedAccounts()
+	} else {
+		accounts, pending = s.Accounts(r.Context(), r.Method == http.MethodPost)
+	}
 	list := make([]any, 0, len(accounts))
 	for _, a := range accounts {
 		list = append(list, a.object())
@@ -214,6 +222,12 @@ func (s *Service) Accounts(ctx context.Context, refresh bool) (out []Account, pe
 			pending = true
 		}
 	}
+	return s.CachedAccounts(), pending
+}
+
+// CachedAccounts returns the accounts already kept in memory without starting
+// any new source reads.
+func (s *Service) CachedAccounts() (out []Account) {
 	s.mu.Lock()
 	var all []Account
 	for _, src := range s.Sources {
@@ -240,7 +254,7 @@ func (s *Service) Accounts(ctx context.Context, refresh bool) (out []Account, pe
 			out = append(out, a)
 		}
 	}
-	return out, pending
+	return out
 }
 
 // at is the account at now: a window whose reset has passed since the read

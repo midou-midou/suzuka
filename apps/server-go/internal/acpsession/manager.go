@@ -185,6 +185,9 @@ type ManagerDeps struct {
 	// read when a turn takes the thread's agent; ok false (a failed read)
 	// keeps the agent. nil: never compacted.
 	CompactionMark func(threadID string) (mark string, ok bool)
+	// OnAvailableCommands is called whenever a session receives a non-empty
+	// available_commands_update so hosts can cache commands per provider.
+	OnAvailableCommands func(providerID, command string, cmds []AvailableCommand)
 }
 
 // parkedSession is an agent session the idle reaper ended: the thread's
@@ -913,12 +916,41 @@ func (m *Manager) AvailableCommands(threadID, providerID string) []AvailableComm
 	return []AvailableCommand{}
 }
 
+// ProviderAvailableCommands returns a copy of the first non-empty command list
+// held by any live session for providerID (matching command when non-empty).
+func (m *Manager) ProviderAvailableCommands(providerID, command string) []AvailableCommand {
+	if providerID == "" {
+		return nil
+	}
+	m.mu.Lock()
+	var matches []*Session
+	for _, s := range m.sessions {
+		if s.ProviderID != providerID {
+			continue
+		}
+		if command != "" && s.Config.Command != "" && s.Config.Command != command {
+			continue
+		}
+		matches = append(matches, s)
+	}
+	m.mu.Unlock()
+	for _, s := range matches {
+		if cmds := s.AvailableCommands(); len(cmds) > 0 {
+			return cmds
+		}
+	}
+	return nil
+}
+
 // SetAvailableCommands records an available_commands_update and tells the
 // subscribers.
 func (m *Manager) SetAvailableCommands(s *Session, cmds []AvailableCommand) {
 	s.mu.Lock()
 	s.availableCommands = append([]AvailableCommand{}, cmds...)
 	s.mu.Unlock()
+	if len(cmds) > 0 && m.d.OnAvailableCommands != nil {
+		m.d.OnAvailableCommands(s.ProviderID, s.Config.Command, append([]AvailableCommand{}, cmds...))
+	}
 	m.mu.Lock()
 	var fs []func([]AvailableCommand)
 	for _, f := range m.listeners[s.Key] {

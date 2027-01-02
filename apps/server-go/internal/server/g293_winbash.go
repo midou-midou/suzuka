@@ -121,22 +121,11 @@ func (s *Server) nodeProcessEnvWin() (*orderedEnv, bool) {
 		}
 		setFold(e, "ALMA_VERSION", v)
 	}
-	if getFold(e, "ALMA_WEB_DIR") == "" {
-		_, res, ok := s.nodeScriptDirsWin(e)
-		if !ok {
-			return nil, false
-		}
-		if res != "" {
-			if _, err := os.Stat(filepath.Join(res, "web", "index.html")); err == nil {
-				setFold(e, "ALMA_WEB_DIR", filepath.Join(res, "web"))
-			}
-		}
-	}
 	for _, k := range nodeDeletedEnv {
 		delFold(e, k)
 	}
 	for _, k := range []string{"ALMA_SERVER_VERSIONS", "ALMA_SERVER_HOME", "ALMA_SAFE_STORAGE_KEY", "ALMA_SAFE_STORAGE_ELECTRON_KEY",
-		"ALMA_SAFE_STORAGE_ELECTRON_CBC_KEY", "ALMA_DAEMON", "ALMA_KEYCHAIN_SERVICE"} {
+		"ALMA_SAFE_STORAGE_ELECTRON_CBC_KEY", "ALMA_DAEMON", "SUZUKA_KEYCHAIN_SERVICE"} {
 		delFold(e, k)
 	}
 	return e, true
@@ -163,9 +152,9 @@ func winTmpdir(e *orderedEnv) string {
 
 // bashScratchDirWin is almaScratchDir() on win32.
 func bashScratchDirWin(e *orderedEnv, home string) string {
-	base := getFold(e, "ALMA_USER_DATA_DIR")
+	base := getFold(e, "SUZUKA_USER_DATA_DIR")
 	if base == "" {
-		base = filepath.Join(home, ".config", "alma")
+		base = filepath.Join(home, ".config", "suzuka")
 	}
 	dir := filepath.Join(base, "scratch")
 	if os.MkdirAll(dir, 0o777) == nil {
@@ -207,7 +196,7 @@ func bashEnhancedEnvWin(e *orderedEnv, home, cliDir, dirname, scratch string) ma
 	out["PATH"] = enhanced
 	out["TMPDIR"], out["TMP"], out["TEMP"] = scratch, scratch, scratch
 	if p := getFold(e, "API_SERVER_PORT"); p != "" {
-		out["ALMA_API_URL"] = "http://localhost:" + p
+		out["SUZUKA_API_URL"] = "http://localhost:" + p
 	}
 	out["CI"] = "1"
 	out["DEBIAN_FRONTEND"] = "noninteractive"

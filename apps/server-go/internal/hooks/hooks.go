@@ -37,13 +37,13 @@ import (
 // Group is the route group's kill-switch name.
 const Group = "hooks"
 
-// ConfigPath is hooksManager.getConfigPath(): ~/.config/alma/hooks.json.
+// ConfigPath is hooksManager.getConfigPath(): ~/.config/suzuka/hooks.json.
 func ConfigPath() (string, bool) {
 	home, err := os.UserHomeDir()
 	if err != nil || home == "" {
 		return "", false
 	}
-	return filepath.Join(home, ".config", "alma", "hooks.json"), true
+	return filepath.Join(home, ".config", "suzuka", "hooks.json"), true
 }
 
 // Bridge is hooksManager in Node (nodebridge.Client.Hooks).

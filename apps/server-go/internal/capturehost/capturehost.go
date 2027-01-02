@@ -103,7 +103,6 @@ func (s *Service) Session() map[string]string {
 // Register adds the routes.
 func (s *Service) Register(r *router.Registry) {
 	r.Handle(http.MethodPost, "/api/window-capture/native-host", Group, true, s.register)
-	r.Handle(http.MethodPost, "/api/window-capture", Group, true, s.capture)
 }
 
 func isLoopback(remoteAddr string) bool {

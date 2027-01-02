@@ -47,7 +47,6 @@ import (
 	"suzuka/apps/server-go/internal/httpx"
 	"suzuka/apps/server-go/internal/jsonx"
 	"suzuka/apps/server-go/internal/mobilepush"
-	"suzuka/apps/server-go/internal/nodebridge"
 	"suzuka/apps/server-go/internal/router"
 	"suzuka/apps/server-go/internal/updatehost"
 )
@@ -57,32 +56,6 @@ func lazyIdleOn(group string) bool { return os.Getenv("ALMA_NODE_GEN_LAZY_"+grou
 
 // idleFor: the child is idle and group answers for it.
 func (s *Server) idleFor(group string) bool { return lazyIdleOn(group) && s.nodeIdle() }
-
-// activityState is nodebridge.ActivityState; idle and without ensure,
-// go-misc-bridge's answer with no activity services:
-// {ensureError: null, store: false, recorder: null}. After an idle answer
-// that Node's route would have run ensureActivityServices() for
-// (activityOwed), Node's store exists, so the read ensures it (G23).
-// Idle, an ensure is answered too (G23, activityEnsuredIdle): the services
-// a Node started now would build, which the child builds when it wakes
-// (activityPrime).
-func (s *Server) activityState(ctx context.Context, ensure bool) (nodebridge.ActivityState, error) {
-	if s.recOwned() { // G24: the recorder is Go's
-		return s.recorderState(ctx, ensure)
-	}
-	if s.activityOwed.Load() {
-		ensure = true
-	}
-	if !ensure && s.idleFor("ACTIVITY") {
-		return nodebridge.ActivityState{}, nil
-	}
-	if ensure {
-		if st, ok := s.activityEnsuredIdle(ctx); ok {
-			return st, nil
-		}
-	}
-	return s.Bridge.ActivityState(ctx, ensure)
-}
 
 // mobilePresenceRecent is MOBILE_PRESENCE_RECENT_WINDOW_MS.
 const mobilePresenceRecent = 45 * time.Second
@@ -121,7 +94,7 @@ func (s *Server) idleRelayLive(ctx context.Context, sync bool, extra *jsonx.Obje
 	}
 	if sync {
 		st, err := s.Settings.Stored(ctx)
-		if err != nil || nodeServiceReason(st, s.nativeRecorderInNode(), s.feishuBotGo(), s.discordBotGo(), s.relayGo(), s.telegramBotGo(), s.weixinBotGo(), s.raftGo()) != "" {
+		if err != nil || nodeServiceReason(st, false, s.feishuBotGo(), s.discordBotGo(), s.relayGo(), s.telegramBotGo(), s.weixinBotGo(), s.raftGo()) != "" {
 			return nil, false
 		}
 	}

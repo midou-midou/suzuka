@@ -84,7 +84,7 @@ func newRig(t *testing.T) *mgrRig {
 		},
 		RemoveTurnFile: func(f string) { r.mu.Lock(); defer r.mu.Unlock(); r.removed = append(r.removed, f) },
 		TurnDir:        filepath.Join(t.TempDir(), "alma-acp-turns"),
-		APIPort:        "23001",
+		APIPort:        "23015",
 		OwnPid:         alma,
 		TurnContext: func(context.Context) (string, string) {
 			r.mu.Lock()
@@ -288,8 +288,8 @@ func TestManagerSpawnEnvAndTurnFile(t *testing.T) {
 	if env["ALMA_THREAD_ID"] != "t1" || !strings.Contains(env[TurnFileEnv], "alma-acp-turns") || !strings.HasSuffix(env[TurnFileEnv], ".json") || env[TurnFileEnv] != s.TurnFile {
 		t.Fatalf("env: %v", env)
 	}
-	if env["ALMA_API_URL"] != "http://localhost:23001" {
-		t.Fatal(env["ALMA_API_URL"])
+	if env["SUZUKA_API_URL"] != "http://localhost:23015" {
+		t.Fatal(env["SUZUKA_API_URL"])
 	}
 	if w := r.writes[s.TurnFile]; len(w) != 1 || w[0] != (TurnState{ThreadID: "t1"}) {
 		t.Fatalf("first write: %v", w)

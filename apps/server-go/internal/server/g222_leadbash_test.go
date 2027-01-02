@@ -13,7 +13,7 @@ import (
 // chat that leads only (the leads Go keeps, else their store).
 func TestG222LeadBash(t *testing.T) {
 	dir := t.TempDir()
-	t.Setenv("ALMA_USER_DATA_DIR", dir)
+	t.Setenv("SUZUKA_USER_DATA_DIR", dir)
 	file := filepath.Join(dir, "leads", "leads.json")
 	if err := os.MkdirAll(filepath.Dir(file), 0o755); err != nil {
 		t.Fatal(err)

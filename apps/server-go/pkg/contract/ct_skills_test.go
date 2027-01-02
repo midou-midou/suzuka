@@ -78,7 +78,7 @@ func TestCtSkillsPath(t *testing.T) {
 	b := c.get("/api/skills-path").Want(200).Obj()
 	assertShape(t, "skills-path", b, obj{"personalPath": "string"})
 	p := str(b["personalPath"])
-	if !filepath.IsAbs(p) || !strings.HasSuffix(filepath.ToSlash(p), ".config/alma/skills") {
+	if !filepath.IsAbs(p) || !strings.HasSuffix(filepath.ToSlash(p), ".config/suzuka/skills") {
 		t.Fatalf("personalPath = %q", p)
 	}
 	// The directory exists once the path is asked for.
@@ -195,15 +195,15 @@ func TestCtSkillsProject(t *testing.T) {
 		ws = real
 	}
 	name := uniq("ct-proj")
-	// .alma/skills wins over .claude/skills for the same name.
+	// .suzuka/skills wins over .claude/skills for the same name.
 	ctWriteSkill(t, filepath.Join(ws, ".claude", "skills"), name, ctSkillMD(name, "from claude", "", "c"))
-	almaDir := ctWriteSkill(t, filepath.Join(ws, ".alma", "skills"), name, ctSkillMD(name, "from alma", "", "a"))
+	almaDir := ctWriteSkill(t, filepath.Join(ws, ".suzuka", "skills"), name, ctSkillMD(name, "from alma", "", "a"))
 	agentsName := uniq("ct-proj-agents")
 	agentsDir := ctWriteSkill(t, filepath.Join(ws, ".agents", "skills"), agentsName, ctSkillMD(agentsName, "from agents", "", "g"))
 	// Not a skill: no frontmatter / no description / no SKILL.md.
-	ctWriteSkill(t, filepath.Join(ws, ".alma", "skills"), "ct-bad1", "no frontmatter\n")
-	ctWriteSkill(t, filepath.Join(ws, ".alma", "skills"), "ct-bad2", "---\nname: ct-bad2\n---\nx")
-	os.MkdirAll(filepath.Join(ws, ".alma", "skills", "ct-empty"), 0o755)
+	ctWriteSkill(t, filepath.Join(ws, ".suzuka", "skills"), "ct-bad1", "no frontmatter\n")
+	ctWriteSkill(t, filepath.Join(ws, ".suzuka", "skills"), "ct-bad2", "---\nname: ct-bad2\n---\nx")
+	os.MkdirAll(filepath.Join(ws, ".suzuka", "skills", "ct-empty"), 0o755)
 
 	// route: GET /api/skills
 	l := c.get("/api/skills?workspacePath=" + esc(ws)).Want(200).Obj()

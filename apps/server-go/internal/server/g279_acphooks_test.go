@@ -19,7 +19,7 @@ import (
 // the asks Go does not hold, and all of them with the kill switch, go to
 // Node.
 func TestG279ACPHooksIdle(t *testing.T) {
-	t.Setenv("ALMA_USER_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_USER_DATA_DIR", t.TempDir())
 	var mu sync.Mutex
 	var ops []string
 	node := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {

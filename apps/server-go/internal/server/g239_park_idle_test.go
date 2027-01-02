@@ -18,7 +18,7 @@ import (
 // the background-resume handover again; the kill switch leaves them Node's.
 func TestG239ParkIdle(t *testing.T) {
 	for _, kill := range []bool{false, true} {
-		t.Setenv("ALMA_USER_DATA_DIR", t.TempDir())
+		t.Setenv("SUZUKA_USER_DATA_DIR", t.TempDir())
 		t.Setenv(loopsWokenKill, "")
 		t.Setenv(schedWokenKill, "")
 		t.Setenv("ALMA_NODE_PARK_REARM", "")

@@ -44,8 +44,8 @@ type g322Env struct {
 
 func g322Setup(t *testing.T) *g322Env {
 	t.Helper()
-	t.Setenv("ALMA_USER_DATA_DIR", t.TempDir())
-	t.Setenv("ALMA_PLUGINS_DIR", t.TempDir())
+	t.Setenv("SUZUKA_USER_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_PLUGINS_DIR", t.TempDir())
 	e := &g322Env{db: routetest.DB(t, g322Schema), llm: mockllm.New(), ready: true, failOn: map[string]error{}}
 	t.Cleanup(e.llm.Close)
 	dbf := func() *sql.DB { return e.db }
@@ -232,8 +232,8 @@ func TestG322Leaves(t *testing.T) {
 // ActivityMemoryPush must use s.Embed rather than the local fallback so searchTx
 // does not fail with "Vector dimension mistmatch".
 func TestG322UsesConfiguredEmbeddingModel(t *testing.T) {
-	t.Setenv("ALMA_USER_DATA_DIR", t.TempDir())
-	t.Setenv("ALMA_PLUGINS_DIR", t.TempDir())
+	t.Setenv("SUZUKA_USER_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_PLUGINS_DIR", t.TempDir())
 	db := routetest.DB(t, g322Schema)
 	llm := mockllm.New()
 	t.Cleanup(llm.Close)

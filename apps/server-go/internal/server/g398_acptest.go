@@ -145,7 +145,9 @@ func acpLaunch(ctx context.Context, p *jsonx.Object, linked func(context.Context
 	if err != nil {
 		return none, false
 	}
+	provID, _ := p.Val("id").(string)
 	l := acphost.ProbeLaunch{
+		ProviderID: provID,
 		AcpCommand: acpCommand, Command: spawn.Command, Args: spawn.Args, Cwd: wd,
 		AuthMethodID: acpsession.CodexAcpAuthMethodID(auth, spawn.Command, spawn.Args, nil),
 		APIEnv:       acpsession.WithAcpUserEnv(env, p.Val("acpEnv")),

@@ -96,15 +96,12 @@ func TestG22NodeProcessEnv(t *testing.T) {
 	script := filepath.Join(dir, "dist", "server.mjs")
 	os.MkdirAll(filepath.Dir(script), 0o755)
 	os.WriteFile(script, []byte("// alma-version: 9.9.9\n"), 0o644)
-	os.MkdirAll(filepath.Join(dir, "resources", "web"), 0o755)
-	os.WriteFile(filepath.Join(dir, "resources", "web", "index.html"), nil, 0o644)
 	s := &Server{nodeScript: script, nodeEnv: []string{"A=1", "ALMA_GO_BRIDGE_SECRET=s", "B=2", "A=3", "ALMA_GO_ROUTES=x", "ALMA_GO_TERMINAL_URL=u", "__CF_USER_TEXT_ENCODING=k"}} // a parent CF set: kept
 	e, ok := s.nodeProcessEnv()
 	if !ok {
 		t.Fatal("not ok")
 	}
-	real, _ := filepath.EvalSymlinks(dir)
-	want := "B=2 A=3 ALMA_GO_ROUTES=x __CF_USER_TEXT_ENCODING=k ALMA_HEADLESS=1 ALMA_VERSION=9.9.9 ALMA_WEB_DIR=" + filepath.Join(real, "resources", "web")
+	want := "B=2 A=3 ALMA_GO_ROUTES=x __CF_USER_TEXT_ENCODING=k ALMA_HEADLESS=1 ALMA_VERSION=9.9.9"
 	if e.pairs() != want {
 		t.Fatalf("%s\nwant %s", e.pairs(), want)
 	}
@@ -112,8 +109,8 @@ func TestG22NodeProcessEnv(t *testing.T) {
 	if _, ok := s.nodeProcessEnv(); ok {
 		t.Fatal("a bundle with no version should go to Node")
 	}
-	s.nodeEnv = append(s.nodeEnv, "ALMA_VERSION=1", "ALMA_WEB_DIR=/w")
-	if e, ok := s.nodeProcessEnv(); !ok || e.get("ALMA_VERSION") != "1" || e.get("ALMA_WEB_DIR") != "/w" {
+	s.nodeEnv = append(s.nodeEnv, "ALMA_VERSION=1")
+	if e, ok := s.nodeProcessEnv(); !ok || e.get("ALMA_VERSION") != "1" {
 		t.Fatal("set values are kept")
 	}
 }

@@ -10,7 +10,7 @@ import (
 // The stores are in <userData> as Node had them (Discord: Harry: on
 // Windows %APPDATA%\alma\leads, not %USERPROFILE%\.config\alma\leads).
 func TestUserDataStoresWhereNodeKeptThem(t *testing.T) {
-	t.Setenv("ALMA_USER_DATA_DIR", "")
+	t.Setenv("SUZUKA_USER_DATA_DIR", "")
 	data := filepath.Join(t.TempDir(), "alma")
 	s := &Server{}
 	s.cfg.DataDir = data
@@ -20,7 +20,7 @@ func TestUserDataStoresWhereNodeKeptThem(t *testing.T) {
 	if got, want := s.legionFile(), filepath.Join(data, "legion", "legion.json"); got != want {
 		t.Fatalf("legion %q, want %q", got, want)
 	}
-	t.Setenv("ALMA_DATA_DIR", data)
+	t.Setenv("SUZUKA_DATA_DIR", data)
 	if got, want := filepath.Join(userDataDir("", "leads"), "leads.json"), s.leadsFile(); got != want {
 		t.Fatalf("leadThread reads %q, the service %q", got, want)
 	}

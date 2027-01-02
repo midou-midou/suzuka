@@ -38,7 +38,7 @@ func TurnFilePath(sessionKey, dir string) string {
 func ThreadEnv(threadID, turnFile, apiPort string) map[string]string {
 	env := map[string]string{"ALMA_THREAD_ID": threadID, TurnFileEnv: turnFile}
 	if apiPort != "" {
-		env["ALMA_API_URL"] = "http://localhost:" + apiPort
+		env["SUZUKA_API_URL"] = "http://localhost:" + apiPort
 	}
 	return env
 }

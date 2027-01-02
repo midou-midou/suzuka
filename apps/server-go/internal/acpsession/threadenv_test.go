@@ -11,11 +11,11 @@ import (
 )
 
 func TestThreadEnv(t *testing.T) {
-	want := map[string]string{"ALMA_THREAD_ID": "t-1", TurnFileEnv: "/x/turn.json", "ALMA_API_URL": "http://localhost:23005"}
+	want := map[string]string{"ALMA_THREAD_ID": "t-1", TurnFileEnv: "/x/turn.json", "SUZUKA_API_URL": "http://localhost:23005"}
 	if got := ThreadEnv("t-1", "/x/turn.json", "23005"); !reflect.DeepEqual(got, want) {
 		t.Fatalf("%v", got)
 	}
-	if _, ok := ThreadEnv("t-1", "/x", "")["ALMA_API_URL"]; ok {
+	if _, ok := ThreadEnv("t-1", "/x", "")["SUZUKA_API_URL"]; ok {
 		t.Fatal("api url without port")
 	}
 }

@@ -36,20 +36,20 @@ func touch(t *testing.T, p string) {
 }
 
 func TestGoPTCSetupBaseURL(t *testing.T) {
-	s, _ := g33Server(t, "ALMA_PORT=23005")
+	s, _ := g33Server(t, "SUZUKA_PORT=23005")
 	p, why := s.goPTCSetup()
 	if p == nil || p.APIBaseURL != "http://localhost:23005" || p.Preamble != turntools.PTCPreamble() || p.AlmaBin != "alma" || p.WorkingDirectory != "" {
 		t.Fatalf("setup %+v (%s)", p, why)
 	}
-	s, _ = g33Server(t, "ALMA_PORT=23005", "ALMA_API_URL=http://127.0.0.1:9/x")
+	s, _ = g33Server(t, "SUZUKA_PORT=23005", "SUZUKA_API_URL=http://127.0.0.1:9/x")
 	if p, _ := s.goPTCSetup(); p == nil || p.APIBaseURL != "http://127.0.0.1:9/x" {
 		t.Fatalf("setup %+v", p)
 	}
 	s, _ = g33Server(t)
-	if p, why := s.goPTCSetup(); p != nil || why != "no ALMA_PORT" {
+	if p, why := s.goPTCSetup(); p != nil || why != "no SUZUKA_PORT" {
 		t.Fatalf("setup %+v (%s)", p, why)
 	}
-	if p, why := (&Server{nodeEnv: []string{"ALMA_PORT=1"}}).goPTCSetup(); p != nil || why == "" {
+	if p, why := (&Server{nodeEnv: []string{"SUZUKA_PORT=1"}}).goPTCSetup(); p != nil || why == "" {
 		t.Fatalf("no bundle: setup %+v (%s)", p, why)
 	}
 }
@@ -57,7 +57,7 @@ func TestGoPTCSetupBaseURL(t *testing.T) {
 // resolveAlmaBin's order: ALMA_BIN, <cwd>/bin/alma, the bundle's
 // ../../bin/alma, then ../../../bin/alma; 'alma' when none exists.
 func TestGoPTCAlmaBin(t *testing.T) {
-	s, dir := g33Server(t, "ALMA_PORT=1", "ALMA_BIN="+filepath.Join(t.TempDir(), "missing"))
+	s, dir := g33Server(t, "SUZUKA_PORT=1", "ALMA_BIN="+filepath.Join(t.TempDir(), "missing"))
 	if b, _ := s.almaBin(); b != "alma" {
 		t.Fatalf("none: %s", b)
 	}
@@ -80,7 +80,7 @@ func TestGoPTCAlmaBin(t *testing.T) {
 }
 
 func TestComparePTCSetup(t *testing.T) {
-	s, _ := g33Server(t, "ALMA_PORT=23005")
+	s, _ := g33Server(t, "SUZUKA_PORT=23005")
 	root := "/w"
 	node := func(api, wd string) *nodebridge.TurnPrepareResponse {
 		return &nodebridge.TurnPrepareResponse{WorkspacePath: &root, NativeTools: &nodebridge.TurnNativeTools{RunScript: &nodebridge.TurnNativeRunScript{

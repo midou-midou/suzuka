@@ -188,8 +188,6 @@ func (s *Server) childPrime(ctx context.Context, port int) {
 	if s.cfg.DataDir != "" {
 		s.openDB()
 	}
-	s.activityPrime(ctx, port)
 	s.pluginsPrime(ctx, port)
 	s.dormantPrime(ctx, port) // G46b
-	s.recorderPrime()         // G24
 }

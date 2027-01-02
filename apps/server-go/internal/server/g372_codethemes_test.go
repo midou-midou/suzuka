@@ -27,8 +27,8 @@ func TestG372CodeThemes(t *testing.T) {
 	ctx := context.Background()
 	data := t.TempDir()
 	dir := filepath.Join(t.TempDir(), "plugins")
-	t.Setenv("ALMA_USER_DATA_DIR", data)
-	t.Setenv("ALMA_PLUGINS_DIR", dir)
+	t.Setenv("SUZUKA_USER_DATA_DIR", data)
+	t.Setenv("SUZUKA_PLUGINS_DIR", dir)
 	head := `"version":"1.0.0","main":"main.js","engines":{"alma":">=0.1"},"type":"theme"`
 	g361Plugin(t, dir, "cat", `{"id":"cat","name":"Cat",`+head+`,"description":"Cat themes","author":{"name":"Ann"},"contributes":{"themes":[`+
 		`{"id":"mocha","label":"Mocha","type":"dark","colors":{"background":"#111111","primary":"#222222","chart1":"#333333","error":"","syntaxKeyword":"#444444","extraKey":"#555555","sidebar":"#666666"}},`+
@@ -119,8 +119,8 @@ func TestG372CodeThemes(t *testing.T) {
 func TestG372CodeThemeShapes(t *testing.T) {
 	data := t.TempDir()
 	dir := filepath.Join(t.TempDir(), "plugins")
-	t.Setenv("ALMA_USER_DATA_DIR", data)
-	t.Setenv("ALMA_PLUGINS_DIR", dir)
+	t.Setenv("SUZUKA_USER_DATA_DIR", data)
+	t.Setenv("SUZUKA_PLUGINS_DIR", dir)
 	head := `"version":"1.0.0","main":"main.js","engines":{"alma":">=0.1"},"type":"theme"`
 	g361Plugin(t, dir, "cat", `{"id":"cat","name":"Cat",`+head+`,"description":"Cat","author":"Ann"}`)
 	plugins.SetLiveFile(filepath.Join(data, pluginLiveFile))

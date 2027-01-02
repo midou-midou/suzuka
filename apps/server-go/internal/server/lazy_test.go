@@ -38,7 +38,7 @@ func TestNodeServiceReason(t *testing.T) {
 		{`{"raft":{"enabled":false,"credential":"c"}}`, false, ""},
 		{`{}`, true, ""}, // opt-in: no choice stored is off (X: @AnderLu29)
 		{`{"activityRecorder":{"enabled":false}}`, true, ""},
-		{`{"activityRecorder":{"enabled":true}}`, true, "activityRecorder"},
+		{`{"activityRecorder":{"enabled":true}}`, true, ""},
 	} {
 		if got := nodeServiceReason(parse(c.st), c.native, false, false, false, false, false, false); got != c.want {
 			t.Errorf("nodeServiceReason(%s, native=%v) = %q, want %q", c.st, c.native, got, c.want)
@@ -79,7 +79,7 @@ func TestNodeServiceReason(t *testing.T) {
 
 func TestCronJobsNeed(t *testing.T) {
 	dir := t.TempDir()
-	t.Setenv("ALMA_USER_DATA_DIR", dir)
+	t.Setenv("SUZUKA_USER_DATA_DIR", dir)
 	db, err := store.Open(filepath.Join(dir, "db.sqlite"))
 	if err != nil {
 		t.Fatal(err)

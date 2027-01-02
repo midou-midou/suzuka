@@ -1,6 +1,6 @@
 // Package fileagents mirrors electron/tools/fileSubagents.ts in Go:
 // Alma's built-in Task subagent execution lanes and custom file-based subagent
-// definitions (.alma/agents/*.md, .claude/agents/*.md, ~/.config/alma/agents,
+// definitions (.suzuka/agents/*.md, .claude/agents/*.md, ~/.config/suzuka/agents,
 // ~/.claude/agents, CLAUDE_CONFIG_DIR/agents, and enabled Claude plugins'
 // agents/*.md).
 package fileagents
@@ -506,12 +506,12 @@ func Discover(roots Roots) []Def {
 			if dir == home {
 				break
 			}
-			addDir(filepath.Join(dir, ".alma", "agents"), "project", nil)
+			addDir(filepath.Join(dir, ".suzuka", "agents"), "project", nil)
 			addDir(filepath.Join(dir, ".claude", "agents"), "project", nil)
 		}
 	}
 
-	addDir(filepath.Join(home, ".config", "alma", "agents"), "user", nil)
+	addDir(filepath.Join(home, ".config", "suzuka", "agents"), "user", nil)
 
 	var configs []string
 	addCfg := func(d string) {

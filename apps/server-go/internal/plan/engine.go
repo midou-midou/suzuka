@@ -42,7 +42,7 @@ func (e *engine) iso() string { return isoTime(e.now()) }
 
 func isoTime(t time.Time) string { return t.UTC().Format("2006-01-02T15:04:05.000Z") }
 
-func planDir(root string) string      { return filepath.Join(root, ".alma", "plan") }
+func planDir(root string) string      { return filepath.Join(root, ".suzuka", "plan") }
 func manifestPath(root string) string { return filepath.Join(planDir(root), "plan.json") }
 func statePath(root string) string    { return filepath.Join(planDir(root), "state.json") }
 func resultsDir(root string) string   { return filepath.Join(planDir(root), "results") }
@@ -712,7 +712,7 @@ func (e *engine) archive() (*jsonx.Object, error) {
 		return nil, errDefer
 	}
 	stamp := strings.NewReplacer(":", "-", ".", "-").Replace(e.iso())
-	dest := filepath.Join(e.root, ".alma", "plan-archive", stamp+"-"+sl)
+	dest := filepath.Join(e.root, ".suzuka", "plan-archive", stamp+"-"+sl)
 	if err := os.MkdirAll(filepath.Dir(dest), 0o755); err != nil {
 		return nil, err
 	}

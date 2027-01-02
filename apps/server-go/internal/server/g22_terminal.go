@@ -269,8 +269,8 @@ var nodeDeletedEnv = []string{
 
 // nodeProcessEnv is a booted Node child's process.env: the environment Go
 // starts it with (exec's last value of a key wins, in its place), then
-// server-entry.ts (ALMA_HEADLESS, the watchdog flag dropped, ALMA_VERSION
-// and ALMA_WEB_DIR when unset), then server.ts's deletes. ok=false when the
+// server-entry.ts (ALMA_HEADLESS, the watchdog flag dropped, and ALMA_VERSION
+// when unset), then server.ts's deletes. ok=false when the
 // version a bundle without "// alma-version:" would set is unknown.
 func (s *Server) nodeProcessEnv() (*orderedEnv, bool) {
 	all := append(append([]string(nil), s.nodeEnv...), "ALMA_STDIN_WATCHDOG=1")
@@ -298,17 +298,6 @@ func (s *Server) nodeProcessEnv() (*orderedEnv, bool) {
 		}
 		e.set("ALMA_VERSION", v)
 	}
-	if e.get("ALMA_WEB_DIR") == "" {
-		p, ok := s.nodePaths()
-		if !ok {
-			return nil, false
-		}
-		if p.ResourcesPath != "" {
-			if _, err := os.Stat(filepath.Join(p.ResourcesPath, "web", "index.html")); err == nil {
-				e.set("ALMA_WEB_DIR", filepath.Join(p.ResourcesPath, "web"))
-			}
-		}
-	}
 	for _, k := range nodeDeletedEnv {
 		e.del(k)
 	}
@@ -323,7 +312,7 @@ func (s *Server) nodeProcessEnv() (*orderedEnv, bool) {
 	e.del("ALMA_SAFE_STORAGE_ELECTRON_CBC_KEY")
 	// Daemon markers are consumed at startup by Go and Node (APIServer ctor).
 	e.del("ALMA_DAEMON")
-	e.del("ALMA_KEYCHAIN_SERVICE")
+	e.del("SUZUKA_KEYCHAIN_SERVICE")
 	if runtime.GOOS == "darwin" && e.get("__CF_USER_TEXT_ENCODING") == "" {
 		v, ok := cfUserTextEncoding()
 		if !ok {

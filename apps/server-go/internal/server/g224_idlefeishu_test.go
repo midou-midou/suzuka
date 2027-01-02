@@ -17,7 +17,7 @@ func TestG224IdleFeishu(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	t.Setenv("USERPROFILE", home)
-	t.Setenv("ALMA_USER_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_USER_DATA_DIR", t.TempDir())
 	for frame, want := range map[string]string{
 		`{"type":"generate_response","data":{"threadId":"t","source":"feishu","ephemeralContext":"[quoted]"}}`: "",
 		`{"type":"generate_response","data":{"threadId":"t","source":"lark"}}`:                                 "",

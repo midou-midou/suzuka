@@ -29,14 +29,14 @@ func ptcSetupInGo() bool { return os.Getenv("ALMA_NODE_GEN_PTC") != "1" }
 // goPTCSetup is ptcPrepare's answer less workingDirectory (BuildNative
 // adds the turn's): nil with why when Go cannot tell what Node's would be.
 func (s *Server) goPTCSetup() (*nodebridge.TurnNativePTC, string) {
-	// getApiBaseUrl(): ALMA_API_URL, else this.port (ALMA_PORT, the port
+	// getApiBaseUrl(): SUZUKA_API_URL, else this.port (SUZUKA_PORT, the port
 	// this server listens on; Node listens on ALMA_LISTEN_PORT).
 	getenv := s.nodeGetenvOS()
-	api := getenv("ALMA_API_URL")
+	api := getenv("SUZUKA_API_URL")
 	if api == "" {
-		port := getenv("ALMA_PORT")
+		port := getenv("SUZUKA_PORT")
 		if n, err := strconv.Atoi(port); err != nil || n <= 0 {
-			return nil, "no ALMA_PORT"
+			return nil, "no SUZUKA_PORT"
 		}
 		api = "http://localhost:" + port
 	}

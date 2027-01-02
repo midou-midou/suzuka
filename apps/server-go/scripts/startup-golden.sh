@@ -8,11 +8,11 @@
 # go mode Node's own steps must have found nothing to do. Go's steps alone
 # (alma-schema migrate + startup) must give the same rows.
 #   sh server-go/scripts/startup-golden.sh   (from the repo root; needs the
-#   contract build tree: CT_CACHE, default ~/.cache/alma-ct, with
+#   contract build tree: CT_CACHE, default ~/.cache/suzuka-ct, with
 #   bin/server.mjs and alma-server built by contract.sh go)
 set -eu
 root=$(cd "$(dirname "$0")/../.." && pwd)
-cache=${CT_CACHE:-$HOME/.cache/alma-ct}
+cache=${CT_CACHE:-$HOME/.cache/suzuka-ct}
 tree=$cache/tree
 port=${CT_PORT:-23671}
 work=$(mktemp -d)
@@ -54,9 +54,9 @@ boot() {
 	cp "$work/seed.db" "$sb/data/chat_threads.db"
 	cd "$tree"
 	case $mode in
-	node) env "$@" HOME="$sb/home" SHELL=/bin/sh ALMA_DATA_DIR="$sb/data" ALMA_PORT=$port node bin/server.mjs >"$sb/log" 2>&1 &
+	node) env "$@" HOME="$sb/home" SHELL=/bin/sh SUZUKA_DATA_DIR="$sb/data" SUZUKA_PORT=$port node bin/server.mjs >"$sb/log" 2>&1 &
 		;;
-	go) env "$@" HOME="$sb/home" SHELL=/bin/sh ALMA_DATA_DIR="$sb/data" ALMA_PORT=$port ALMA_NODE_SERVER="$tree/bin/server.mjs" \
+	go) env "$@" HOME="$sb/home" SHELL=/bin/sh SUZUKA_DATA_DIR="$sb/data" SUZUKA_PORT=$port ALMA_NODE_SERVER="$tree/bin/server.mjs" \
 		"$work/alma-server" >"$sb/log" 2>&1 &
 		;;
 	esac

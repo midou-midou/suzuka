@@ -46,3 +46,33 @@ func TestG397ACPCommands(t *testing.T) {
 	t.Setenv("ALMA_NODE_ACP_COMMANDS", "1")
 	def("GET", u, "")
 }
+
+func TestProviderACPCommandsRoute(t *testing.T) {
+	_, _, svc, _, obj, def := setupB97(t)
+	exec(t, svc.DB(), `INSERT INTO providers (id, name, type, models, available_models, api_key, acp_command, enabled, created_at, updated_at)
+		VALUES ('agy', 'Agy', 'acp', '[]', '[]', '', 'agy', 1, ?, ?)`, ts, ts)
+	exec(t, svc.DB(), `INSERT INTO providers (id, name, type, models, available_models, api_key, acp_command, enabled, created_at, updated_at)
+		VALUES ('gem', 'Gem', 'acp', '[]', '[]', '', 'gemini', 1, ?, ?)`, ts, ts)
+	var gotProvider, gotWS string
+	ok := true
+	svc.ProviderACPCommands = func(_ context.Context, db *sql.DB, providerID, workspacePath string, p *jsonx.Object) (any, bool) {
+		gotProvider, gotWS = providerID, workspacePath
+		v, _ := jsonx.Parse([]byte(`[{"name":"plan","description":"Plan mode"}]`))
+		return v, ok
+	}
+	got := string(jsonx.Marshal(obj("GET", "/api/providers/agy/acp-commands?workspacePath=%2Fwork%2Frepo", "", 200)))
+	if got != `{"commands":[{"name":"plan","description":"Plan mode"}],"providerId":"agy"}` {
+		t.Fatalf("answer %s", got)
+	}
+	if gotProvider != "agy" || gotWS != "/work/repo" {
+		t.Fatalf("hook got provider=%q ws=%q", gotProvider, gotWS)
+	}
+	gotProvider = ""
+	obj("GET", "/api/providers/gem/acp-commands", "", 200)
+	if gotProvider != "" {
+		t.Fatal("gemini asked the host")
+	}
+	obj("GET", "/api/providers/missing/acp-commands", "", 404)
+	ok = false
+	def("GET", "/api/providers/agy/acp-commands", "")
+}

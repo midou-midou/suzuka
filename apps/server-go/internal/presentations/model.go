@@ -4,7 +4,7 @@ package presentations
 // findPresentationStateByOutputPath (electron/presentations/store.ts) and
 // buildPresentationElementModels (electron/presentations/model.ts): the
 // durable state behind a .pptx path, read from
-// <root>/.alma/presentations/<id>/presentation.json, and its element
+// <root>/.suzuka/presentations/<id>/presentation.json, and its element
 // model. Upsert, render and review stay in Node.
 //
 // localModel answers only when Go reads every file the way Node would; on
@@ -58,7 +58,7 @@ func hasLoneSurrogateEscape(b []byte) bool {
 
 // load is loadPresentationState plus the outputPath match.
 func load(root, name, resolved string) (*jsonx.Object, loadStatus) {
-	raw, err := os.ReadFile(filepath.Join(root, ".alma", "presentations", name, "presentation.json"))
+	raw, err := os.ReadFile(filepath.Join(root, ".suzuka", "presentations", name, "presentation.json"))
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil, loadSkip
 	}
@@ -112,7 +112,7 @@ func localModel(root, resolved string, presentationID any) (any, bool) {
 	}
 	// A non-string presentationId makes path.join throw, which Node catches
 	// and falls through: the same as no id.
-	entries, err := os.ReadDir(filepath.Join(root, ".alma", "presentations"))
+	entries, err := os.ReadDir(filepath.Join(root, ".suzuka", "presentations"))
 	if err != nil {
 		if len(entries) > 0 {
 			return nil, false
@@ -173,7 +173,7 @@ func buildModel(root string, spec *jsonx.Object) (any, bool) {
 	out.Set("revision", revision(spec))
 	out.Set("title", spec.Val("title"))
 	out.Set("layout", layout)
-	out.Set("statePath", filepath.Join(".alma", "presentations", id, "presentation.json"))
+	out.Set("statePath", filepath.Join(".suzuka", "presentations", id, "presentation.json"))
 	slides := spec.Val("slides").([]any)
 	outSlides := make([]any, 0, len(slides))
 	for i, s := range slides {

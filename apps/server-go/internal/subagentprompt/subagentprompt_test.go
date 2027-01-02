@@ -276,10 +276,10 @@ func TestBuildFileSubagentPrompt(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(ws, ".git"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.MkdirAll(filepath.Join(ws, ".alma", "agents"), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Join(ws, ".suzuka", "agents"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(ws, ".alma", "agents", "auditor.md"),
+	if err := os.WriteFile(filepath.Join(ws, ".suzuka", "agents", "auditor.md"),
 		[]byte("---\nname: sec-auditor\ndescription: Audits auth\n---\nCheck every token carefully.\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}

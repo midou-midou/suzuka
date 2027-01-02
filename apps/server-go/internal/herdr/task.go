@@ -507,7 +507,7 @@ func isTempOrWorktreeDir(cwd string, isWorktree bool) bool {
 	if home != "" && home != "~" {
 		h := trimSlash(home)
 		addBase(h + "/alma/worktrees")
-		addBase(h + "/.alma/worktrees")
+		addBase(h + "/.suzuka/worktrees")
 	}
 	if envDir := jsTrim(os.Getenv("ALMA_WORKTREES_DIR")); envDir != "" {
 		if tildeRe.MatchString(envDir) && home != "" && home != "~" {

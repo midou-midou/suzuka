@@ -20,7 +20,7 @@ func TestG220IdleChannel(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
 	t.Setenv("USERPROFILE", home)
-	t.Setenv("ALMA_USER_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_USER_DATA_DIR", t.TempDir())
 	for frame, want := range map[string]string{
 		`{"type":"generate_response","data":{"threadId":"t","source":"telegram","ephemeralContext":"[System: x]"}}`: "",
 		`{"type":"generate_response","data":{"threadId":"t","source":"discord"}}`:                                   "",

@@ -61,7 +61,7 @@ type rig struct {
 }
 
 func newRig(t *testing.T) *rig {
-	t.Setenv("ALMA_USER_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_USER_DATA_DIR", t.TempDir())
 	r := &rig{t: t, now: time.UnixMilli(1000), enabled: true, tmp: t.TempDir()}
 	r.daemon = &fakeDaemon{reply: func(string, map[string]any) (json.RawMessage, error) {
 		return nil, errors.New("no daemon")

@@ -21,8 +21,8 @@ import (
 // failure is told once and shown until it is over; and with no model
 // answering, the turn is not marked (Discord: Freedom).
 func TestExtractionSaysItFails(t *testing.T) {
-	t.Setenv("ALMA_USER_DATA_DIR", t.TempDir())
-	t.Setenv("ALMA_PLUGINS_DIR", t.TempDir())
+	t.Setenv("SUZUKA_USER_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_PLUGINS_DIR", t.TempDir())
 	toolmodel.SetPluginsEmpty(func() bool { return true })
 	t.Cleanup(func() { toolmodel.SetPluginsEmpty(nil) })
 	db := routetest.DB(t, g322Schema+`

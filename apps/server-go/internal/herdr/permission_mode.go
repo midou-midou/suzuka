@@ -794,7 +794,7 @@ func ApplyPermissionMode(agent string, flags []string, mode string) []string {
 
 var piPermUnsafeRe = lazyre.New(`[^A-Za-z0-9._-]`)
 
-// PiPermissionsDir returns ~/.cache/alma/pi-permissions.
+// PiPermissionsDir returns ~/.cache/suzuka/pi-permissions.
 func PiPermissionsDir(home string) string {
 	if home == "" {
 		home, _ = os.UserHomeDir()
@@ -802,7 +802,7 @@ func PiPermissionsDir(home string) string {
 	if home == "" {
 		return ""
 	}
-	return filepath.Join(home, ".cache", "alma", "pi-permissions")
+	return filepath.Join(home, ".cache", "suzuka", "pi-permissions")
 }
 
 func piPermissionKey(paneOrTerminalID string) string {
@@ -818,7 +818,7 @@ func piPermissionKey(paneOrTerminalID string) string {
 }
 
 // WritePiPermissionMode persists a local pi pane's permission tier in
-// ~/.cache/alma/pi-permissions/<id>.json so alma-live.ts enforces it without
+// ~/.cache/suzuka/pi-permissions/<id>.json so alma-live.ts enforces it without
 // passing non-standard CLI flags to pi.
 func WritePiPermissionMode(home, paneOrTerminalID, mode string) {
 	mode = ParsePermissionMode(mode)
@@ -840,7 +840,7 @@ func WritePiPermissionMode(home, paneOrTerminalID, mode string) {
 }
 
 // ReadPiPermissionMode reads the persisted per-pane permission tier for a local
-// pi pane from ~/.cache/alma/pi-permissions/<id>.json, returning "" if absent.
+// pi pane from ~/.cache/suzuka/pi-permissions/<id>.json, returning "" if absent.
 func ReadPiPermissionMode(home, paneOrTerminalID string) string {
 	key := piPermissionKey(paneOrTerminalID)
 	dir := PiPermissionsDir(home)

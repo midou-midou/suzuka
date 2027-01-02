@@ -77,7 +77,7 @@ func TestNodeLessTaskRunScript(t *testing.T) {
 		t.Fatalf("%d sandbox runs", len(fb.got))
 	}
 	c := fb.got[0]
-	if !strings.HasPrefix(c.Code, "// pre\n") || c.WorkDir != tr.p.NativeTools.Root || c.Env["ALMA_API_URL"] != "http://localhost:23005" ||
+	if !strings.HasPrefix(c.Code, "// pre\n") || c.WorkDir != tr.p.NativeTools.Root || c.Env["SUZUKA_API_URL"] != "http://localhost:23005" ||
 		!strings.HasPrefix(c.Env["ALMA_PTC_SESSION"], "ptc-") {
 		t.Fatalf("sandbox %+v", c)
 	}

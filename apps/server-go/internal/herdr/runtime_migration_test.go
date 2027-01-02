@@ -169,7 +169,7 @@ func TestRuntimeMigrationMirrorsNode(t *testing.T) {
 		"return { agent: e.agent, session: e.agent_session.value, flags: e.args, cwd: e.cwd };",
 		"background: async id => (await this.backgroundOf(id)).map(p => p.command),",
 		"this.lastUsed.delete(m.from_pane);",
-		"return claimSweep(path.join(this.sharedDir, 'sweep.json'), { pid: process.pid, primary: !process.env.ALMA_DATA_DIR }, Date.now(), pidAlive);",
+		"return claimSweep(path.join(this.sharedDir, 'sweep.json'), { pid: process.pid, primary: !process.env.SUZUKA_DATA_DIR }, Date.now(), pidAlive);",
 	} {
 		if !strings.Contains(src, line) {
 			t.Errorf("index.ts no longer has %q", line)

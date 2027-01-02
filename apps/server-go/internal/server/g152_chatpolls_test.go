@@ -18,7 +18,7 @@ import (
 // chat is in no swarm and on no card.
 func TestG152ChatPollsIdle(t *testing.T) {
 	data := t.TempDir()
-	t.Setenv("ALMA_DATA_DIR", data)
+	t.Setenv("SUZUKA_DATA_DIR", data)
 	t.Setenv("ALMA_NODE_GEN_LAZY_BOARDS", "")
 	s := &Server{Child: nodechild.New(nodechild.Config{Lazy: true})}
 	reg := router.New("")

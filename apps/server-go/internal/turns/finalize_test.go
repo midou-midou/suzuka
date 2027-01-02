@@ -147,7 +147,7 @@ func TestFinalizeNodeLessAdoptsDirtySnapshotAndSettlesText(t *testing.T) {
 		t.Fatal(err)
 	}
 	tr := nodeLessTurn(t, db, t.TempDir())
-	tr.r.PublicPort = 23001
+	tr.r.PublicPort = 23015
 	tr.r.Threads = &recThreads{}
 	zero := 0.0
 	tr.p.FinalizeWindow = &nodebridge.TurnFinalizeResponse{PerfOffsetMs: &zero, GenerationRequestedAt: &zero}
@@ -224,7 +224,7 @@ func TestNodeLessStreamAndStoppedImageRow(t *testing.T) {
 		t.Fatal(err)
 	}
 	tr := nodeLessTurn(t, db, t.TempDir())
-	tr.r.PublicPort = 23001
+	tr.r.PublicPort = 23015
 	tr.r.Threads = &recThreads{}
 	tr.r.TurnRows = &fakeRowStore{}
 	b64 := base64.StdEncoding.EncodeToString(riPNG)

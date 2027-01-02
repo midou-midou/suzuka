@@ -120,7 +120,7 @@ func TestCtPresentationModelGolden(t *testing.T) {
 			wsRoot = root
 		}
 		for _, s := range tc.states {
-			dir := filepath.Join(wsRoot, ".alma", "presentations", s.dir)
+			dir := filepath.Join(wsRoot, ".suzuka", "presentations", s.dir)
 			if err := os.MkdirAll(dir, 0o755); err != nil {
 				t.Fatal(err)
 			}

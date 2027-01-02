@@ -62,7 +62,7 @@ func TestCtG2PresentationValidate(t *testing.T) {
 			"["+pmSlide("s", `[{"type":"svg","id":"v","x":0,"y":0,"w":1,"h":1,"svg":"<svg on\u212aey=x/>","altText":"k"}]`)+"]"),
 	}
 	for id, body := range decks {
-		dir := filepath.Join(wsRoot, ".alma", "presentations", id)
+		dir := filepath.Join(wsRoot, ".suzuka", "presentations", id)
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			t.Fatal(err)
 		}

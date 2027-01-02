@@ -55,7 +55,7 @@ func Validate(root, id string, roles func(string) ([]string, bool)) (string, boo
 	if !filepath.IsAbs(root) || !simpleSegment(id) {
 		return "", false
 	}
-	raw, err := os.ReadFile(filepath.Join(root, ".alma", "presentations", id, "presentation.json"))
+	raw, err := os.ReadFile(filepath.Join(root, ".suzuka", "presentations", id, "presentation.json"))
 	if err != nil || !validText(raw) {
 		return "", false
 	}

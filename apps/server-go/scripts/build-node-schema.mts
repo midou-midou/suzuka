@@ -28,7 +28,6 @@ await esbuild.build({
     },
     alias: {
         electron: path.join(root, 'electron/headless/electron-shim.ts'),
-        '@sentry/electron/main': path.join(root, 'electron/headless/sentry-shim.ts'),
     },
     external: [
         'better-sqlite3', 'node-pty', 'bufferutil', 'utf-8-validate', '@fugood/whisper.node', 'jieba-wasm', '@napi-rs/canvas',

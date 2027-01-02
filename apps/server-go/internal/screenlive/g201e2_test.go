@@ -45,7 +45,7 @@ func TestG201e2ParseQuery(t *testing.T) {
 
 func socketRig(t *testing.T) (*Sockets, *httptest.Server) {
 	t.Helper()
-	t.Setenv("ALMA_USER_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_USER_DATA_DIR", t.TempDir())
 	clock := newFakeClock()
 	hub := NewHub(Deps{
 		HelperAvailable: func() bool { return false },

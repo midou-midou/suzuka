@@ -13,7 +13,7 @@ import (
 // G221: a lead chat's roster joins its turn's ephemeral context, first.
 func TestG221LeadEphemeral(t *testing.T) {
 	dir := t.TempDir()
-	t.Setenv("ALMA_USER_DATA_DIR", dir)
+	t.Setenv("SUZUKA_USER_DATA_DIR", dir)
 	file := filepath.Join(dir, "leads", "leads.json")
 	if err := os.MkdirAll(filepath.Dir(file), 0o755); err != nil {
 		t.Fatal(err)

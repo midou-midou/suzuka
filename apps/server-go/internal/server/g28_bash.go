@@ -118,12 +118,12 @@ func (s *Server) goBashBlockFor(ctx context.Context, db *sql.DB, threadID string
 	return b, ""
 }
 
-// bashScratchDir is almaScratchDir(): ALMA_USER_DATA_DIR (else
-// ~/.config/alma)/scratch, made when missing; os.tmpdir() when it can't be.
+// bashScratchDir is almaScratchDir(): SUZUKA_USER_DATA_DIR (else
+// ~/.config/suzuka)/scratch, made when missing; os.tmpdir() when it can't be.
 func bashScratchDir(e *orderedEnv, home string) string {
-	base := e.get("ALMA_USER_DATA_DIR")
+	base := e.get("SUZUKA_USER_DATA_DIR")
 	if base == "" {
-		base = filepath.Join(home, ".config", "alma")
+		base = filepath.Join(home, ".config", "suzuka")
 	}
 	dir := filepath.Join(base, "scratch")
 	if os.MkdirAll(dir, 0o777) == nil {
@@ -350,7 +350,7 @@ func bashEnhancedEnv(e *orderedEnv, home, cliDir, dirname, scratch string) map[s
 	out["PATH"] = enhanced
 	out["TMPDIR"], out["TMP"], out["TEMP"] = scratch, scratch, scratch
 	if p := e.get("API_SERVER_PORT"); p != "" {
-		out["ALMA_API_URL"] = "http://localhost:" + p
+		out["SUZUKA_API_URL"] = "http://localhost:" + p
 	}
 	out["CI"] = "1"
 	out["DEBIAN_FRONTEND"] = "noninteractive"
@@ -370,7 +370,7 @@ func bashRtk(ctx context.Context, db *sql.DB, e *orderedEnv, home, resources, di
 	bin := filepath.Join(dir, "rtk")
 	dataDir := ""
 	if runtime.GOOS == "darwin" {
-		dataDir = filepath.Join(home, "Library", "Application Support", "alma")
+		dataDir = filepath.Join(home, "Library", "Application Support", "SuzukaData")
 	} else {
 		base := e.get("XDG_DATA_HOME")
 		if base == "" {

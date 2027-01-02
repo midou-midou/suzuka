@@ -40,10 +40,10 @@ func TestBuiltinAndDiscover(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	writeTestFile(t, filepath.Join(sub, ".alma", "agents", "reviewer.md"), "---\nname: code-reviewer\ndescription: Project Alma reviewer\n---\nReview PRs carefully.\n")
+	writeTestFile(t, filepath.Join(sub, ".suzuka", "agents", "reviewer.md"), "---\nname: code-reviewer\ndescription: Project Alma reviewer\n---\nReview PRs carefully.\n")
 	writeTestFile(t, filepath.Join(sub, ".claude", "agents", "reviewer.md"), "---\nname: code-reviewer\ndescription: Shadowed\n---\nShadowed.\n")
 	writeTestFile(t, filepath.Join(repo, ".claude", "agents", "top.md"), "---\nname: top-auditor\ndescription: \"Repo root auditor\\n\\nExamples: ...\"\n---\nAudit everything.\n")
-	writeTestFile(t, filepath.Join(home, ".config", "alma", "agents", "writer.md"), "---\nname: tech-writer\ndescription: User Alma tech writer\n---\nWrite clear docs.\n")
+	writeTestFile(t, filepath.Join(home, ".config", "suzuka", "agents", "writer.md"), "---\nname: tech-writer\ndescription: User Alma tech writer\n---\nWrite clear docs.\n")
 	writeTestFile(t, filepath.Join(home, ".claude", "agents", "debugger.md"), "---\nname: debugger\ndescription: User Claude debugger\n---\nDebug root causes.\n")
 	writeTestFile(t, filepath.Join(home, ".claude", "agents", "invalid.md"), "---\nname: no-desc\n---\nMissing description.\n")
 	writeTestFile(t, filepath.Join(pluginDir, ".claude-plugin", "plugin.json"), `{"name":"sec"}`)

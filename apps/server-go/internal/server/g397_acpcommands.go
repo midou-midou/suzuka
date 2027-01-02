@@ -40,6 +40,28 @@ func (s *Server) acpCommandsGo(ctx context.Context, db *sql.DB, threadID, provid
 	return v, true
 }
 
+// providerACPCommandsGo is threadshttp's ProviderACPCommands hook: resolves
+// commands for an ACP provider without creating a thread-bound session.
+func (s *Server) providerACPCommandsGo(ctx context.Context, db *sql.DB, providerID, workspacePath string, provider *jsonx.Object) (any, bool) {
+	if s.ACP == nil {
+		return nil, false
+	}
+	cfg, ok := acpProviderCommandsConfig(ctx, db, workspacePath, provider, s.acpConfigDeps(db).MCPServer, acpPrepHost(), os.Getwd)
+	if !ok {
+		return nil, false
+	}
+	cmds := s.ACP.ProviderCommands(context.WithoutCancel(ctx), providerID, cfg)
+	b, err := json.Marshal(cmds)
+	if err != nil {
+		return nil, false
+	}
+	v, err := jsonx.Parse(b)
+	if err != nil {
+		return nil, false
+	}
+	return v, true
+}
+
 // acpCommandsConfig is getACPCommands' commandsConfig, MCP servers in
 // ACP's shape as its goAcp call sends them: the thread's artifact
 // workspace (artifacts on) or workspace, else Node's cwd; no auth method
@@ -48,11 +70,16 @@ func (s *Server) acpCommandsGo(ctx context.Context, db *sql.DB, threadID, provid
 // error).
 func acpCommandsConfig(ctx context.Context, db *sql.DB, threadID string, p *jsonx.Object, mcpServer func(context.Context, string) (*acpsession.MCPServer, error), host acpsession.Host, getwd func() (string, error)) (nodebridge.TurnACPConfig, bool) {
 	var none nodebridge.TurnACPConfig
-	acpCommand, ok := p.Val("acpCommand").(string)
+	wsPath, ok := acpCommandsWorkspace(ctx, db, threadID)
 	if !ok {
 		return none, false
 	}
-	wsPath, ok := acpCommandsWorkspace(ctx, db, threadID)
+	return acpProviderCommandsConfig(ctx, db, wsPath, p, mcpServer, host, getwd)
+}
+
+func acpProviderCommandsConfig(ctx context.Context, db *sql.DB, wsPath string, p *jsonx.Object, mcpServer func(context.Context, string) (*acpsession.MCPServer, error), host acpsession.Host, getwd func() (string, error)) (nodebridge.TurnACPConfig, bool) {
+	var none nodebridge.TurnACPConfig
+	acpCommand, ok := p.Val("acpCommand").(string)
 	if !ok {
 		return none, false
 	}

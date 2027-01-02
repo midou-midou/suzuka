@@ -61,7 +61,7 @@ func setupWith(t *testing.T, stored string, hook func(*Service)) (*router.Regist
 		},
 	}
 	states := 0
-	f.oauth = &OAuth{Community: CommunityURL + "/", Port: 23001, now: s.now, rand: func() string {
+	f.oauth = &OAuth{Community: CommunityURL + "/", Port: 23015, now: s.now, rand: func() string {
 		states++
 		return "st" + itoa(int64(states))
 	}}
@@ -109,7 +109,7 @@ func TestStatusNoRow(t *testing.T) {
 func TestStatusLegacyAndLinks(t *testing.T) {
 	reg, _ := setup(t, `{"mobileRelay":{"enabled":true,"serverUrl":"https://alma-relay.yetoneful.workers.dev//","connectCode":"a b","e2eEncryption":false}}`)
 	want(t, reg, "/api/mobile-relay/status", "", 200,
-		`{"enabled":true,"serverUrl":"https://relay.alma.now","e2eEncryption":false,"connectUrl":"https://relay.alma.now/c/a b","pairingLink":"alma://connect?u=https%3A%2F%2Frelay.alma.now%2Fc%2Fa%20b","hasToken":false,"accountEmail":null,`+live)
+		`{"enabled":true,"serverUrl":"https://relay.alma.now","e2eEncryption":false,"connectUrl":"https://relay.alma.now/c/a b","pairingLink":"suzuka://connect?u=https%3A%2F%2Frelay.alma.now%2Fc%2Fa%20b","hasToken":false,"accountEmail":null,`+live)
 }
 
 func TestEnableTokenE2E(t *testing.T) {
@@ -123,7 +123,7 @@ func TestEnableTokenE2E(t *testing.T) {
 	}
 
 	want(t, reg, "/api/mobile-relay/enable", `{"serverUrl":" http://r.test// ","e2eEncryption":false}`, 200,
-		`{"enabled":true,"serverUrl":"http://r.test","e2eEncryption":false,"connectUrl":"http://r.test/c/code1","pairingLink":"alma://connect?u=http%3A%2F%2Fr.test%2Fc%2Fcode1","hasToken":false,"accountEmail":null,`+live)
+		`{"enabled":true,"serverUrl":"http://r.test","e2eEncryption":false,"connectUrl":"http://r.test/c/code1","pairingLink":"suzuka://connect?u=http%3A%2F%2Fr.test%2Fc%2Fcode1","hasToken":false,"accountEmail":null,`+live)
 	// The spread keeps deviceName's place; registrationKey: undefined drops the stored key.
 	if got := stored(t, f); got != `{"theme":"dark","mobileRelay":{"deviceName":"Desk","enabled":true,"serverUrl":"http://r.test","connectCode":"code1","e2eEncryption":false}}` {
 		t.Fatalf("stored %s", got)
@@ -135,18 +135,18 @@ func TestEnableTokenE2E(t *testing.T) {
 	enc := base64.RawURLEncoding.EncodeToString
 	jwt := enc([]byte(`{"alg":"none"}`)) + "." + enc([]byte(`{"email":"me@x.test"}`)) + ".sig"
 	want(t, reg, "/api/mobile-relay/token", `{"relayToken":"  `+jwt+`  "}`, 200,
-		`{"enabled":true,"serverUrl":"http://r.test","e2eEncryption":false,"connectUrl":"http://r.test/c/code1","pairingLink":"alma://connect?u=http%3A%2F%2Fr.test%2Fc%2Fcode1","hasToken":true,"accountEmail":"me@x.test",`+live)
+		`{"enabled":true,"serverUrl":"http://r.test","e2eEncryption":false,"connectUrl":"http://r.test/c/code1","pairingLink":"suzuka://connect?u=http%3A%2F%2Fr.test%2Fc%2Fcode1","hasToken":true,"accountEmail":"me@x.test",`+live)
 	if got := stored(t, f); got != `{"theme":"dark","mobileRelay":{"deviceName":"Desk","enabled":true,"serverUrl":"http://r.test","connectCode":"code1","e2eEncryption":false,"registrationKey":"`+jwt+`"}}` {
 		t.Fatalf("stored %s", got)
 	}
 
 	want(t, reg, "/api/mobile-relay/e2e", `{}`, 400, `{"error":"enabled must be a boolean"}`)
 	want(t, reg, "/api/mobile-relay/e2e", `{"enabled":true}`, 200,
-		`{"enabled":true,"serverUrl":"http://r.test","e2eEncryption":true,"connectUrl":null,"pairingLink":"alma://connect?u=http%3A%2F%2Fr.test&k=code1&e2e=1","hasToken":true,"accountEmail":"me@x.test",`+live)
+		`{"enabled":true,"serverUrl":"http://r.test","e2eEncryption":true,"connectUrl":null,"pairingLink":"suzuka://connect?u=http%3A%2F%2Fr.test&k=code1&e2e=1","hasToken":true,"accountEmail":"me@x.test",`+live)
 
 	// Enabling again keeps the code and the token unless one is given.
 	want(t, reg, "/api/mobile-relay/enable", `{"serverUrl":"http://r.test","relayToken":" "}`, 200,
-		`{"enabled":true,"serverUrl":"http://r.test","e2eEncryption":true,"connectUrl":null,"pairingLink":"alma://connect?u=http%3A%2F%2Fr.test&k=code1&e2e=1","hasToken":false,"accountEmail":null,`+live)
+		`{"enabled":true,"serverUrl":"http://r.test","e2eEncryption":true,"connectUrl":null,"pairingLink":"suzuka://connect?u=http%3A%2F%2Fr.test&k=code1&e2e=1","hasToken":false,"accountEmail":null,`+live)
 
 	want(t, reg, "/api/mobile-relay/disable", "", 200,
 		`{"enabled":false,"serverUrl":"http://r.test","e2eEncryption":true,"connectUrl":null,"pairingLink":null,"hasToken":false,"accountEmail":null,`+live)
@@ -159,7 +159,7 @@ func TestRegenerate(t *testing.T) {
 		`{"code":"x","at":`+itoa(old)+`},{"code":"a","at":`+itoa(now-3)+`,"extra":1},"junk",{"code":"","at":`+itoa(now)+`},`+
 		`{"code":"b","at":`+itoa(now-2)+`},{"code":"c","at":`+itoa(now-1)+`}]}}`)
 	want(t, reg, "/api/mobile-relay/regenerate", "", 200,
-		`{"enabled":true,"serverUrl":"http://r.test","e2eEncryption":true,"connectUrl":null,"pairingLink":"alma://connect?u=http%3A%2F%2Fr.test&k=code1&e2e=1","hasToken":false,"accountEmail":null,`+live)
+		`{"enabled":true,"serverUrl":"http://r.test","e2eEncryption":true,"connectUrl":null,"pairingLink":"suzuka://connect?u=http%3A%2F%2Fr.test&k=code1&e2e=1","hasToken":false,"accountEmail":null,`+live)
 	if got := stored(t, f); got != `{"mobileRelay":{"enabled":true,"serverUrl":"http://r.test","connectCode":"code1","retiredCodes":[`+
 		`{"code":"b","at":`+itoa(now-2)+`},{"code":"c","at":`+itoa(now-1)+`},{"code":"c0","at":`+itoa(now)+`}],"e2eEncryption":true}}` {
 		t.Fatalf("stored %s", got)

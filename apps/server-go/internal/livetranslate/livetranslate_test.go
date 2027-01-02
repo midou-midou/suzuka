@@ -274,8 +274,8 @@ type fixture struct {
 
 func setup(t *testing.T, settings string) *fixture {
 	t.Helper()
-	t.Setenv("ALMA_USER_DATA_DIR", t.TempDir())
-	t.Setenv("ALMA_PLUGINS_DIR", t.TempDir())
+	t.Setenv("SUZUKA_USER_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_PLUGINS_DIR", t.TempDir())
 	f := &fixture{db: routetest.DB(t, schema), reg: router.New(""), llm: mockllm.New()}
 	t.Cleanup(f.llm.Close)
 	dbf := func() *sql.DB { return f.db }

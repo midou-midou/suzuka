@@ -70,12 +70,26 @@ func (h *Host) discoverOnce(ctx context.Context, l ProbeLaunch, timeout time.Dur
 		Spawn:        h.d.Spawn,
 	})
 	defer h.mgr.DisposeLoose(&acpsession.ModelAgent{Provider: p})
+	if l.ProviderID != "" {
+		m := p.Call()
+		m.SetSessionUpdateObserver(func(n *jsjson.Object) *jsjson.Object {
+			if cmds := updateAvailableCommands(n); len(cmds) > 0 {
+				h.RecordProviderCommands(l.ProviderID, l.Command, cmds)
+			}
+			return n
+		})
+	}
 	tctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	resp, err := p.InitSession(tctx, nil)
 	if err != nil {
 		timedOut := errors.Is(tctx.Err(), context.DeadlineExceeded) && ctx.Err() == nil
 		return nil, tail.String(), timedOut, err
+	}
+	if l.ProviderID != "" {
+		if cmds := sessionCommands(resp); len(cmds) > 0 {
+			h.RecordProviderCommands(l.ProviderID, l.Command, cmds)
+		}
 	}
 	if resp == nil {
 		resp = jsjson.NewObject()

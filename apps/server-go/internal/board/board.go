@@ -65,7 +65,7 @@ type Board struct {
 	Pause       string
 	Follow      bool
 	ArchiveDone *bool
-	// ProjectDir is the project folder whose .alma/boards.json keeps the
+	// ProjectDir is the project folder whose .suzuka/boards.json keeps the
 	// board too (project.go); "" = only boards.json.
 	ProjectDir string
 	// Issues: its repo's issues come in as cards, and cards reaching Done

@@ -55,7 +55,7 @@ exec /bin/sh "$2.sh"
 		return `{"description":"ct","code":` + string(b) + extra + `}`
 	}
 	invoke := `curl -s -X POST -H 'Content-Type: application/json' -d "{\"name\":\"Read\",\"args\":{\"file_path\":\"` + readFile +
-		`\"},\"session\":\"$ALMA_PTC_SESSION\",\"token\":\"$ALMA_PTC_TOKEN\"}" "$ALMA_API_URL/api/tools/invoke" | head -c 300; echo`
+		`\"},\"session\":\"$ALMA_PTC_SESSION\",\"token\":\"$ALMA_PTC_TOKEN\"}" "$SUZUKA_API_URL/api/tools/invoke" | head -c 300; echo`
 	calls := []mockllm.ToolCall{
 		{ID: "call_rs_ok", Name: "run_script", Args: args("echo hello\necho warn >&2\n"+invoke+"\n[ -n \"$ALMA_BIN\" ] && echo bin-set\n", "")},
 		{ID: "call_rs_fail", Name: "run_script", Args: args("echo partial\necho boom >&2\nexit 3\n", `,"language":"javascript"`)},
@@ -79,7 +79,7 @@ exec /bin/sh "$2.sh"
 	session := regexp.MustCompile(`ptc-\d+-[0-9a-f]{12}`)
 	duration := regexp.MustCompile(`(\\*"durationMs\\*":)\d+`)
 	spill := regexp.MustCompile(`saved to [^ "\\]*run_script-(stdout|stderr)-[0-9a-f]{12}\.\w+`)
-	// The hard cap's note carries the overflow path (<sandbox>/.config/alma/
+	// The hard cap's note carries the overflow path (<sandbox>/.config/suzuka/
 	// tool-overflow/…), so the big run's compacted counts move with the
 	// sandbox's length (mktemp -d: /var/folders/… on macOS, /tmp on Linux):
 	// they are written relative to it.

@@ -16,8 +16,8 @@ func TestG369PluginsIdleWhy(t *testing.T) {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("ALMA_USER_DATA_DIR", t.TempDir())
-	t.Setenv("ALMA_PLUGINS_DIR", dir)
+	t.Setenv("SUZUKA_USER_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_PLUGINS_DIR", dir)
 	s := &Server{Child: nodechild.New(nodechild.Config{Lazy: true})}
 	why := func() string {
 		t.Helper()

@@ -308,16 +308,6 @@ func (s *Server) turnPromptRequest(threadID, id string, in *jsonx.Object) {
 		PerspectiveBotID: persp.BotID, OwnerName: persp.OwnerName, TagUserSpeaker: persp.TagUser,
 	})
 	tail := &nodebridge.TurnSystemTail{QuickChat: quick}
-	if h.Val("activityRecorder") == true {
-		tail.Activity = activityRecorderOn(ctx, db)
-	}
-	// G212: the activity part of the dynamic context, from Go's history.
-	var activityPart, activityWhy string
-	activityRead := false
-	if tail.Activity && err == nil && res != nil {
-		activityPart, activityWhy = s.turnActivityPart(ctx, db, res.Messages)
-		activityRead = true
-	}
 	var provider *jsonx.Object
 	providerWhy := ""
 	if res == nil {
@@ -359,7 +349,6 @@ func (s *Server) turnPromptRequest(threadID, id string, in *jsonx.Object) {
 			q.Messages = res.Messages
 		}
 		q.Tail = tail
-		q.ActivityExtra, q.ActivityWhy, q.ActivityRead = activityPart, activityWhy, activityRead
 		q.Provider, q.ProviderWhy = provider, providerWhy
 		q.Stream, q.StreamWhy = stream, streamWhy
 		q.MCPDirect = &mcp
@@ -762,28 +751,6 @@ func (s *Server) turnAttemptInputs(ctx context.Context, db *sql.DB, providerID, 
 		return nil, why
 	}
 	return turnprep.AttemptRequest(modelID, pt, img), ""
-}
-
-// activityRecorderOn is activityContextOn (electron/services/
-// activityRecorderPolicy.ts): a turn carries the recorder's context when the
-// person switched the recorder on, and at no other time. Whether the recorder
-// or its store is up right now doesn't count: that changes under a
-// conversation, and with it the system prompt and its cache (Discord: xinmm).
-func activityRecorderOn(ctx context.Context, db *sql.DB) bool {
-	if db == nil {
-		return false
-	}
-	var raw string
-	if err := db.QueryRowContext(ctx, `SELECT settings_data FROM app_settings WHERE id = 'default'`).Scan(&raw); err != nil {
-		return false
-	}
-	v, err := jsonx.Parse([]byte(raw))
-	if err != nil {
-		return false
-	}
-	o, _ := jsonx.AsObject(v)
-	ar, _ := jsonx.AsObject(field(o, "activityRecorder"))
-	return field(ar, "enabled") == true
 }
 
 // turnProviderInputs is the provider options request's database inputs:

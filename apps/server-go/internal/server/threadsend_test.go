@@ -148,7 +148,7 @@ INSERT INTO chat_threads VALUES ('f', 'lane:m', '2026-01-06', NULL, '{"botLane":
 
 func TestLeadThread(t *testing.T) {
 	dir := t.TempDir()
-	t.Setenv("ALMA_USER_DATA_DIR", dir)
+	t.Setenv("SUZUKA_USER_DATA_DIR", dir)
 	if leadThread("t1") {
 		t.Fatal("no leads file")
 	}

@@ -52,8 +52,8 @@ func TestG389FakeSSH(t *testing.T) {
 // are read and the resolution written through the host daemon, and git add
 // runs over ssh.
 func TestG389RemoteResolveAI(t *testing.T) {
-	t.Setenv("ALMA_USER_DATA_DIR", t.TempDir())
-	t.Setenv("ALMA_PLUGINS_DIR", t.TempDir())
+	t.Setenv("SUZUKA_USER_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_PLUGINS_DIR", t.TempDir())
 	t.Setenv("ALMA_NODE_REMOTE_GIT", "")
 	logPath := filepath.Join(t.TempDir(), "ssh.log")
 	llm := mockllm.New()

@@ -20,20 +20,12 @@ func (s *Service) registerWorkspaceRoutes(r *router.Registry) {
 	r.Handle(http.MethodPut, "/api/herdr/worktree-settings", Group, true, s.worktreeSettingsPut)
 	r.Handle(http.MethodGet, "/api/herdr/worktrees", Group, false, s.worktreesGet) // worktree_list.go
 	r.Handle(http.MethodPost, "/api/herdr/worktrees/remove", Group, true, s.worktreeRemove)
-	r.Handle(http.MethodGet, "/api/herdr/workspace-icons", Group, false, s.workspaceIcons)
-	r.Handle(http.MethodPut, "/api/herdr/workspace-icons", Group, true, s.customIconPut)
-	r.Handle(http.MethodGet, "/api/herdr/search", Group, false, s.searchChats)
-	r.Handle(http.MethodGet, "/api/herdr/recap", Group, false, s.recap(false))
-	r.Handle(http.MethodPost, "/api/herdr/recap", Group, true, s.recap(true))
-	r.Handle(http.MethodPost, "/api/herdr/replies", Group, true, s.replies) // replies.go
 	r.Handle(http.MethodGet, "/api/herdr/models", Group, false, s.agentModelsRoute)
 	r.Handle(http.MethodGet, "/api/herdr/agents", Group, false, s.installedAgentsRoute)
-	r.Handle(http.MethodGet, "/api/herdr/rewind/points", Group, false, s.rewindPointsRoute)
-	r.Handle(http.MethodGet, "/api/herdr/rewind/preview", Group, false, s.rewindPreviewRoute)
-	r.Handle(http.MethodPost, "/api/herdr/rewind", Group, true, s.rewindRoute)
-	r.Handle(http.MethodPost, "/api/herdr/branch", Group, true, s.branchRoute)
-	r.Handle(http.MethodGet, "/api/herdr/chat/turns", Group, false, s.chatTurnsRoute)
-	s.registerMachineRoutes(r) // machines.go
+	r.Handle(http.MethodGet, "/api/herdr/machines", Group, false, s.machinesList)
+	r.Handle(http.MethodPost, "/api/herdr/machines", Group, true, s.machinesAdd)
+	r.Handle(http.MethodPost, "/api/herdr/machines/rename", Group, true, s.machinesRename)
+	r.Handle(http.MethodPost, "/api/herdr/machines/remove", Group, true, s.machinesRemove)
 }
 
 func (s *Service) workspaceDirsList(w http.ResponseWriter, r *http.Request, _ []byte, _ bool) error {

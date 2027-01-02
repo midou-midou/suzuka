@@ -39,8 +39,8 @@ type fixture struct {
 
 func setup(t *testing.T, toolModel string, fallback func(context.Context, string, string) (string, string)) *fixture {
 	t.Helper()
-	t.Setenv("ALMA_USER_DATA_DIR", t.TempDir())
-	t.Setenv("ALMA_PLUGINS_DIR", t.TempDir())
+	t.Setenv("SUZUKA_USER_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_PLUGINS_DIR", t.TempDir())
 	toolmodel.SetPluginsEmpty(func() bool { return true })
 	t.Cleanup(func() { toolmodel.SetPluginsEmpty(nil) })
 

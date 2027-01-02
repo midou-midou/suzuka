@@ -41,8 +41,8 @@ func TestG387FakeSSH(t *testing.T) {
 // G387: a remote workspace's AI commit message reads the staged diff on its
 // host over ssh in Go instead of deferring the whole route.
 func TestG387RemoteCommitMessage(t *testing.T) {
-	t.Setenv("ALMA_USER_DATA_DIR", t.TempDir())
-	t.Setenv("ALMA_PLUGINS_DIR", t.TempDir())
+	t.Setenv("SUZUKA_USER_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_PLUGINS_DIR", t.TempDir())
 	t.Setenv("ALMA_NODE_REMOTE_GIT", "")
 	logPath := filepath.Join(t.TempDir(), "ssh.log")
 	llm := mockllm.New()

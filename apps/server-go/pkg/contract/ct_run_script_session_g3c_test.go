@@ -49,7 +49,7 @@ exec /bin/sh "$2.sh"
 	ws := wsDial(t, "/ws/threads")
 
 	code := `#CT-SH
-api="$ALMA_API_URL/api/tools"
+api="$SUZUKA_API_URL/api/tools"
 inv() { printf '%s: ' "$1"; curl -s -w ' %{http_code}' -X POST -H 'Content-Type: application/json' -d "$2" "$api/invoke" | head -c 400; echo; }
 sess='"session":"'"$ALMA_PTC_SESSION"'","token":"'"$ALMA_PTC_TOKEN"'"'
 inv read '{"name":"Read","args":{"file_path":"` + readFile + `"},'"$sess"'}'

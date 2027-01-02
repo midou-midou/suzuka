@@ -45,13 +45,13 @@ func sshBin() string {
 	return "ssh"
 }
 
-// controlSocketDir is controlSocketDir(): ssh-cm under ALMA_USER_DATA_DIR or
-// ~/.config/alma, created 0700 (an unusable dir is left for ssh to report).
+// controlSocketDir is controlSocketDir(): ssh-cm under SUZUKA_USER_DATA_DIR or
+// ~/.config/suzuka, created 0700 (an unusable dir is left for ssh to report).
 func controlSocketDir() string {
-	base := os.Getenv("ALMA_USER_DATA_DIR")
+	base := os.Getenv("SUZUKA_USER_DATA_DIR")
 	if base == "" {
 		home, _ := os.UserHomeDir()
-		base = filepath.Join(home, ".config", "alma")
+		base = filepath.Join(home, ".config", "suzuka")
 	}
 	dir := filepath.Join(base, "ssh-cm")
 	_ = os.MkdirAll(dir, 0o700)

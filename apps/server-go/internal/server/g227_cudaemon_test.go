@@ -31,7 +31,7 @@ func TestG227IdleCUDaemon(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer os.RemoveAll(data)
-	t.Setenv("ALMA_DATA_DIR", data)
+	t.Setenv("SUZUKA_DATA_DIR", data)
 	script := filepath.Join(root, "out", "server.mjs")
 	if err := os.MkdirAll(filepath.Dir(script), 0o755); err != nil {
 		t.Fatal(err)

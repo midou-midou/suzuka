@@ -253,7 +253,7 @@ func (h Host) isNotUsersClaude(file string) bool {
 		return strings.ToLower(a) + string(filepath.Separator)
 	}
 	r := norm(real)
-	owned := []string{filepath.Join(h.Home, ".alma")}
+	owned := []string{filepath.Join(h.Home, ".suzuka")}
 	if h.ResourcesPath != "" {
 		owned = append(owned, h.ResourcesPath)
 	}

@@ -51,7 +51,7 @@ func (s *Service) PersonalDir() (string, error) {
 	if err != nil || home == "" {
 		return "", errors.New("skills: no home directory")
 	}
-	p := filepath.Join(home, ".config", "alma", "skills")
+	p := filepath.Join(home, ".config", "suzuka", "skills")
 	if _, err := os.Stat(p); err != nil {
 		if err := os.MkdirAll(p, 0o777); err != nil {
 			return "", err
@@ -63,7 +63,7 @@ func (s *Service) PersonalDir() (string, error) {
 
 // Reload is skillsManager.refresh(workspacePath || undefined): Go's cache
 // is reloaded now and Node's is told to reload too. The workspace is the
-// chat's, so a skill saved into its .alma/skills is in the reloaded cache
+// chat's, so a skill saved into its .suzuka/skills is in the reloaded cache
 // (Discord: cgyy — a refresh without it lost every project skill, and an
 // update to one failed with "Saved skill not found after refresh").
 func (s *Service) Reload(ctx context.Context, workspacePath string) error {

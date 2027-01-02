@@ -56,6 +56,9 @@ func (h *Host) ServeNode(w http.ResponseWriter, r *http.Request) {
 	case "commands":
 		cmds := h.Commands(context.WithoutCancel(r.Context()), in.ThreadID, in.ProviderID, in.Config, in.Source)
 		httpx.JSON(w, r, http.StatusOK, map[string]any{"value": cmds})
+	case "provider-commands":
+		cmds := h.ProviderCommands(context.WithoutCancel(r.Context()), in.ProviderID, in.Config)
+		httpx.JSON(w, r, http.StatusOK, map[string]any{"value": cmds})
 	default:
 		httpx.JSON(w, r, http.StatusBadRequest, map[string]any{"error": "unknown op " + in.Op})
 	}
@@ -74,11 +77,18 @@ func (h *Host) CleanupAll() {
 	h.mu.Unlock()
 }
 
-// Commands is the slash-commands endpoint's session part: a thread without
-// a session for the provider gets one (initialized, its updates captured)
-// and waits up to commandsWait for the agent's available_commands_update; an
-// existing session answers with what it has.
+// Commands is the slash-commands endpoint's session part: a live thread session
+// answers immediately; otherwise cached or live provider-level commands answer
+// without spawning a cold process; if none are cached yet, the thread's session
+// is initialized and waits up to commandsWait for available_commands_update.
 func (h *Host) Commands(ctx context.Context, threadID, providerID string, c nodebridge.TurnACPConfig, source string) []acpsession.AvailableCommand {
+	if cmds := h.mgr.AvailableCommands(threadID, providerID); len(cmds) > 0 {
+		h.RecordProviderCommands(providerID, c.Command, cmds)
+		return cmds
+	}
+	if cmds := h.cachedOrLiveProviderCommands(providerID, c.Command); len(cmds) > 0 {
+		return cmds
+	}
 	needsInit := !h.mgr.Has(threadID, providerID)
 	if needsInit {
 		h.d.Log("[ACP] Creating session for commands request: thread=%s, provider=%s", threadID, providerID)

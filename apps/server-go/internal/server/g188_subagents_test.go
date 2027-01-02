@@ -19,7 +19,7 @@ import (
 
 // G188: /api/subagents list, send and stop while Node is idle.
 func TestG188SubagentsIdle(t *testing.T) {
-	t.Setenv("ALMA_USER_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_USER_DATA_DIR", t.TempDir())
 	t.Setenv("ALMA_NODE_GEN_LAZY_SUBAGENTS", "")
 	t.Setenv("ALMA_NODE_GEN_LAZY_AGENTS", "")
 	p := filepath.Join(t.TempDir(), "tasks.json")

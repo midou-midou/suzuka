@@ -25,7 +25,7 @@ func TestG325KeyChangeRefetches(t *testing.T) {
 	ctx := context.Background()
 	data := t.TempDir()
 	dir := filepath.Join(t.TempDir(), "plugins")
-	t.Setenv("ALMA_PLUGINS_DIR", dir)
+	t.Setenv("SUZUKA_PLUGINS_DIR", dir)
 	g46Plugin(t, dir, "auth", `"providers:manage"`)
 	db, err := store.Open(filepath.Join(data, "db.sqlite"))
 	if err != nil {

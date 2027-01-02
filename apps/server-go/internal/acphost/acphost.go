@@ -46,6 +46,9 @@ type Deps struct {
 	DB      func() *sql.DB
 	// APIPort is the local API port the agents' env points at.
 	APIPort string
+	// DataDir is the server's data directory for small persistent caches
+	// (e.g. acp-commands-cache.json). Empty keeps caches in-memory only.
+	DataDir string
 	// Spawn overrides the agent process launch (tests).
 	Spawn  acp.SpawnFunc
 	Stderr io.Writer
@@ -88,6 +91,8 @@ type Host struct {
 	targets map[*acp.Model]acpsession.ModelTarget
 	// effortLevels is what was last reported to Node per provider/model.
 	effortLevels map[string]string
+	cmdCache     *providerCmdCache
+	cmdProbes    map[string]*cmdProbeFlight
 
 	limitsMu  sync.Mutex
 	limitsAt  time.Time
@@ -132,8 +137,16 @@ func New(d Deps) *Host {
 	h := &Host{d: d, side: acpsession.NewSideChannel(),
 		deniedThreads: map[string]bool{}, deniedIDs: map[string]map[string]bool{},
 		resets: map[string]func(){}, sources: map[string]string{}, pins: map[*acp.Model]*acpsession.ModelPin{},
-		targets: map[*acp.Model]acpsession.ModelTarget{}, effortLevels: map[string]string{}}
+		targets: map[*acp.Model]acpsession.ModelTarget{}, effortLevels: map[string]string{},
+		cmdCache: newProviderCmdCache(d.DataDir), cmdProbes: map[string]*cmdProbeFlight{}}
 	md := d.Manager
+	prevOnCmds := md.OnAvailableCommands
+	md.OnAvailableCommands = func(providerID, command string, cmds []acpsession.AvailableCommand) {
+		h.RecordProviderCommands(providerID, command, cmds)
+		if prevOnCmds != nil {
+			prevOnCmds(providerID, command, cmds)
+		}
+	}
 	md.Spawn = acpsession.ModelSpawn(acpsession.ModelSpawnOptions{Stderr: d.Stderr, Spawn: d.Spawn, ToolProxyServer: acp.NodeToolProxyServer})
 	md.TurnContext = acpsession.TurnFromContext
 	md.EndAtReply = func(threadID string) bool {

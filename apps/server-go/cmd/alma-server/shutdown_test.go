@@ -145,8 +145,8 @@ func TestSigtermExitsPromptly(t *testing.T) {
 		"ALMA_SHUTDOWN_TEST=server",
 		"HOME="+dir,
 		"SHELL=/bin/sh",
-		"ALMA_DATA_DIR="+filepath.Join(dir, "data"),
-		"ALMA_PORT="+strconv.Itoa(port),
+		"SUZUKA_DATA_DIR="+filepath.Join(dir, "data"),
+		"SUZUKA_PORT="+strconv.Itoa(port),
 		"ALMA_NODE_BIN="+exe,
 		"ALMA_NODE_SERVER="+script,
 		"ALMA_GO_LAZY_NODE=0", // Node starts with the server

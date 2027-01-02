@@ -25,8 +25,8 @@ func (w g374dWhy) DeferWhy() string { return string(w) }
 // the wake reason, a fixed phrase (the embedding case names the local
 // model's own why).
 func TestG374dActivityWhys(t *testing.T) {
-	t.Setenv("ALMA_USER_DATA_DIR", t.TempDir())
-	t.Setenv("ALMA_PLUGINS_DIR", t.TempDir())
+	t.Setenv("SUZUKA_USER_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_PLUGINS_DIR", t.TempDir())
 	db := routetest.DB(t, g322Schema)
 	llm := mockllm.New()
 	t.Cleanup(llm.Close)

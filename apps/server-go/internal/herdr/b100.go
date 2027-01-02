@@ -174,7 +174,7 @@ type windowRow struct {
 	focused  bool
 }
 
-var ownBundle = lazyre.New(`(?i)^com\.yetone\.alma`)
+var ownBundle = lazyre.New(`(?i)^com\.midou\.suzuka`)
 var ownApp = lazyre.New(`(?i)^alma$`)
 
 func (w windowRow) own() bool {

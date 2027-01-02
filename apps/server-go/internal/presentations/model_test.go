@@ -29,7 +29,7 @@ func deck(id, out, updated string, edit func(o *jsonx.Object)) string {
 
 func writeState(t *testing.T, root, dir, body string) {
 	t.Helper()
-	d := filepath.Join(root, ".alma", "presentations", dir)
+	d := filepath.Join(root, ".suzuka", "presentations", dir)
 	if err := os.MkdirAll(d, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -66,14 +66,14 @@ func TestLocalModel(t *testing.T) {
 	writeState(t, root, "old", deck("old", "deck.pptx", "2025-01-02T00:00:00Z", nil))
 	writeState(t, root, "other", deck("other", "x/other.pptx", "2027-01-02T00:00:00Z", func(o *jsonx.Object) { o.Set("version", 2.0) }))
 	writeState(t, root, "notjson-other", `{"outputPath":"elsewhere.pptx","version":`) // can't parse: defer
-	os.MkdirAll(filepath.Join(root, ".alma", "presentations", "empty"), 0o755)
-	os.WriteFile(filepath.Join(root, ".alma", "presentations", "file"), nil, 0o644)
+	os.MkdirAll(filepath.Join(root, ".suzuka", "presentations", "empty"), 0o755)
+	os.WriteFile(filepath.Join(root, ".suzuka", "presentations", "file"), nil, 0o644)
 
 	if _, ok := model(nil); ok {
 		t.Fatal("a file Go cannot parse must defer")
 	}
-	os.RemoveAll(filepath.Join(root, ".alma", "presentations", "notjson-other"))
-	want := `{"id":"a","revision":2,"title":"T","layout":"wide","statePath":` + jsonx.MarshalString(filepath.Join(".alma", "presentations", "a", "presentation.json")) + `,"slides":[{"id":"s1","index":0,"elements":[{"id":"t1","type":"text","label":"hi","x":0,"y":0,"w":1,"h":1,"zIndex":0}]}]}`
+	os.RemoveAll(filepath.Join(root, ".suzuka", "presentations", "notjson-other"))
+	want := `{"id":"a","revision":2,"title":"T","layout":"wide","statePath":` + jsonx.MarshalString(filepath.Join(".suzuka", "presentations", "a", "presentation.json")) + `,"slides":[{"id":"s1","index":0,"elements":[{"id":"t1","type":"text","label":"hi","x":0,"y":0,"w":1,"h":1,"zIndex":0}]}]}`
 	for _, pid := range []any{nil, "a", "old-missing", 7.0, "other"} {
 		if got, ok := model(pid); !ok || got != want {
 			t.Fatalf("pid %v: %v %s", pid, ok, got)
@@ -94,7 +94,7 @@ func TestLocalModel(t *testing.T) {
 	if _, ok := model(nil); ok {
 		t.Fatal("invalid matching state must defer")
 	}
-	os.RemoveAll(filepath.Join(root, ".alma", "presentations", "bad"))
+	os.RemoveAll(filepath.Join(root, ".suzuka", "presentations", "bad"))
 	// A full tie is broken by readdir order in Node: defer.
 	writeState(t, root, "tie", deck("tie", "./deck.pptx", "2026-01-02T00:00:00.000Z", nil))
 	if _, ok := model(nil); ok {
@@ -108,8 +108,8 @@ func TestLocalModel(t *testing.T) {
 	if got, ok := model(nil); !ok || !strings.Contains(got, `"id":"tie"`) || !strings.Contains(got, `"index":1`) {
 		t.Fatalf("slides tiebreak: %v %s", ok, got)
 	}
-	os.RemoveAll(filepath.Join(root, ".alma", "presentations", "tie"))
-	os.RemoveAll(filepath.Join(root, ".alma", "presentations", "old"))
+	os.RemoveAll(filepath.Join(root, ".suzuka", "presentations", "tie"))
+	os.RemoveAll(filepath.Join(root, ".suzuka", "presentations", "old"))
 
 	set := func(els string) {
 		t.Helper()
@@ -156,7 +156,7 @@ func TestLocalModel(t *testing.T) {
 	}
 	// A lone surrogate escape (written raw: jsonx would turn it into U+FFFD).
 	set(`[{"type":"text","id":"t","x":0,"y":0,"w":1,"h":1,"text":"SURR"}]`)
-	b, _ := os.ReadFile(filepath.Join(root, ".alma", "presentations", "a", "presentation.json"))
+	b, _ := os.ReadFile(filepath.Join(root, ".suzuka", "presentations", "a", "presentation.json"))
 	writeState(t, root, "a", strings.Replace(string(b), "SURR", `\ud800`, 1))
 	if _, ok := model(nil); ok {
 		t.Fatal("lone surrogate escape: want defer")

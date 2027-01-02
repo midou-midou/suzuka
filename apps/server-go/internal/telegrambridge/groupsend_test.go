@@ -136,7 +136,7 @@ func TestG40GroupSends(t *testing.T) {
 	if l := last(); l != " [msg:88] hi" {
 		t.Fatalf("history %q", history())
 	}
-	logs0, _ := filepath.Glob(filepath.Join(home, ".config", "alma", "chats", "-100_*.log"))
+	logs0, _ := filepath.Glob(filepath.Join(home, ".config", "suzuka", "chats", "-100_*.log"))
 	if len(logs0) != 1 {
 		t.Fatalf("chat logs %v", logs0)
 	}

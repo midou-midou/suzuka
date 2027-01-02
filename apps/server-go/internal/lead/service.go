@@ -513,7 +513,7 @@ func statFile(path string) fileStamp {
 
 // Leads.json is read once, at start, and written whole on each change. A
 // second server on the same data folder (0.4.2950's update started one on
-// 23002 beside the daemon on 23001: bot@telestargate) wrote leads this one
+// 23002 beside the daemon on 23015: bot@telestargate) wrote leads this one
 // never saw — `alma lead` talked to one, the window to the other — and its
 // next save dropped them. So before the state is used, a leads.json that
 // changed since it was last read or written here is read again, and what

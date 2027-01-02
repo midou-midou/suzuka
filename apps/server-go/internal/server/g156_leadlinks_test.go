@@ -18,7 +18,7 @@ import (
 // G156: GET /api/lead/links for a chat no lead touches, while Node is idle.
 func TestG156LeadLinksIdle(t *testing.T) {
 	user := t.TempDir()
-	t.Setenv("ALMA_USER_DATA_DIR", user)
+	t.Setenv("SUZUKA_USER_DATA_DIR", user)
 	t.Setenv("ALMA_NODE_GEN_LAZY_LEADS", "")
 	s := &Server{Child: nodechild.New(nodechild.Config{Lazy: true})}
 	reg := router.New("")

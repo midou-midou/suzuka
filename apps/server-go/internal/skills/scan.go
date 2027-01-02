@@ -287,6 +287,44 @@ func readSkillMd(file string) (md *skillMd, ok bool) {
 
 // scanMarketplace is scanMarketplacePlugins: the skills/ folder of every
 // installation listed in ~/.claude/plugins/installed_plugins.json. Where
+// scanGemini scans Gemini CLI / Antigravity skill locations under ~/.gemini:
+// builtin skills, installed plugin skills (~/.gemini/config/plugins/*/skills),
+// config skills (~/.gemini/config/skills), and standard ~/.gemini/skills.
+// Later roots override earlier ones on a name clash.
+func scanGemini(home string) []*jsonx.Object {
+	byName := newOrdered()
+	add := func(dir string) {
+		for _, sk := range scanDir(dir, "gemini") {
+			byName.set(lowerName(sk), sk)
+		}
+	}
+	root := filepath.Join(home, ".gemini")
+	add(filepath.Join(root, "antigravity-cli", "builtin", "skills"))
+	pluginsDir := filepath.Join(root, "config", "plugins")
+	if entries, err := os.ReadDir(pluginsDir); err == nil {
+		for _, e := range entries {
+			name := e.Name()
+			if strings.HasPrefix(name, ".") {
+				continue
+			}
+			p := filepath.Join(pluginsDir, name)
+			isDir := e.IsDir()
+			if !isDir && e.Type()&os.ModeSymlink != 0 {
+				if st, err := os.Stat(p); err == nil && st.IsDir() {
+					isDir = true
+				}
+			}
+			if !isDir {
+				continue
+			}
+			add(filepath.Join(p, "skills"))
+		}
+	}
+	add(filepath.Join(root, "config", "skills"))
+	add(filepath.Join(root, "skills"))
+	return byName.values()
+}
+
 // Node's loop throws (a malformed entry), the scan stops with what it has.
 func scanMarketplace(pluginsDir string) []*jsonx.Object {
 	raw, err := os.ReadFile(filepath.Join(pluginsDir, "installed_plugins.json"))

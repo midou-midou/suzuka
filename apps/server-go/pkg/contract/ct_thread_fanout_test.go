@@ -87,7 +87,7 @@ func TestCtThreadFanout(t *testing.T) {
 	}
 	cli, _ := filepath.Abs(filepath.Join("..", "..", "bin", "alma"))
 	cmd := exec.Command(node, cli, "thread", "wait", a, b, "--timeout", "60s", "--interval", "500ms")
-	cmd.Env = append(os.Environ(), "ALMA_API_URL="+ctBase, "ALMA_THREAD_ID=")
+	cmd.Env = append(os.Environ(), "SUZUKA_API_URL="+ctBase, "ALMA_THREAD_ID=")
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
 	err = cmd.Run()
@@ -103,7 +103,7 @@ func TestCtThreadFanout(t *testing.T) {
 	}
 	// Waiting on your own thread is refused before any request.
 	self := exec.Command(node, cli, "thread", "wait", a)
-	self.Env = append(os.Environ(), "ALMA_API_URL="+ctBase, "ALMA_THREAD_ID="+a)
+	self.Env = append(os.Environ(), "SUZUKA_API_URL="+ctBase, "ALMA_THREAD_ID="+a)
 	if outb, err := self.CombinedOutput(); err == nil || !strings.Contains(string(outb), "cannot wait itself") {
 		t.Fatalf("self-wait not refused: %v %s", err, outb)
 	}

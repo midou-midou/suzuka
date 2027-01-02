@@ -163,7 +163,7 @@ func TestGroupGateWithoutAList(t *testing.T) {
 func TestGroupGateSeeds(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
-	dir := filepath.Join(home, ".config", "alma", "groups")
+	dir := filepath.Join(home, ".config", "suzuka", "groups")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)
 	}

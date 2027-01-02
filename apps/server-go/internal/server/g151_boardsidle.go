@@ -54,7 +54,7 @@ func (s *Server) boardsIdle(w http.ResponseWriter, r *http.Request, _ []byte, _ 
 }
 
 // projectBoardsInHerdr: a herdr workspace's folder has a project boards
-// file (.alma/boards.json), which Node's service reads and this port does
+// file (.suzuka/boards.json), which Node's service reads and this port does
 // not.
 func (s *Server) projectBoardsInHerdr() bool {
 	rt := s.herdrRT

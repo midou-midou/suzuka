@@ -13,8 +13,8 @@ func TestIsOwner(t *testing.T) {
 	if isOwner("901") {
 		t.Error("an owner with no USER.md")
 	}
-	os.MkdirAll(filepath.Join(home, ".config", "alma"), 0o755)
-	os.WriteFile(filepath.Join(home, ".config", "alma", "USER.md"), []byte("---\nname: Owner\ndiscord_id: \"901\"\n---\n"), 0o644)
+	os.MkdirAll(filepath.Join(home, ".config", "suzuka"), 0o755)
+	os.WriteFile(filepath.Join(home, ".config", "suzuka", "USER.md"), []byte("---\nname: Owner\ndiscord_id: \"901\"\n---\n"), 0o644)
 	if !isOwner("901") || isOwner("902") || isOwner("") {
 		t.Error("isOwner")
 	}

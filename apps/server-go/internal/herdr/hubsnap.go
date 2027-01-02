@@ -470,7 +470,7 @@ func isHomeOrRootPath(dir, home string) bool {
 // $ALMA_WORKTREES_DIR (worktreedir.ManagedDirs).
 func isManagedWorktreePath(dir string) bool {
 	d := strings.ToLower(normSnapPath(dir))
-	if strings.Contains(d, "/alma/worktrees/") || strings.Contains(d, "/.alma/worktrees/") {
+	if strings.Contains(d, "/alma/worktrees/") || strings.Contains(d, "/.suzuka/worktrees/") {
 		return true
 	}
 	for _, b := range worktreedir.ManagedDirs() {

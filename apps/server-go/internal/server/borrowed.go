@@ -169,25 +169,17 @@ func (s *Server) turnBorrowed(ctx context.Context, db *sql.DB, threadID string, 
 	h, hasHistory := jsonx.AsObject(in.Val("history"))
 	if !check {
 		if hasHistory {
-			if h.Has("activityRecorder") {
-				bi.Activity = h.Val("activityRecorder")
-			}
 			if v, ok := h.Val("ephemeralContext").(string); ok && v != "" {
 				bi.Ephemeral = v
 			}
 		}
 		return
 	}
-	goAct := !bi.Isolated && activityRecorderOn(ctx, db)
+
 	goEph, ephWhy := s.goEphemeral(ctx, db, threadID, e.HasText, e.Source(), e.Ephemeral)
-	bi.Activity, bi.Ephemeral = goAct, goEph
+	bi.Activity, bi.Ephemeral = false, goEph
 	if !hasHistory {
 		return
-	}
-	if h.Has("activityRecorder") {
-		node := h.Val("activityRecorder")
-		bi.Activity = node
-		logBorrowed(threadID, "activityRecorder", node == goAct, fmt.Sprintf("node %v, Go %v", node, goAct))
 	}
 	// Node's text stays the turn's: the background-completion drain is
 	// Node's queue, which Go cannot see.

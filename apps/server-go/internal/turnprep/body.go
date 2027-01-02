@@ -289,7 +289,6 @@ func PromptBodies(e EnteredSend, in BodyInputs) map[string]Body {
 			h.Set("ephemeralContext", nil)
 		}
 		h.Set("quickChat", e.QuickChat) // opts.fromQuickChat === true (G27 slice 4: the idle driver's)
-		h.Set("activityRecorder", in.Activity)
 		h.Set("providerId", providerID)
 		h.Set("modelId", modelID)
 		h.Set("model", e.Model)

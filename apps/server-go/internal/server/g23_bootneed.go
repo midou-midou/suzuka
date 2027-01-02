@@ -81,7 +81,7 @@ func (s *Server) bootNeedMore(ctx context.Context, db *sql.DB, now time.Time) st
 	if home == "" { // os.homedir(): USERPROFILE on Windows
 		return "hooks.json unknown (no HOME)"
 	}
-	hooksPath := filepath.Join(home, ".config", "alma", "hooks.json")
+	hooksPath := filepath.Join(home, ".config", "suzuka", "hooks.json")
 	if s.appReadyInGo() {
 		// G52: Go runs hooks.json's app.ready rules (lazyBootWork).
 	} else if hooksHas(hooksPath, "app.ready") {
@@ -418,7 +418,7 @@ func (s *Server) registerComputerUse() {
 	if !ok {
 		return
 	}
-	computerUseEntry(filepath.Join(home, ".config", "alma", "mcp.json"), command, script)
+	computerUseEntry(filepath.Join(home, ".config", "suzuka", "mcp.json"), command, script)
 }
 
 // execPath is the child's process.execPath: the binary's real path.

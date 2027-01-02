@@ -67,6 +67,7 @@ func registerB97(r *router.Registry, s *Service) {
 	r.Handle(http.MethodPost, "/api/threads/:threadId/send-document", GroupB97, true, s.sendDocument)
 	r.Handle(http.MethodPost, "/api/threads/:threadId/send-photo", GroupB97, true, s.sendPhoto)
 	r.Handle(http.MethodGet, "/api/threads/:threadId/providers/:providerId/acp-commands", GroupB97, false, s.acpCommands)
+	r.Handle(http.MethodGet, "/api/providers/:providerId/acp-commands", GroupB97, false, s.providerACPCommands)
 }
 
 // threadFound is getThreadById(id) != undefined; an SQL error is err.
@@ -181,6 +182,54 @@ func (s *Service) acpCommands(w http.ResponseWriter, r *http.Request, _ []byte, 
 	o := jsonx.NewObject()
 	o.Set("commands", []any{})
 	o.Set("threadId", threadID)
+	o.Set("providerId", providerID)
+	httpx.JSON(w, r, http.StatusOK, o)
+	return nil
+}
+
+// providerACPCommands answers GET /api/providers/:providerId/acp-commands
+// without requiring an existing threadId (for new chats and draft composers).
+func (s *Service) providerACPCommands(w http.ResponseWriter, r *http.Request, _ []byte, _ bool) error {
+	db, err := s.db()
+	if err != nil {
+		return err
+	}
+	providerID := router.Param(r, "providerId")
+	workspacePath := r.URL.Query().Get("workspacePath")
+	p, err := providers.ByID(r.Context(), db, providerID)
+	if err != nil {
+		return httpx.ErrDefer
+	}
+	if p == nil {
+		httpx.Error(w, r, http.StatusNotFound, "Provider not found")
+		return nil
+	}
+	if p.Val("type") != "acp" {
+		httpx.Error(w, r, http.StatusBadRequest, "Provider is not an ACP provider")
+		return nil
+	}
+	cmd := p.Val("acpCommand")
+	if !jsonx.Truthy(cmd) {
+		httpx.Error(w, r, http.StatusBadRequest, "ACP command is not configured")
+		return nil
+	}
+	if cmd != "gemini" && cmd != "agy-acp" {
+		if s.ProviderACPCommands == nil || os.Getenv("ALMA_NODE_ACP_COMMANDS") == "1" {
+			return httpx.ErrDefer
+		}
+		cmds, ok := s.ProviderACPCommands(r.Context(), db, providerID, workspacePath, p)
+		if !ok {
+			return httpx.ErrDefer
+		}
+		o := jsonx.NewObject()
+		o.Set("commands", cmds)
+		o.Set("providerId", providerID)
+		httpx.JSON(w, r, http.StatusOK, o)
+		return nil
+	}
+	log.Printf("[threads-b97] provider acp-commands %s: %v has no slash commands", providerID, cmd)
+	o := jsonx.NewObject()
+	o.Set("commands", []any{})
 	o.Set("providerId", providerID)
 	httpx.JSON(w, r, http.StatusOK, o)
 	return nil

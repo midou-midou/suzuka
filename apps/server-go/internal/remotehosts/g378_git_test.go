@@ -7,7 +7,7 @@ import (
 
 // G378: buildRemoteGitArgs's argv, as remoteHostService.ts builds it.
 func TestG378RemoteGitArgs(t *testing.T) {
-	t.Setenv("ALMA_USER_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_USER_DATA_DIR", t.TempDir())
 	h := host{name: "box", target: "u@box.example.invalid", identity: "/keys/id", port: float64(2222)}
 	got := remoteGitArgs(h, "~/proj it's", []string{"status", "--porcelain=v2", "a b"})
 	n := len(got)

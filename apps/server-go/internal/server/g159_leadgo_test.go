@@ -26,7 +26,7 @@ CREATE TABLE workspaces (id TEXT PRIMARY KEY NOT NULL, path TEXT NOT NULL, name 
 
 func newG159Server(t *testing.T) *Server {
 	t.Helper()
-	t.Setenv("ALMA_USER_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_USER_DATA_DIR", t.TempDir())
 	data := t.TempDir()
 	db := routetest.DB(t, g159Schema)
 	s := &Server{db: db, cfg: Config{DataDir: data}, herdrRT: &herdr.Runtime{}, herdrSvc: &herdr.Service{DataDir: data}}
@@ -39,7 +39,7 @@ func newG159Server(t *testing.T) *Server {
 }
 
 func TestG159LeadGoRegister(t *testing.T) {
-	t.Setenv("ALMA_USER_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_USER_DATA_DIR", t.TempDir())
 	data := t.TempDir()
 	// No Go herdr: Node keeps leads.
 	off := &Server{cfg: Config{DataDir: data}}
@@ -74,7 +74,7 @@ func TestG159LeadGoRegister(t *testing.T) {
 		}
 	}
 	// The store lives with the user's data, as Node's did.
-	if want := filepath.Join(os.Getenv("ALMA_USER_DATA_DIR"), "leads"); !strings.HasPrefix(s.leadsFile(), want) {
+	if want := filepath.Join(os.Getenv("SUZUKA_USER_DATA_DIR"), "leads"); !strings.HasPrefix(s.leadsFile(), want) {
 		t.Fatal("store outside", want)
 	}
 }

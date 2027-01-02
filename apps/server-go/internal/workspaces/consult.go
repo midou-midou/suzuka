@@ -90,7 +90,7 @@ func (s *Service) consultPath(ws *workspace) (string, bool) {
 			return "", false
 		}
 		if st, err := os.Stat(p); err == nil && st.IsDir() {
-			return filepath.Join(p, ".alma", consultFile), true
+			return filepath.Join(p, ".suzuka", consultFile), true
 		}
 	}
 	if s.DataDir == "" {

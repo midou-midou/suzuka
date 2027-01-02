@@ -9,11 +9,11 @@ import (
 
 // A save's reload scans the chat's workspace, so a project skill it updated
 // is still in the cache (Discord: cgyy — "Saved skill not found after
-// refresh" for every update to a skill in .alma/skills).
+// refresh" for every update to a skill in .suzuka/skills).
 func TestReloadKeepsTheWorkspacesSkills(t *testing.T) {
 	e := setup(t)
 	ws := filepath.Join(t.TempDir(), "game")
-	dir := write(t, filepath.Join(ws, ".alma", "skills"), "round", md("round", "project round", "", "a"))
+	dir := write(t, filepath.Join(ws, ".suzuka", "skills"), "round", md("round", "project round", "", "a"))
 	write(t, e.personal(), "mine", md("mine", "personal", "", "b"))
 	ctx := context.Background()
 

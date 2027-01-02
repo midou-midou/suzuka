@@ -92,7 +92,7 @@ func TestG439TermSpecWindows(t *testing.T) {
 	mustExec(t, db, `INSERT INTO app_settings (id, settings_data, created_at, updated_at) VALUES ('default', ?, 'x', 'x')`,
 		`{"general":{"windowsShell":"powershell"},"terminal":{"shell":"myshell"}}`)
 	s := &Server{Child: nodechild.New(nodechild.Config{Lazy: true}), db: db, nodeScript: script, nodeEnv: []string{
-		"Path=" + bin, "PATHEXT=.EXE", "USERPROFILE=" + root, "ALMA_WEB_DIR=" + root, "Lang=x",
+		"Path=" + bin, "PATHEXT=.EXE", "USERPROFILE=" + root, "Lang=x",
 	}}
 	def, ok := s.winShellInfo(ctx)
 	if !ok {

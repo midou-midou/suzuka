@@ -13,8 +13,7 @@ package server
 //     404 {"error":"Route not found","path":originalUrl};
 //   - a /ws socket on a path no handler takes is accepted and never written
 //     to.
-//   - G463: any other path, when Node serves no web UI (ALMA_WEB_DIR with
-//     an index.html, the headless server's), is finalhandler's 404 page
+//   - G463: any other path is finalhandler's 404 page
 //     "Cannot GET /x" (a browser's /favicon.ico after the MCP sign-in page
 //     woke Node).
 //
@@ -33,8 +32,6 @@ import (
 	"encoding/json"
 	"io"
 	"net/http"
-	"os"
-	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
@@ -220,7 +217,7 @@ func (s *Server) nodeUnknownRoute(w http.ResponseWriter, r *http.Request) bool {
 	if !api && len(p) >= len("/api") && strings.EqualFold(p[:len("/api")], "/api") {
 		return false
 	}
-	if !s.unknownRoutesIdle(r.Context()) || !api && s.nodeServesWeb() {
+	if !s.unknownRoutesIdle(r.Context()) {
 		return false
 	}
 	m := nodeRoutes()
@@ -291,25 +288,6 @@ func (s *Server) nodeUnknownSocket(w http.ResponseWriter, r *http.Request) bool 
 			return true
 		}
 	}
-}
-
-// nodeServesWeb: the Node child would serve the headless web UI, which
-// takes every path the routes leave (server.ts: ALMA_WEB_DIR with an
-// index.html). Not known: true.
-func (s *Server) nodeServesWeb() bool {
-	e, ok := s.nodeProcessEnv()
-	if !ok {
-		return true
-	}
-	dir := e.get("ALMA_WEB_DIR")
-	if dir == "" {
-		return false
-	}
-	if !filepath.IsAbs(dir) {
-		return true // read from Node's working directory
-	}
-	_, err := os.Stat(filepath.Join(dir, "index.html"))
-	return err == nil
 }
 
 // cannotPage is finalhandler's 404 for a request no route took: "Cannot

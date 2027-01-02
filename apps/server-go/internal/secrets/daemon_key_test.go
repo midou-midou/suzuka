@@ -20,19 +20,19 @@ func testKeyBase64() string {
 
 func TestDaemonKeyServicesOrderAndDedup(t *testing.T) {
 	got := DaemonKeyServices("")
-	want := []string{"com.yetone.alma", "com.yetone.alma.native", "Alma"}
+	want := []string{"com.midou.suzuka", "com.midou.suzuka.native", "Suzuka"}
 	if !slices.Equal(got, want) {
 		t.Fatalf("DaemonKeyServices(\"\") = %v, want %v", got, want)
 	}
 
 	got = DaemonKeyServices("com.custom.alma")
-	want = []string{"com.custom.alma", "com.yetone.alma", "com.yetone.alma.native", "Alma"}
+	want = []string{"com.custom.alma", "com.midou.suzuka", "com.midou.suzuka.native", "Suzuka"}
 	if !slices.Equal(got, want) {
 		t.Fatalf("DaemonKeyServices(custom) = %v, want %v", got, want)
 	}
 
-	got = DaemonKeyServices("com.yetone.alma")
-	want = []string{"com.yetone.alma", "com.yetone.alma.native", "Alma"}
+	got = DaemonKeyServices("com.midou.suzuka")
+	want = []string{"com.midou.suzuka", "com.midou.suzuka.native", "Suzuka"}
 	if !slices.Equal(got, want) {
 		t.Fatalf("DaemonKeyServices(dup) = %v, want %v", got, want)
 	}
@@ -55,21 +55,21 @@ func TestLoadDaemonKeyWithMockProvider(t *testing.T) {
 				t.Errorf("account = %q, want %q", account, DaemonKeyAccount)
 			}
 			probed = append(probed, service)
-			if service == "com.yetone.alma.test" {
+			if service == "com.midou.suzuka.test" {
 				return "  " + wantKey + "\n", nil
 			}
 			return "", ErrDaemonKeyNotFound
 		}
 		daemonKeyFallback = func(string) (string, error) { return "", ErrDaemonKeyNotFound }
 
-		got, src, err := LoadDaemonKey(context.Background(), "com.yetone.alma.test", "")
+		got, src, err := LoadDaemonKey(context.Background(), "com.midou.suzuka.test", "")
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
-		if got != wantKey || src != "com.yetone.alma.test" {
-			t.Fatalf("got (%q, %q), want (%q, com.yetone.alma.test)", got, src, wantKey)
+		if got != wantKey || src != "com.midou.suzuka.test" {
+			t.Fatalf("got (%q, %q), want (%q, com.midou.suzuka.test)", got, src, wantKey)
 		}
-		if !slices.Equal(probed, []string{"com.yetone.alma.test"}) {
+		if !slices.Equal(probed, []string{"com.midou.suzuka.test"}) {
 			t.Fatalf("probed = %v, want only explicit service", probed)
 		}
 	})
@@ -79,9 +79,9 @@ func TestLoadDaemonKeyWithMockProvider(t *testing.T) {
 		daemonKeyLookup = func(_ context.Context, service, _ string) (string, error) {
 			probed = append(probed, service)
 			switch service {
-			case "com.yetone.alma":
+			case "com.midou.suzuka":
 				return "not-32-bytes", nil
-			case "com.yetone.alma.native":
+			case "com.midou.suzuka.native":
 				return wantKey, nil
 			default:
 				return "", ErrDaemonKeyNotFound
@@ -93,10 +93,10 @@ func TestLoadDaemonKeyWithMockProvider(t *testing.T) {
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
-		if got != wantKey || src != "com.yetone.alma.native" {
-			t.Fatalf("got (%q, %q), want (%q, com.yetone.alma.native)", got, src, wantKey)
+		if got != wantKey || src != "com.midou.suzuka.native" {
+			t.Fatalf("got (%q, %q), want (%q, com.midou.suzuka.native)", got, src, wantKey)
 		}
-		if !slices.Equal(probed, []string{"com.yetone.alma", "com.yetone.alma.native"}) {
+		if !slices.Equal(probed, []string{"com.midou.suzuka", "com.midou.suzuka.native"}) {
 			t.Fatalf("probed = %v", probed)
 		}
 	})

@@ -2,7 +2,7 @@
 // electron/server.ts (/api/plan*, the `alma plan` CLI's backend) and of
 // the file engine behind them, electron/plan-weave.ts.
 //
-// A plan is files under <workspace>/.alma/plan/. While this group is on,
+// A plan is files under <workspace>/.suzuka/plan/. While this group is on,
 // the Go server is their only writer: Node's other user of the module
 // (references/providers.ts) only reads them. Each mutation broadcasts
 // plan_update on /ws/threads through Node's broadcastThreadSync (the

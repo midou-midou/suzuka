@@ -2,7 +2,7 @@ package board
 
 // project.go is project.ts and BoardService's "Boards in a project"
 // (docs/board.md): a board with ProjectDir lives in
-// <ProjectDir>/.alma/boards.json as well as in boards.json. The project
+// <ProjectDir>/.suzuka/boards.json as well as in boards.json. The project
 // file holds what a team shares through git, with sorted keys, boards and
 // cards sorted by id and two-space indents, the same bytes as Node writes;
 // what only this computer knows stays in boards.json.
@@ -23,7 +23,7 @@ import (
 const ProjectFileVersion = 1
 
 // ProjectFile is where a project keeps its boards, under its folder.
-func ProjectFile(dir string) string { return filepath.Join(dir, ".alma", "boards.json") }
+func ProjectFile(dir string) string { return filepath.Join(dir, ".suzuka", "boards.json") }
 
 // Workspace is a herdr workspace and the folder its code is in ("" for none).
 type Workspace struct{ ID, Label, Folder string }

@@ -308,9 +308,9 @@ func publicStatus(c config, live *jsonx.Object) (*jsonx.Object, bool) {
 	case !paired:
 		out.Set("pairingLink", nil)
 	case c.e2e:
-		out.Set("pairingLink", "alma://connect?u="+mcpclient.EncodeURIComponent(c.serverURL)+"&k="+mcpclient.EncodeURIComponent(c.connectCode)+"&e2e=1")
+		out.Set("pairingLink", "suzuka://connect?u="+mcpclient.EncodeURIComponent(c.serverURL)+"&k="+mcpclient.EncodeURIComponent(c.connectCode)+"&e2e=1")
 	default:
-		out.Set("pairingLink", "alma://connect?u="+mcpclient.EncodeURIComponent(c.serverURL+"/c/"+c.connectCode))
+		out.Set("pairingLink", "suzuka://connect?u="+mcpclient.EncodeURIComponent(c.serverURL+"/c/"+c.connectCode))
 	}
 	out.Set("hasToken", c.registrationKey != "")
 	out.Set("accountEmail", email)

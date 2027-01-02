@@ -21,10 +21,10 @@ import (
 // dormant, as an earlier run left it; this launch's scan has not run.
 func pm504Server(t *testing.T) *Server {
 	t.Helper()
-	t.Setenv("ALMA_USER_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_USER_DATA_DIR", t.TempDir())
 	s := &Server{Child: nodechild.New(nodechild.Config{Lazy: true}), Registry: router.New("")}
 	data, dir := t.TempDir(), filepath.Join(t.TempDir(), "plugins")
-	t.Setenv("ALMA_PLUGINS_DIR", dir)
+	t.Setenv("SUZUKA_PLUGINS_DIR", dir)
 	g46Plugin(t, dir, "auth", `"providers:manage"`)
 	db, err := store.Open(filepath.Join(data, "db.sqlite"))
 	if err != nil {

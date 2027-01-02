@@ -15,7 +15,7 @@ import (
 // turn's workspace's skills (its project skills first), even when a turn of
 // another workspace loaded the cache last.
 func TestG244NativeSkillsTurnWorkspace(t *testing.T) {
-	t.Setenv("ALMA_USER_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_USER_DATA_DIR", t.TempDir())
 	ctx := context.Background()
 	db := routetest.DB(t, crystalReadsSchema)
 	mustExec(t, db, `CREATE TABLE app_settings (id TEXT PRIMARY KEY, settings_data TEXT NOT NULL)`)
@@ -26,7 +26,7 @@ func TestG244NativeSkillsTurnWorkspace(t *testing.T) {
 		os.WriteFile(filepath.Join(dir, name, "SKILL.md"), []byte("---\nname: "+name+"\ndescription: d\n---\nbody\n"), 0o644)
 	}
 	skill(filepath.Join(home, ".agents", "skills"), "actionbook")
-	skill(filepath.Join(ws, ".alma", "skills"), "test-skill")
+	skill(filepath.Join(ws, ".suzuka", "skills"), "test-skill")
 	s := &Server{db: db}
 	s.Skills = &skills.Service{DB: s.DB, Bridge: g143Skills{bundled}, Home: func() (string, error) { return home, nil }}
 	names := func(l []*jsonx.Object) (out []string) {

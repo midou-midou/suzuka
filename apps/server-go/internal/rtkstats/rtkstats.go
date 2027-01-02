@@ -36,7 +36,7 @@ func Register(r *router.Registry) {
 }
 
 // dbPath is getRtkDbPath: the platform data dir from os.homedir(), not
-// ALMA_DATA_DIR.
+// SUZUKA_DATA_DIR.
 func dbPath() (string, bool) {
 	home, err := os.UserHomeDir()
 	if err != nil || home == "" {
@@ -45,19 +45,19 @@ func dbPath() (string, bool) {
 	var dir string
 	switch runtime.GOOS {
 	case "darwin":
-		dir = filepath.Join(home, "Library", "Application Support", "alma")
+		dir = filepath.Join(home, "Library", "Application Support", "SuzukaData")
 	case "windows":
 		a := os.Getenv("APPDATA")
 		if a == "" {
 			a = filepath.Join(home, "AppData", "Roaming")
 		}
-		dir = filepath.Join(a, "alma")
+		dir = filepath.Join(a, "suzuka")
 	default:
 		x := os.Getenv("XDG_DATA_HOME")
 		if x == "" {
 			x = filepath.Join(home, ".local", "share")
 		}
-		dir = filepath.Join(x, "alma")
+		dir = filepath.Join(x, "suzuka")
 	}
 	return filepath.Join(dir, "rtk-tracking.db"), true
 }

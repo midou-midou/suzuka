@@ -6,7 +6,7 @@ package compaction
 // hard facts) every summary starts with, completed by code from the
 // persisted active-work.md, the previous summary, the todo list and the
 // transcript; the resume hint the first generation after a compaction
-// reads; and the per-thread files under ~/.config/alma/threads/<id>.
+// reads; and the per-thread files under ~/.config/suzuka/threads/<id>.
 // testdata/active_work_vectors.json (written by electron/active-work.test.ts)
 // pins Go to Node.
 //
@@ -790,7 +790,7 @@ func ResumeHint(block, latestObjective string) string {
 }
 
 // ---------------------------------------------------------------------------
-// Persistence: ~/.config/alma/threads/<id>/{active-work.md,todos.json}
+// Persistence: ~/.config/suzuka/threads/<id>/{active-work.md,todos.json}
 // ---------------------------------------------------------------------------
 
 const (
@@ -798,7 +798,7 @@ const (
 	TodosFile      = "todos.json"
 )
 
-// ThreadsRoot is the parent of every threadStateDir: ~/.config/alma/threads,
+// ThreadsRoot is the parent of every threadStateDir: ~/.config/suzuka/threads,
 // beside the compaction archive root Node hands Go ("" when none is).
 func ThreadsRoot(archiveRoot string) string {
 	if archiveRoot == "" {
@@ -814,7 +814,7 @@ func ThreadsRootOfHome(home string) string {
 	if home == "" {
 		return ""
 	}
-	return filepath.Join(home, ".config", "alma", "threads")
+	return filepath.Join(home, ".config", "suzuka", "threads")
 }
 
 // ThreadStateDir is threadStateDir under root ("" when either is "").

@@ -26,7 +26,7 @@ CREATE TABLE usage_records (id TEXT PRIMARY KEY, message_id TEXT NOT NULL, threa
 `
 
 func TestG160LegionGoRegister(t *testing.T) {
-	t.Setenv("ALMA_USER_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_USER_DATA_DIR", t.TempDir())
 	data := t.TempDir()
 	// No Go leads: Node keeps legion.
 	off := &Server{cfg: Config{DataDir: data}, herdrRT: &herdr.Runtime{}, herdrSvc: &herdr.Service{DataDir: data}}
@@ -62,7 +62,7 @@ func TestG160LegionGoRegister(t *testing.T) {
 	if env := strings.Join(s.herdrGoNodeEnv(), " "); !strings.Contains(env, "ALMA_GO_LEGION=1") || !strings.Contains(env, "ALMA_GO_LEADS=1") {
 		t.Fatal(env)
 	}
-	if want := filepath.Join(os.Getenv("ALMA_USER_DATA_DIR"), "legion"); !strings.HasPrefix(s.legionFile(), want) {
+	if want := filepath.Join(os.Getenv("SUZUKA_USER_DATA_DIR"), "legion"); !strings.HasPrefix(s.legionFile(), want) {
 		t.Fatal("store outside", want)
 	}
 }

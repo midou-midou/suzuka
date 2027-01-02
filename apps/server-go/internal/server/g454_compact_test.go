@@ -17,7 +17,7 @@ import (
 // does not parse, a missing or disabled provider; a plugin summary
 // provider, and a type Go does not build, stay Node's.
 func TestG454CompactChecks(t *testing.T) {
-	t.Setenv("ALMA_USER_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_USER_DATA_DIR", t.TempDir())
 	dir := t.TempDir()
 	path := filepath.Join(dir, "chat_threads.db")
 	ctx := context.Background()

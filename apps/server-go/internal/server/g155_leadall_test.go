@@ -17,7 +17,7 @@ import (
 // G155: GET /api/lead/all with nothing leading, while Node is idle.
 func TestG155LeadAllIdle(t *testing.T) {
 	user := t.TempDir()
-	t.Setenv("ALMA_USER_DATA_DIR", user)
+	t.Setenv("SUZUKA_USER_DATA_DIR", user)
 	t.Setenv("ALMA_NODE_GEN_LAZY_LEADS", "")
 	s := &Server{Child: nodechild.New(nodechild.Config{Lazy: true})}
 	reg := router.New("")

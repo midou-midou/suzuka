@@ -17,11 +17,10 @@ func TestG463CannotPage(t *testing.T) {
 	if err := os.MkdirAll(plugins, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("ALMA_USER_DATA_DIR", t.TempDir())
-	t.Setenv("ALMA_PLUGINS_DIR", plugins)
-	web := t.TempDir()
+	t.Setenv("SUZUKA_USER_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_PLUGINS_DIR", plugins)
 	s := &Server{Child: nodechild.New(nodechild.Config{Lazy: true}),
-		nodeEnv: []string{"ALMA_VERSION=0.0.1", "ALMA_WEB_DIR=" + web}}
+		nodeEnv: []string{"ALMA_VERSION=0.0.1"}}
 	serve := func(method, target string) (*httptest.ResponseRecorder, bool) {
 		w := httptest.NewRecorder()
 		return w, s.nodeUnknownRoute(w, httptest.NewRequest(method, target, nil))
@@ -75,21 +74,6 @@ func TestG463CannotPage(t *testing.T) {
 	if s.nodeUnknownRoute(httptest.NewRecorder(), r) {
 		t.Fatal("a body answered")
 	}
-	// The headless web UI takes every other path.
-	if err := os.WriteFile(filepath.Join(web, "index.html"), []byte("<p>"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	if _, ok := serve("GET", "/favicon.ico"); ok {
-		t.Fatal("web UI: Node's")
-	}
-	if _, ok := serve("GET", "/api/nothing-here"); !ok {
-		t.Fatal("web UI: /api still Go's")
-	}
-	s.nodeEnv = []string{"ALMA_VERSION=0.0.1", "ALMA_WEB_DIR=web"}
-	if _, ok := serve("GET", "/favicon.ico"); ok {
-		t.Fatal("relative web dir: Node's")
-	}
-	s.nodeEnv = []string{"ALMA_VERSION=0.0.1", "ALMA_WEB_DIR=" + t.TempDir()}
 	t.Setenv("ALMA_NODE_GEN_LAZY_UNKNOWNROUTE", "1")
 	if _, ok := serve("GET", "/favicon.ico"); ok {
 		t.Fatal("kill switch")

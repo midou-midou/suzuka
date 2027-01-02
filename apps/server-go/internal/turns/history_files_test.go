@@ -48,7 +48,7 @@ func TestG247HistoryFilesInGo(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	const base = "http://localhost:23001/api/gallery/cache/"
+	const base = "http://localhost:23015/api/gallery/cache/"
 	messages := func(pic string) string {
 		return `[{"id":"u","role":"user","parts":[{"type":"text","text":"look"},` +
 			`{"type":"file","mediaType":"image/jpeg","filename":"pic.jpg","url":"` + base + pic + `"},` +
@@ -157,13 +157,13 @@ func TestG247Helpers(t *testing.T) {
 		}
 	}
 	for u, want := range map[string]string{
-		"http://localhost:23001/api/gallery/cache/upload-1.png": "upload-1.png",
+		"http://localhost:23015/api/gallery/cache/upload-1.png": "upload-1.png",
 		"http://127.0.0.1:23002/api/gallery/cache/inline-x":     "inline-x",
-		"http://localhost:23001/api/gallery/cache/..":           "",
-		"http://localhost:23001/api/gallery/cache/a%2Fb":        "",
-		"https://localhost:23001/api/gallery/cache/x":           "",
+		"http://localhost:23015/api/gallery/cache/..":           "",
+		"http://localhost:23015/api/gallery/cache/a%2Fb":        "",
+		"https://localhost:23015/api/gallery/cache/x":           "",
 		"http://example.invalid/api/gallery/cache/x":            "",
-		"http://localhost:23001/api/gallery/cache/x?y=1":        "",
+		"http://localhost:23015/api/gallery/cache/x?y=1":        "",
 	} {
 		if got := HistoryGalleryName(u); got != want {
 			t.Errorf("name %q = %q, want %q", u, got, want)

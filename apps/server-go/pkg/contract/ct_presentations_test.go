@@ -34,7 +34,7 @@ func mcDeckSpec(id, title, outputPath, updatedAt string) map[string]any {
 
 func mcWriteDeck(t *testing.T, root string, spec map[string]any) {
 	t.Helper()
-	dir := filepath.Join(root, ".alma", "presentations", str(spec["id"]))
+	dir := filepath.Join(root, ".suzuka", "presentations", str(spec["id"]))
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -101,7 +101,7 @@ func TestPresentationsModel(t *testing.T) {
 	}
 	want := obj{"presentation": obj{
 		"id": deckID, "revision": float64(3), "title": "Deck", "layout": "wide",
-		"statePath": filepath.Join(".alma", "presentations", deckID, "presentation.json"),
+		"statePath": filepath.Join(".suzuka", "presentations", deckID, "presentation.json"),
 		"slides": arr{obj{"id": "string", "index": "number", "elements": arr{obj{
 			"id": "string", "type": "string", "label": "string", "x": "number", "y": "number", "w": "number", "h": "number", "zIndex": "number",
 		}}}},

@@ -1,6 +1,6 @@
 // Package pluginspath is the Go port of GET /api/plugins-path
 // (getPluginsPath in electron/server.ts): pluginManager's global plugins
-// directory, ALMA_PLUGINS_DIR or ~/.config/alma/plugins. Node does not
+// directory, SUZUKA_PLUGINS_DIR or ~/.config/suzuka/plugins. Node does not
 // create it here, so neither does Go.
 package pluginspath
 
@@ -24,13 +24,13 @@ func Register(r *router.Registry) {
 
 // Dir is pluginManager's globalPluginsPath (ok=false: no home directory).
 func Dir() (string, bool) {
-	p := os.Getenv("ALMA_PLUGINS_DIR")
+	p := os.Getenv("SUZUKA_PLUGINS_DIR")
 	if p == "" {
 		home, err := os.UserHomeDir()
 		if err != nil || home == "" {
 			return "", false
 		}
-		p = filepath.Join(home, ".config", "alma", "plugins")
+		p = filepath.Join(home, ".config", "suzuka", "plugins")
 	}
 	return p, true
 }

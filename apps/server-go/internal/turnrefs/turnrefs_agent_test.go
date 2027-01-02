@@ -20,10 +20,10 @@ func TestResolveAgentCards(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(proj, ".git"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.MkdirAll(filepath.Join(proj, ".alma", "agents"), 0o755); err != nil {
+	if err := os.MkdirAll(filepath.Join(proj, ".suzuka", "agents"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	agentPath := filepath.Join(proj, ".alma", "agents", "auditor.md")
+	agentPath := filepath.Join(proj, ".suzuka", "agents", "auditor.md")
 	if err := os.WriteFile(agentPath, []byte("---\nname: sec-auditor\ndescription: Audits auth\n---\nCheck every token.\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}

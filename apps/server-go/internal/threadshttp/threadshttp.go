@@ -215,6 +215,9 @@ type Service struct {
 	// agent opened by the Go ACP host and the slash commands it gave (a
 	// JSON array); ok false leaves the request to Node.
 	ACPCommands func(ctx context.Context, db *sql.DB, threadID, providerID string, provider *jsonx.Object) (cmds any, ok bool)
+	// ProviderACPCommands answers GET /api/providers/:providerId/acp-commands
+	// without binding to a thread (for new chats / drafts).
+	ProviderACPCommands func(ctx context.Context, db *sql.DB, providerID, workspacePath string, provider *jsonx.Object) (cmds any, ok bool)
 
 	sent sentLists // the last chat lists sent to clients that take a difference
 }

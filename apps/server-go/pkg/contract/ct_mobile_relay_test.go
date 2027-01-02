@@ -70,7 +70,7 @@ func TestCtMobileRelay(t *testing.T) {
 	assertShape(t, "enable", e, mobileRelayStatusShape)
 	connect := str(e["connectUrl"])
 	if e["enabled"] != true || e["serverUrl"] != ctRelayURL || e["e2eEncryption"] != false || e["hasToken"] != false ||
-		!strings.HasPrefix(connect, ctRelayURL+"/c/") || e["pairingLink"] != "alma://connect?u="+url.QueryEscape(connect) {
+		!strings.HasPrefix(connect, ctRelayURL+"/c/") || e["pairingLink"] != "suzuka://connect?u="+url.QueryEscape(connect) {
 		t.Fatalf("enable: %v", e)
 	}
 	if strings.Contains(str(e["serverUrl"]), "alma.now") {
@@ -89,7 +89,7 @@ func TestCtMobileRelay(t *testing.T) {
 	e = c.post("/api/mobile-relay/e2e", map[string]any{"enabled": true}).Want(200).Obj()
 	// In E2E mode the code never appears in a URL the relay sees.
 	if e["e2eEncryption"] != true || e["connectUrl"] != nil ||
-		e["pairingLink"] != "alma://connect?u="+url.QueryEscape(ctRelayURL)+"&k="+url.QueryEscape(code)+"&e2e=1" {
+		e["pairingLink"] != "suzuka://connect?u="+url.QueryEscape(ctRelayURL)+"&k="+url.QueryEscape(code)+"&e2e=1" {
 		t.Fatalf("e2e on: %v", e)
 	}
 	e = c.post("/api/mobile-relay/e2e", map[string]any{"enabled": false}).Want(200).Obj()

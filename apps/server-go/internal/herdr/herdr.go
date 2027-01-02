@@ -136,41 +136,20 @@ type Service struct {
 }
 
 // Register adds the group's Go routes.
+// UI-only herdr routes (setup wizard, pins, later, mutes, commands, dirs,
+// file/image browser, PRs, landed, step-summaries, open-url) are removed;
+// multi-agent orchestration routes (rpc, launch, groups, sysinfo, chat,
+// subagent, b88, runtime) remain active.
 func (s *Service) Register(r *router.Registry) {
-	r.Handle(http.MethodGet, "/api/herdr/image/:name", Group, false, s.image)
-	r.Handle(http.MethodGet, "/api/herdr/file", Group, false, s.file)
 	r.Handle(http.MethodPost, "/api/herdr/upload", Group, true, s.upload)
-	r.Handle(http.MethodGet, "/api/herdr/dirs", Group, false, s.listDirs)
-	r.Handle(http.MethodPost, "/api/herdr/dirs", Group, true, s.makeDir)
 	r.Handle(http.MethodPost, "/api/herdr/put", Group, true, s.put) // G23: no herdr, Node idle (g23put.go)
-	if s.StepSummaries != nil {
-		r.Handle(http.MethodPost, "/api/herdr/step-summaries", Group, true, s.stepSummariesRoute)
-	}
 	if s.RPC != nil {
 		r.Handle(http.MethodPost, "/api/herdr/rpc", Group, true, s.rpc)
 		r.Handle(http.MethodPost, "/api/herdr/launch", Group, true, s.launchRoute)
 	}
-	if s.MutesChanged != nil {
-		r.Handle(http.MethodGet, "/api/herdr/mutes", Group, false, s.getMutes)
-		r.Handle(http.MethodPut, "/api/herdr/mutes", Group, true, s.putMutes)
-	}
-	if s.PinsChanged != nil {
-		r.Handle(http.MethodGet, "/api/herdr/pins", Group, false, s.getPins)
-		r.Handle(http.MethodPut, "/api/herdr/pins", Group, true, s.putPins)
-	}
 	if s.GroupsChanged != nil {
 		r.Handle(http.MethodGet, "/api/herdr/groups", Group, false, s.getGroups)
 		r.Handle(http.MethodPut, "/api/herdr/groups", Group, true, s.putGroups)
-	}
-	if s.LaterChanged != nil {
-		r.Handle(http.MethodGet, "/api/herdr/later", Group, false, s.getLater)
-		r.Handle(http.MethodPut, "/api/herdr/later", Group, true, s.putLater)
-	}
-	if s.PaneCwd != nil {
-		r.Handle(http.MethodGet, "/api/herdr/commands", Group, false, s.commands)
-		r.Handle(http.MethodGet, "/api/herdr/files", Group, false, s.paneFiles)
-		r.Handle(http.MethodGet, "/api/herdr/files/content", Group, false, s.paneFileContent)
-		r.Handle(http.MethodGet, "/api/herdr/files/binary", Group, false, s.paneFileBinary)
 	}
 	if s.SysInfo != nil {
 		r.Handle(http.MethodGet, "/api/herdr/sysinfo", Group, false, s.sysInfo)
@@ -184,9 +163,6 @@ func (s *Service) Register(r *router.Registry) {
 	}
 	if s.Hub != nil {
 		s.registerB88(r)
-		s.registerB100(r)
-		s.registerPRs(r) // ALMA_NODE_HERDR_PRS=1 keeps them in Node
-		s.registerLanded(r)
 		if s.Runtime != nil {
 			s.registerRuntime(r)
 		}
@@ -279,7 +255,7 @@ func (s *Service) image(w http.ResponseWriter, r *http.Request, _ []byte, _ bool
 		end(w, http.StatusNotFound)
 		return nil
 	}
-	// The data folder may be below a dot folder (~/.local/share/alma), so the
+	// The data folder may be below a dot folder (~/.local/share/suzuka), so the
 	// path isn't checked for one: the name is, above.
 	if err != nil || !st.Mode().IsRegular() {
 		return httpx.ErrDefer

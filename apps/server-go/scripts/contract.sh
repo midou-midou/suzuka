@@ -27,7 +27,7 @@
 #                 default; unset here means 0, eager);
 #                 with ALMA_CT_LAZY_FRESH=1, TestCtG19LazyNoNode (run alone,
 #                 on the fresh server) checks that it stays down
-#   CT_CACHE      build cache (default ~/.cache/alma-ct), see below
+#   CT_CACHE      build cache (default ~/.cache/suzuka-ct), see below
 #   E2E_REBUILD=1 rebuild bin/server.mjs even when the sources look unchanged
 #
 # Build cache. A remote runner copies only git's files into ~/runs/<name>-<hash> and
@@ -56,7 +56,7 @@ esac
 # one zone everywhere, and one without DST.
 export TZ=Asia/Shanghai
 
-cache=${CT_CACHE:-$HOME/.cache/alma-ct}
+cache=${CT_CACHE:-$HOME/.cache/suzuka-ct}
 tree=$cache/tree
 mkdir -p "$cache"
 # Lock: a stale lock (its pid gone) is taken over.
@@ -134,22 +134,22 @@ t1=$(date +%s)
 
 sandbox=$(mktemp -d)
 # ptc-stats.json (electron/tools/ptcStats.ts) lives in the platform data dir
-# under HOME, not ALMA_DATA_DIR. Seed one before boot, so both servers read
+# under HOME, not SUZUKA_DATA_DIR. Seed one before boot, so both servers read
 # the same file (Node caches it on first load): TestCtPTCStatsSeeded.
 ptcdir=
 case $(uname) in
-Darwin) ptcdir="$sandbox/Library/Application Support/alma" ;;
-Linux) [ -z "${XDG_DATA_HOME:-}" ] && ptcdir="$sandbox/.local/share/alma" ;;
+Darwin) ptcdir="$sandbox/Library/Application Support/SuzukaData" ;;
+Linux) [ -z "${XDG_DATA_HOME:-}" ] && ptcdir="$sandbox/.local/share/suzuka" ;;
 esac
 if [ -n "$ptcdir" ]; then
 	mkdir -p "$ptcdir"
 	printf '%s' '{"totalRuns":3,"totalToolCalls":7,"totalResultTokens":900,"totalStdoutTokens":100,"totalSavedTokens":800,"daily":{"2026-01-02":{"date":"2026-01-02","runs":1,"toolCalls":2,"savedTokens":300},"2026-01-03":{"date":"2026-01-03","runs":2,"toolCalls":5,"savedTokens":500}},"updatedAt":"2026-01-03T00:00:00.000Z","legacy":true}' >"$ptcdir/ptc-stats.json"
 fi
-# B35: taskManager loads ~/.config/alma/tasks/tasks.json once, at module
+# B35: taskManager loads ~/.config/suzuka/tasks/tasks.json once, at module
 # init, and marks running/created tasks completed; the JSONL logs sit next to
 # it. Seed both before boot for TestCtAgentsB35 (ids ct-agent-*). No task has
 # a parent thread, so nothing is auto-resumed.
-taskdir="$sandbox/.config/alma/tasks"
+taskdir="$sandbox/.config/suzuka/tasks"
 mkdir -p "$taskdir/logs"
 long=$(printf '%2100s' '' | tr ' ' b)
 a999=$(printf '%999s' '' | tr ' ' a)
@@ -183,15 +183,15 @@ printf '%s\n%s\n' '{"role":"user","content":"fine"}' '{broken' >"$taskdir/logs/c
 # G22: CT_G22_SCHED=1 seeds a cron job and the heartbeat on before boot,
 # for TestCtG22Sched (run alone: no other test expects them).
 if [ "${CT_G22_SCHED:-}" = 1 ]; then
-	mkdir -p "$sandbox/.config/alma/cron" "$sandbox/data"
-	printf '%s' '[{"id":"ct-g22-sched","name":"ct g22 sched","scheduleType":"every","schedule":"12h","executionMode":"main","payload":{"agentTurn":"x"},"enabled":true,"createdAt":"2026-01-01T00:00:00.000Z","updatedAt":"2026-01-01T00:00:00.000Z","lastRunAt":null,"lastRunResult":null,"runCount":0}]' >"$sandbox/.config/alma/cron/jobs.json"
+	mkdir -p "$sandbox/.config/suzuka/cron" "$sandbox/data"
+	printf '%s' '[{"id":"ct-g22-sched","name":"ct g22 sched","scheduleType":"every","schedule":"12h","executionMode":"main","payload":{"agentTurn":"x"},"enabled":true,"createdAt":"2026-01-01T00:00:00.000Z","updatedAt":"2026-01-01T00:00:00.000Z","lastRunAt":null,"lastRunResult":null,"runCount":0}]' >"$sandbox/.config/suzuka/cron/jobs.json"
 	sqlite3 "$sandbox/data/chat_threads.db" "CREATE TABLE IF NOT EXISTS app_settings (id TEXT PRIMARY KEY DEFAULT 'default', settings_data TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL); INSERT INTO app_settings VALUES ('default', '{\"heartbeat\":{\"enabled\":true,\"intervalMinutes\":2}}', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z');"
 fi
 # G23: CT_G23_PLUGINS=1 seeds a disabled plugin before boot (its row, with an installUrl, and
 # a denied record of one of its two permissions; loadPlugins grants the
 # other), for TestCtPluginsDisabledIdleG23 (run alone).
 if [ "${CT_G23_PLUGINS:-}" = 1 ]; then
-	pd="$sandbox/.config/alma/plugins/ct-g23-off"
+	pd="$sandbox/.config/suzuka/plugins/ct-g23-off"
 	mkdir -p "$pd" "$sandbox/data"
 	printf '%s' '{"id":"ct-g23-off","name":"CT G23 Off","version":"1.2.3","description":"disabled at boot","author":{"name":"CT"},"main":"main.js","engines":{"alma":">=0.1.0"},"type":"tool","permissions":["settings:read","network:fetch"]}' >"$pd/manifest.json"
 	printf '%s' 'module.exports = { activate() {} };' >"$pd/main.js"
@@ -205,13 +205,6 @@ fi
 # from $sandbox/g24, so no swiftc, screen or input device is touched); the
 # display shots from contract/fakecu (ALMA_TEST_FAKECU_FRAMES: the frame the
 # test writes); the embedder's fake model, passes every 400 ms.
-if [ "${CT_G24_RECORDER:-}" = 1 ]; then
-	mkdir -p "$sandbox/data" "$sandbox/cu" "$sandbox/g24/frames"
-	(cd "$root/server-go" && go build -o "$sandbox/cu/fakecu" ./contract/fakecu && go run ./contract/g24seed "$sandbox/.alma/cache/activity-recorder" "$sandbox/g24") || exit 1
-	sqlite3 "$sandbox/data/chat_threads.db" "CREATE TABLE IF NOT EXISTS app_settings (id TEXT PRIMARY KEY DEFAULT 'default', settings_data TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL); INSERT INTO app_settings VALUES ('default', '{\"activityRecorder\":{\"enabled\":true,\"outputDir\":\"$sandbox/g24/records\",\"snapshotDebounceMs\":250,\"heartbeatIntervalMs\":3600000,\"idleThresholdMs\":3600000,\"visualCheckIntervalMs\":0,\"ocrEveryN\":1,\"browserPollIntervalMs\":0,\"sensitiveApps\":[\"com.1password.1password\",\"org.bitwarden.desktop\",\"com.ct.vault\"]}}', '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z');"
-	export ALMA_NATIVE_BUNDLE=1 ALMA_TEST_FAKECU_FRAMES=$sandbox/g24/frames ALMA_TEST_LOCAL_EMBEDDING=fake ALMA_TEST_ACTIVITY_EMBED_INTERVAL_MS=400
-	export ALMA_CT_G24=$sandbox/g24
-fi
 # The terminals run a fixed shell that reads no rc file of the machine's user.
 port=${CT_PORT:-23671}
 authport=${CT_AUTH_PORT:-$((port + 1))}
@@ -304,7 +297,7 @@ export ALMA_GO_LAZY_NODE=${ALMA_GO_LAZY_NODE:-0}
 g23bpre() {
 	pp=$((${CT_PORT:-23671} + 5))
 	mkdir -p "$sandbox/data"
-	HOME=$sandbox SHELL=/bin/sh ALMA_DATA_DIR=$sandbox/data ALMA_PORT=$pp ALMA_GO_LAZY_NODE=1 ALMA_NODE_SERVER=$tree/bin/server.mjs \
+	HOME=$sandbox SHELL=/bin/sh SUZUKA_DATA_DIR=$sandbox/data SUZUKA_PORT=$pp ALMA_GO_LAZY_NODE=1 ALMA_NODE_SERVER=$tree/bin/server.mjs \
 		"$cache/alma-server" >"$sandbox/preboot.log" 2>&1 &
 	ppid=$!
 	i=0
@@ -369,8 +362,8 @@ secrets)
 	sqlite3 "$sandbox/data/chat_threads.db" "CREATE TABLE IF NOT EXISTS secrets (name TEXT PRIMARY KEY, encrypted_value TEXT NOT NULL, note TEXT, env INTEGER NOT NULL DEFAULT 1, created_at TEXT NOT NULL, updated_at TEXT NOT NULL); INSERT INTO secrets VALUES ('CT_G23', 'plain:Y3Q=', NULL, 1, '2026-01-01T00:00:00.000Z', '2026-01-01T00:00:00.000Z');"
 	;;
 hooks)
-	mkdir -p "$sandbox/.config/alma"
-	printf '%s' '{"hooks":{"app.ready":[{"hooks":[{"type":"command","command":"true"}]}]}}' >"$sandbox/.config/alma/hooks.json"
+	mkdir -p "$sandbox/.config/suzuka"
+	printf '%s' '{"hooks":{"app.ready":[{"hooks":[{"type":"command","command":"true"}]}]}}' >"$sandbox/.config/suzuka/hooks.json"
 	;;
 image)
 	mkdir -p "$sandbox/data"
@@ -414,8 +407,8 @@ fi
 # runs), one matching "" and one that does not. Each run command appends
 # to $HOME/ct-g52.log; the first saves its stdin.
 if [ "${CT_G52_APPREADY:-}" = 1 ]; then
-	mkdir -p "$sandbox/.config/alma"
-	cat >"$sandbox/.config/alma/hooks.json" <<'G52EOF'
+	mkdir -p "$sandbox/.config/suzuka"
+	cat >"$sandbox/.config/suzuka/hooks.json" <<'G52EOF'
 {"hooks":{"app.ready":[
  {"hooks":[
   {"type":"command","command":"cat >\"$HOME/ct-g52.in\"; echo \"a $ALMA_HOOK\" >>\"$HOME/ct-g52.log\""},
@@ -430,13 +423,13 @@ fi
 approval=${CT_TOOL_APPROVAL:-auto}
 case $mode in
 node)
-	HOME=$sandbox SHELL=/bin/sh ALMA_DATA_DIR=$sandbox/data ALMA_PORT=$port ALMA_TOOL_APPROVAL=$approval ALMA_TEST_AZURE_HTTP=1 \
+	HOME=$sandbox SHELL=/bin/sh SUZUKA_DATA_DIR=$sandbox/data SUZUKA_PORT=$port ALMA_TOOL_APPROVAL=$approval ALMA_TEST_AZURE_HTTP=1 \
 		ALMA_CT_FINISH_HOLD_MS=1500 node bin/server.mjs >"$sandbox/server.log" 2>&1 &
 	;;
 go | go-proxy)
 	routes=${ALMA_GO_ROUTES:-all}
 	[ "$mode" = go-proxy ] && routes=off
-	HOME=$sandbox SHELL=/bin/sh ALMA_DATA_DIR=$sandbox/data ALMA_PORT=$port ALMA_TOOL_APPROVAL=$approval ALMA_TEST_AZURE_HTTP=1 \
+	HOME=$sandbox SHELL=/bin/sh SUZUKA_DATA_DIR=$sandbox/data SUZUKA_PORT=$port ALMA_TOOL_APPROVAL=$approval ALMA_TEST_AZURE_HTTP=1 \
 		ALMA_NODE_SERVER=$tree/bin/server.mjs ALMA_GO_ROUTES=$routes ALMA_CT_ROW_HOLD_MS=1500 ALMA_CT_FINISH_HOLD_MS=1500 ALMA_CT_SHADOW_READS=1 \
 		"$cache/alma-server" >"$sandbox/server.log" 2>&1 &
 	;;

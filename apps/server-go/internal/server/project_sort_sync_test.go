@@ -38,6 +38,12 @@ func TestProjectSortUIChanged(t *testing.T) {
 		!projectSortUIChanged(parse(`{"ui":{}}`), parse(`{"ui":{"notifyLeadChildNeedsYou":false}}`)) {
 		t.Fatal("a Lead child notification setting change should trigger settings_changed")
 	}
+	if !projectSortUIChanged(parse(`{"ui":{}}`), parse(`{"ui":{"quotaPins":["claude:abc"]}}`)) {
+		t.Fatal("quotaPins change should trigger settings_changed")
+	}
+	if projectSortUIChanged(parse(`{"ui":{"quotaPins":["claude:abc"]}}`), parse(`{"ui":{"quotaPins":["claude:abc"]}}`)) {
+		t.Fatal("unchanged quotaPins should not trigger settings_changed")
+	}
 	if projectSortUIChanged(parse(`{"ui":{"projectThreadSort":"recent"}}`), parse(`{"ui":{"projectThreadSort":"recent"}}`)) {
 		t.Fatal("unchanged projectThreadSort should not trigger settings_changed")
 	}

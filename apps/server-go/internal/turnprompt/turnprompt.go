@@ -317,7 +317,7 @@ func Assemble(f *Facts) Prompt {
 	threadNote := f.Mood.ParentThreadPrompt
 	if f.WorkspacePath != "" {
 		threadNote = "\n\nTHREAD ID - Your current thread ID is: " + f.ThreadID +
-			". Use this when creating thread-specific files (e.g., .alma/todos-" + f.ThreadID + ".md)." + threadNote
+			". Use this when creating thread-specific files (e.g., .suzuka/todos-" + f.ThreadID + ".md)." + threadNote
 	}
 	moodText := f.Mood.EmotionPrompt + f.Mood.FatiguePrompt + p.SelfiePrompt
 	if plain || f.ACP {
@@ -341,9 +341,6 @@ func Assemble(f *Facts) Prompt {
 	}
 	if f.InfographicEnabled && !f.Headless {
 		sp.WriteString("\n" + infographicText)
-	}
-	if !f.Headless {
-		sp.WriteString("\n" + liveCodingText)
 	}
 	sp.WriteString("\n" + contextRecallText)
 	sp.WriteString(readOnlyText)

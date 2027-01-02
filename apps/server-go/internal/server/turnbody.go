@@ -60,16 +60,16 @@ func (e *enteredSends) note(threadID string, frame []byte, entered bool) {
 	}
 	var f struct {
 		Data struct {
-			Model      string          `json:"model"`
-			Effort     json.RawMessage `json:"reasoningEffort"`
-			Tools      json.RawMessage `json:"tools"`
-			EnabledMCP json.RawMessage `json:"enabledMCPServerIds"`
-			User       json.RawMessage `json:"userMessage"`
-			Source     json.RawMessage `json:"source"`
-			UserMeta   json.RawMessage `json:"userMessageMetadata"`
-			RetryOf    json.RawMessage `json:"retryOfMessageId"`
-			Replace    json.RawMessage `json:"replaceMessageId"`
-			Regenerate json.RawMessage `json:"regenerate"`
+			Model        string          `json:"model"`
+			Effort       json.RawMessage `json:"reasoningEffort"`
+			Tools        json.RawMessage `json:"tools"`
+			EnabledMCP   json.RawMessage `json:"enabledMCPServerIds"`
+			User         json.RawMessage `json:"userMessage"`
+			Source       json.RawMessage `json:"source"`
+			UserMeta     json.RawMessage `json:"userMessageMetadata"`
+			RetryOf      json.RawMessage `json:"retryOfMessageId"`
+			Replace      json.RawMessage `json:"replaceMessageId"`
+			Regenerate   json.RawMessage `json:"regenerate"`
 			Ephemeral    json.RawMessage `json:"ephemeralContext"`
 			FastMode     json.RawMessage `json:"fastMode"`
 			BotID        json.RawMessage `json:"botId"`
@@ -349,7 +349,7 @@ func (s *Server) buildPromptBodies(ctx context.Context, db *sql.DB, threadID, pr
 // switch and Go's ephemeral context. why != "": the ephemeral context is not Go's to read.
 func (s *Server) driveBorrowed(ctx context.Context, db *sql.DB, threadID string, e turnprep.EnteredSend, bi *turnprep.BodyInputs) string {
 	bi.NowMs = time.Now().UnixMilli()
-	bi.Activity = !bi.Isolated && activityRecorderOn(ctx, db)
+	bi.Activity = false
 	eph, why := s.goEphemeral(ctx, db, threadID, e.HasText, e.Source(), e.Ephemeral)
 	if why != "" {
 		return "ephemeral context: " + why

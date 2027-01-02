@@ -16,10 +16,10 @@ func TestG464RowMethod(t *testing.T) {
 	if err := os.MkdirAll(plugins, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	t.Setenv("ALMA_USER_DATA_DIR", t.TempDir())
-	t.Setenv("ALMA_PLUGINS_DIR", plugins)
+	t.Setenv("SUZUKA_USER_DATA_DIR", t.TempDir())
+	t.Setenv("SUZUKA_PLUGINS_DIR", plugins)
 	s := &Server{Child: nodechild.New(nodechild.Config{Lazy: true}),
-		nodeEnv: []string{"ALMA_VERSION=0.0.1", "ALMA_WEB_DIR=" + t.TempDir()}}
+		nodeEnv: []string{"ALMA_VERSION=0.0.1"}}
 	serve := func(method, target string) (*httptest.ResponseRecorder, bool) {
 		w := httptest.NewRecorder()
 		return w, s.nodeUnknownRoute(w, httptest.NewRequest(method, target, nil))

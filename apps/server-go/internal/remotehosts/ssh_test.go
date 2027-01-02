@@ -47,7 +47,7 @@ func TestB57SSH(t *testing.T) {
 	logf := filepath.Join(dir, "log")
 	t.Setenv("ALMA_SSH_BIN", bin)
 	t.Setenv("FAKE_SSH_LOG", logf)
-	t.Setenv("ALMA_USER_DATA_DIR", filepath.Join(dir, "ud"))
+	t.Setenv("SUZUKA_USER_DATA_DIR", filepath.Join(dir, "ud"))
 	home := filepath.Join(dir, "home")
 	os.MkdirAll(filepath.Join(home, "proj", "sub dir"), 0o755)
 	os.WriteFile(filepath.Join(home, "proj", "a.txt"), nil, 0o644)
@@ -214,7 +214,7 @@ func TestSSHTimeoutPhases(t *testing.T) {
 	t.Setenv("ALMA_SSH_BIN", bin)
 	t.Setenv("FAKE_SSH_LOG", logf)
 	t.Setenv("FAKE_SSH_MASTER", master)
-	t.Setenv("ALMA_USER_DATA_DIR", filepath.Join(dir, "ud"))
+	t.Setenv("SUZUKA_USER_DATA_DIR", filepath.Join(dir, "ud"))
 	defer func(g time.Duration) { signInGrace = g }(signInGrace)
 	signInGrace = 1500 * time.Millisecond
 	const timeout = 300 * time.Millisecond

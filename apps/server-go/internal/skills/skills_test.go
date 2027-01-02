@@ -93,7 +93,7 @@ func write(t *testing.T, root, dir, content string) string {
 	return p
 }
 
-func (e *env) personal() string { return filepath.Join(e.home, ".config", "alma", "skills") }
+func (e *env) personal() string { return filepath.Join(e.home, ".config", "suzuka", "skills") }
 
 func names(t *testing.T, v any) []string {
 	t.Helper()
@@ -200,8 +200,8 @@ func TestMergePriority(t *testing.T) {
 	os.WriteFile(filepath.Join(e.home, ".claude", "plugins", "installed_plugins.json"), []byte(`{"plugins":{"p@m":[{"installPath":`+string(jsonx.Marshal(plug))+`}]}}`), 0o644)
 	ws := filepath.Join(e.home, "proj")
 	write(t, filepath.Join(ws, ".claude", "skills"), "pj", md("pj", "from claude", "", "c"))
-	almaPJ := write(t, filepath.Join(ws, ".alma", "skills"), "pj", md("pj", "from alma", "", "a"))
-	write(t, filepath.Join(ws, ".alma", "skills"), "herdr", md("herdr", "project herdr", "", "a")) // pinned
+	almaPJ := write(t, filepath.Join(ws, ".suzuka", "skills"), "pj", md("pj", "from alma", "", "a"))
+	write(t, filepath.Join(ws, ".suzuka", "skills"), "herdr", md("herdr", "project herdr", "", "a")) // pinned
 
 	got := refresh(t, e, `{"workspacePath":`+string(jsonx.Marshal(ws))+`}`)
 	// Merge order: project, marketplace, agents, codex, claude-code (replaced
@@ -386,7 +386,7 @@ func TestRemoteWorkspace(t *testing.T) {
 	sk.Set("description", "R")
 	sk.Set("content", "c")
 	sk.Set("fullContent", "f")
-	sk.Set("path", "/srv/proj/.alma/skills/remote")
+	sk.Set("path", "/srv/proj/.suzuka/skills/remote")
 	sk.Set("source", "project")
 	e.br.remote = map[string][]any{"h1|/srv/proj": {sk}}
 	if g := names(t, list(t, e, "/api/skills?workspacePath=/srv/proj")); len(g) != 1 || g[0] != "remote:project" {

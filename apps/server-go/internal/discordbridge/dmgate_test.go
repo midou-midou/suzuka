@@ -111,7 +111,7 @@ func TestDirectMessagesFollowTheLists(t *testing.T) {
 func TestDirectMessagesOwnerAndNoList(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
-	dir := filepath.Join(home, ".config", "alma")
+	dir := filepath.Join(home, ".config", "suzuka")
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		t.Fatal(err)
 	}

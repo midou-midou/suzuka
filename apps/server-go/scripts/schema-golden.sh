@@ -4,11 +4,11 @@
 # fixture migrated by Node and by Go (and Go then Node). The dumps are also
 # compared with server-go/internal/schema/testdata/*.golden.
 #   sh server-go/scripts/schema-golden.sh   (from the repo root; needs the
-#   contract build tree for Node: CT_CACHE, default ~/.cache/alma-ct)
+#   contract build tree for Node: CT_CACHE, default ~/.cache/suzuka-ct)
 # SCHEMA_UPDATE_GOLDEN=1 rewrites the goldens from the Node-only dumps.
 set -eu
 root=$(cd "$(dirname "$0")/../.." && pwd)
-cache=${CT_CACHE:-$HOME/.cache/alma-ct}
+cache=${CT_CACHE:-$HOME/.cache/suzuka-ct}
 tree=$cache/tree
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT

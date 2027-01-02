@@ -15,7 +15,7 @@ func TestG470PluginStateWhy(t *testing.T) {
 	ctx := context.Background()
 	data := t.TempDir()
 	dir := filepath.Join(t.TempDir(), "plugins")
-	t.Setenv("ALMA_PLUGINS_DIR", dir)
+	t.Setenv("SUZUKA_PLUGINS_DIR", dir)
 	t.Setenv("ALMA_NODE_GEN_LAZY_PLUGINHOST", "")
 	t.Setenv("ALMA_NODE_GEN_LAZY_PLUGINS", "")
 	g46Plugin(t, dir, "quiet", "")

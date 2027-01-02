@@ -1268,7 +1268,7 @@ func TestCtWorkspacesConsultDraft(t *testing.T) {
 	dir := ctTempDir(t)
 	id := str(ctWorkspace(t, c, dir)["id"])
 	p := "/api/workspaces/" + esc(id)
-	file := filepath.Join(dir, ".alma", "project-card-consult.json")
+	file := filepath.Join(dir, ".suzuka", "project-card-consult.json")
 
 	// route: GET /api/workspaces/:id/project-card/consult
 	assertShape(t, "consult (empty)", c.get(p+"/project-card/consult").Want(200).Obj(),

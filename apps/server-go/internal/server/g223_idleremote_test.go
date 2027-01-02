@@ -14,7 +14,7 @@ import (
 func TestG223IdleRemoteBlock(t *testing.T) {
 	dir := t.TempDir()
 	db := routetest.DB(t, `CREATE TABLE secrets (name TEXT PRIMARY KEY, encrypted_value TEXT NOT NULL, note TEXT, env TEXT, created_at TEXT, updated_at TEXT)`)
-	s := &Server{nodeEnv: []string{"HOME=" + dir, "ALMA_USER_DATA_DIR=" + dir, "ALMA_VERSION=0.0.0", "ALMA_WEB_DIR=" + dir,
+	s := &Server{nodeEnv: []string{"HOME=" + dir, "SUZUKA_USER_DATA_DIR=" + dir, "ALMA_VERSION=0.0.0",
 		"PATH=/usr/bin", "__CF_USER_TEXT_ENCODING=0x1F5:0x0:0x0"}}
 	block := s.idleRemoteBlock(db)
 	if r, why := block("", ""); r != nil || why != "" {

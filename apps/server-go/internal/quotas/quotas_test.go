@@ -339,3 +339,51 @@ func TestServeShape(t *testing.T) {
 		t.Errorf("got  %s\nwant …%s", w.Body, want)
 	}
 }
+
+func TestServeCachedDoesNotTriggerRead(t *testing.T) {
+	now := time.Now()
+	reads := 0
+	s := &Service{
+		Now: func() time.Time { return now },
+		Sources: []Source{fixed("claude", time.Minute, func() ([]Account, bool) {
+			reads++
+			return []Account{{Provider: "claude", Name: "Claude Code", own: true, Windows: []Window{
+				{Name: "5 hours", Used: 25, ResetsAt: now.Add(2 * time.Hour).UTC().Format(time.RFC3339)},
+			}}}, true
+		})},
+	}
+
+	// Cold cache: ?cached=1 returns empty without invoking Read.
+	w := httptest.NewRecorder()
+	if err := s.serve(w, httptest.NewRequest("GET", "/api/quotas?cached=1", nil), nil, false); err != nil {
+		t.Fatal(err)
+	}
+	if reads != 0 {
+		t.Fatalf("cold cached request triggered %d reads", reads)
+	}
+	if !strings.Contains(w.Body.String(), `"accounts":[]`) {
+		t.Fatalf("expected empty accounts, got %s", w.Body)
+	}
+
+	// Desktop populates cache via normal GET /api/quotas.
+	w = httptest.NewRecorder()
+	if err := s.serve(w, httptest.NewRequest("GET", "/api/quotas", nil), nil, false); err != nil {
+		t.Fatal(err)
+	}
+	if reads != 1 {
+		t.Fatalf("expected 1 read from normal GET, got %d", reads)
+	}
+
+	// Even after Every expires, ?cached=1 returns kept data without invoking Read again.
+	now = now.Add(5 * time.Minute)
+	w = httptest.NewRecorder()
+	if err := s.serve(w, httptest.NewRequest("GET", "/api/quotas?cached=1", nil), nil, false); err != nil {
+		t.Fatal(err)
+	}
+	if reads != 1 {
+		t.Fatalf("cached request after expiry triggered extra read (%d)", reads)
+	}
+	if !strings.Contains(w.Body.String(), `"provider":"claude"`) || !strings.Contains(w.Body.String(), `"used":25`) {
+		t.Fatalf("expected cached claude account, got %s", w.Body)
+	}
+}

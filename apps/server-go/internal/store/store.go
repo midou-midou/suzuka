@@ -20,29 +20,29 @@ import (
 const DBFile = "chat_threads.db"
 
 // DataDir is where the Node server keeps its data (electron/headless/
-// electron-shim.ts userData): ALMA_DATA_DIR, else the platform default.
+// electron-shim.ts userData): SUZUKA_DATA_DIR, else the platform default.
 func DataDir() string {
-	if d := os.Getenv("ALMA_DATA_DIR"); d != "" {
+	if d := os.Getenv("SUZUKA_DATA_DIR"); d != "" {
 		return d
 	}
 	home, _ := os.UserHomeDir()
 	switch runtime.GOOS {
 	case "darwin":
-		return filepath.Join(home, "Library", "Application Support", "alma")
+		return filepath.Join(home, "Library", "Application Support", "SuzukaData")
 	case "windows":
 		if a := os.Getenv("APPDATA"); a != "" {
-			return filepath.Join(a, "alma")
+			return filepath.Join(a, "suzuka")
 		}
-		return filepath.Join(home, "AppData", "Roaming", "alma")
+		return filepath.Join(home, "AppData", "Roaming", "suzuka")
 	}
 	if x := os.Getenv("XDG_DATA_HOME"); x != "" {
-		return filepath.Join(x, "alma")
+		return filepath.Join(x, "suzuka")
 	}
-	return filepath.Join(home, ".local", "share", "alma")
+	return filepath.Join(home, ".local", "share", "suzuka")
 }
 
 // DesktopDataDir is where the Alma desktop app keeps its user data:
-// ALMA_DATA_DIR if set; on Linux, $XDG_CONFIG_HOME/alma (or ~/.config/alma),
+// SUZUKA_DATA_DIR if set; on Linux, $XDG_CONFIG_HOME/alma (or ~/.config/suzuka),
 // matching desktop-native/internal/sidecar.DataDir and Electron userData;
 // elsewhere the same as DataDir().
 func DesktopDataDir() string {
@@ -50,23 +50,23 @@ func DesktopDataDir() string {
 }
 
 func desktopDataDirFor(goos string, getenv func(string) string, userHome func() (string, error)) string {
-	if d := getenv("ALMA_DATA_DIR"); d != "" {
+	if d := getenv("SUZUKA_DATA_DIR"); d != "" {
 		return d
 	}
 	home, _ := userHome()
 	switch goos {
 	case "darwin":
-		return filepath.Join(home, "Library", "Application Support", "alma")
+		return filepath.Join(home, "Library", "Application Support", "SuzukaData")
 	case "windows":
 		if a := getenv("APPDATA"); a != "" {
-			return filepath.Join(a, "alma")
+			return filepath.Join(a, "suzuka")
 		}
-		return filepath.Join(home, "AppData", "Roaming", "alma")
+		return filepath.Join(home, "AppData", "Roaming", "suzuka")
 	}
 	if x := getenv("XDG_CONFIG_HOME"); x != "" {
-		return filepath.Join(x, "alma")
+		return filepath.Join(x, "suzuka")
 	}
-	return filepath.Join(home, ".config", "alma")
+	return filepath.Join(home, ".config", "suzuka")
 }
 
 // Open opens the database at path, with sqlite-vec loaded on every

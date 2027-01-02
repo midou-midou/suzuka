@@ -28,7 +28,7 @@ func setupB97(t *testing.T) (*b29Node, map[string]bool, *Service, *b30Gate, func
 	gate := &b30Gate{}
 	svc.BeginWrite = gate.begin
 	svc.DataDir = t.TempDir()
-	svc.PublicPort = 23001
+	svc.PublicPort = 23015
 	return node, busy, svc, gate, obj, def
 }
 
@@ -268,7 +268,7 @@ func TestB97SendPhoto(t *testing.T) {
 	}
 	r := b97Read(t, db, id)
 	ui := strings.TrimPrefix(id, "t--")
-	want := `{"id":"` + ui + `","role":"assistant","parts":[{"type":"file","filename":"Shot.PNG","mediaType":"image/png","url":"http://localhost:23001/api/gallery/cache/` + name + `"},{"type":"text","text":"look"}]}`
+	want := `{"id":"` + ui + `","role":"assistant","parts":[{"type":"file","filename":"Shot.PNG","mediaType":"image/png","url":"http://localhost:23015/api/gallery/cache/` + name + `"},{"type":"text","text":"look"}]}`
 	if r.message != want || r.metadata != "{}" || r.parent.String != "a" || r.depth != 0 {
 		t.Fatalf("row = %+v\nwant %s", r, want)
 	}
@@ -297,7 +297,7 @@ func TestB97SendPhoto(t *testing.T) {
 		t.Fatalf("video cache file: %v", err)
 	}
 	r = b97Read(t, db, got.Val("messageId").(string))
-	if !strings.Contains(r.message, `"filename":"clip.MOV","mediaType":"video/quicktime","url":"http://localhost:23001/api/gallery/cache/`+vname+`"`) {
+	if !strings.Contains(r.message, `"filename":"clip.MOV","mediaType":"video/quicktime","url":"http://localhost:23015/api/gallery/cache/`+vname+`"`) {
 		t.Fatalf("video row = %s", r.message)
 	}
 

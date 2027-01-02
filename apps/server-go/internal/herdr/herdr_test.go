@@ -247,8 +247,8 @@ func TestFile(t *testing.T) {
 	if w.Body.String() != "not a place agents keep images" {
 		t.Fatal(w.Body.String())
 	}
-	// Alma's own herdr/uploads directory lives under ~/Library/Application Support/alma on macOS.
-	libUploads := filepath.Join(home, "Library", "Application Support", "alma", "herdr", "uploads")
+	// Alma's own herdr/uploads directory lives under ~/Library/Application Support/SuzukaData on macOS.
+	libUploads := filepath.Join(home, "Library", "Application Support", "SuzukaData", "herdr", "uploads")
 	if !imagePathAllowed(filepath.Join(libUploads, "shot.jpg"), home, "/tmp", libUploads) {
 		t.Fatal("expected herdr/uploads inside ~/Library to be allowed")
 	}
@@ -282,7 +282,7 @@ func TestFile(t *testing.T) {
 func TestImage(t *testing.T) {
 	reg, s := setup(t)
 	// Linux keeps the data below a dot folder (Discord: yyyyyvcd).
-	s.DataDir = filepath.Join(t.TempDir(), ".local", "share", "alma")
+	s.DataDir = filepath.Join(t.TempDir(), ".local", "share", "suzuka")
 	name := strings.Repeat("ab", 16) + ".webp"
 	dir := filepath.Join(s.DataDir, "herdr", "images")
 	os.MkdirAll(dir, 0o755)
