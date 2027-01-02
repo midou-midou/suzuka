@@ -913,7 +913,13 @@ fun ChatView(
             // Let the last streamed words land first.
             delay(400)
             if (model.isGenerating) return@LaunchedEffect
-            VoiceOut.turnEnded(model.threadId, model.messages, app.api?.let { MacVoice(it.backend) })
+            VoiceOut.turnEnded(
+                model.threadId,
+                model.messages,
+                app.api?.let { MacVoice(it.backend) },
+                title = model.title.ifBlank { null },
+                mac = app.pairing?.pushKey,
+            )
         }
         DisposableEffect(model) {
             onDispose { VoiceOut.leave(model.threadId) }
@@ -1330,6 +1336,8 @@ fun ChatView(
                             )
                         }
                     }
+                    // Interactive choice questions waiting for the user (pinned above the composer, like desktop).
+                    ComposerQuestions(model.threadId, Modifier.padding(start = Theme.Spacing.gutter, end = Theme.Spacing.gutter, bottom = 8.dp))
                     // What this chat waits on, to Allow or Deny (Discord: fan).
                     ComposerApprovals(model.threadId, Modifier.padding(start = Theme.Spacing.gutter, end = Theme.Spacing.gutter, bottom = 8.dp))
                     ComposerView(model, composerMore)

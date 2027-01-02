@@ -278,6 +278,8 @@ fun SlashMenu(
     onPrompt: (PromptInfo) -> Unit,
     onPlugin: (PluginCommandInfo) -> Unit,
     onCompact: () -> Unit,
+    acpCommands: List<AcpCommandInfo>? = emptyList(),
+    onAcpCommand: (AcpCommandInfo) -> Unit = {},
 ) {
     val q = query.lowercase()
     // 0 = name prefix, 1 = name substring, 2 = body only, 3 = no match — the
@@ -291,12 +293,13 @@ fun SlashMenu(
         if (body.lowercase().contains(q)) return 2
         return 3
     }
+    val matchedAcp = (acpCommands ?: emptyList()).map { it to score(it.name, it.description) }.filter { it.second < 3 }.sortedBy { it.second }.map { it.first }
     val matchedSkills = (skills ?: emptyList()).map { it to score(it.name, it.description) }.filter { it.second < 3 }.sortedBy { it.second }.map { it.first }
     val matchedPrompts = (prompts ?: emptyList()).map { it to score(it.name, it.content) }.filter { it.second < 3 }.sortedBy { it.second }.map { it.first }
     val matchedPlugins = (plugins ?: emptyList()).map { it to score(it.id, it.title + "\n" + it.description) }.filter { it.second < 3 }.sortedBy { it.second }.map { it.first }
     val showCompact = canCompact && "compact".startsWith(q)
-    val loading = skills == null || prompts == null || plugins == null
-    val isEmpty = !showCompact && matchedSkills.isEmpty() && matchedPrompts.isEmpty() && matchedPlugins.isEmpty()
+    val loading = skills == null || prompts == null || plugins == null || acpCommands == null
+    val isEmpty = !showCompact && matchedAcp.isEmpty() && matchedSkills.isEmpty() && matchedPrompts.isEmpty() && matchedPlugins.isEmpty()
 
     PickerPanel(300.dp) {
         // Rows without keys: see SlashCommandList.
@@ -304,6 +307,10 @@ fun SlashMenu(
             if (showCompact) item { PickerSectionHeader("Commands") }
             if (showCompact) item {
                 PickerRow("rectangle.compress.vertical", "/compact", "Fold older turns into a summary", action = onCompact)
+            }
+            if (matchedAcp.isNotEmpty()) {
+                item { PickerSectionHeader("Agent Commands") }
+                items(matchedAcp) { c -> PickerRow("terminal", c.displayTitle, c.subtitle) { onAcpCommand(c) } }
             }
             if (matchedPrompts.isNotEmpty()) {
                 item { PickerSectionHeader("Prompts") }

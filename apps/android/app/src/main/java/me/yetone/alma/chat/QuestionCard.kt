@@ -1,8 +1,10 @@
-// AskUserQuestion, phone edition. While the Mac is blocked the card is
-// live: tap options, type something else, Submit or Skip. Afterwards the
-// same spot shows what was chosen, read from the tool part, so history
-// reads the same after a reload as it did in the moment.
-// Port of Chat/QuestionCard.swift.
+// AskUserQuestion, phone edition. While the computer is blocked the card is
+// live (pinned over the composer in ChatView via ComposerQuestions, or inline
+// on subagent pages without a composer): tap options to select, page through
+// multi-question prompts, type a custom answer, then tap Submit or Skip.
+// Afterwards the tool row shows what was chosen, read from the tool part, so
+// history reads the same after a reload as it did in the moment.
+// Port of Chat/QuestionCard.swift + desktop's msgQuestionCard.
 
 package me.yetone.alma.chat
 
@@ -10,9 +12,11 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,6 +43,7 @@ import me.yetone.alma.support.Haptics
 @Composable
 fun QuestionCard(part: Part) {
     val app = LocalApp.current ?: return
+    val hasComposerSurface = LocalThread.current != null
     val hint = part.threadIdHint
     val mine = if (!hint.isNullOrEmpty()) app.pendingQuestions(hint) else app.pendingQuestions
     val pending: PendingQuestion? = run {
@@ -47,7 +52,47 @@ fun QuestionCard(part: Part) {
         val firstText = part.input["questions"]?.get(0)?.get("question")?.string
         mine.firstOrNull { it.questions.firstOrNull()?.question == firstText }
     }
-    if (pending != null) PendingQuestionCard(pending) else AnsweredQuestionCard(part)
+    // In a full chat, ComposerQuestions pins the interactive card above the
+    // composer so it is always reachable regardless of scroll or tool name;
+    // avoid rendering a duplicate interactive card inside the message row.
+    if (pending != null && !hasComposerSurface) PendingQuestionCard(pending) else AnsweredQuestionCard(part)
+}
+
+private val recommendedSuffixes = listOf(
+    "(Recommended)",
+    "(recommended)",
+    "（推荐）",
+    "(推荐)",
+    "（推薦）",
+    "（おすすめ）",
+    "(おすすめ)",
+)
+
+/** Strips a trailing recommended marker for display, keeping the raw label for submission. */
+internal fun parseRecommendedLabel(label: String): Pair<String, Boolean> {
+    val trimmed = label.trim()
+    for (suffix in recommendedSuffixes) {
+        if (trimmed.endsWith(suffix)) {
+            return trimmed.removeSuffix(suffix).trim() to true
+        }
+    }
+    return label to false
+}
+
+/** Normalizes option description bullets into concise lines. */
+internal fun formatOptionDescription(desc: String?): String {
+    if (desc.isNullOrBlank()) return ""
+    val parts = desc.lines().mapNotNull { raw ->
+        var line = raw.trim()
+        for (prefix in listOf("- ", "• ", "* ", "· ")) {
+            if (line.startsWith(prefix)) {
+                line = line.removePrefix(prefix).trim()
+                break
+            }
+        }
+        line.ifEmpty { null }
+    }
+    return parts.joinToString(" · ")
 }
 
 // MARK: - Live
@@ -56,30 +101,30 @@ fun QuestionCard(part: Part) {
 fun PendingQuestionCard(request: PendingQuestion) {
     val app = LocalApp.current ?: return
     val scope = rememberCoroutineScope()
-    var answers by remember { mutableStateOf<List<QuestionAnswer>>(emptyList()) }
-    var sending by remember { mutableStateOf(false) }
-    val complete = answers.isNotEmpty() && answers.all { it.isAnswered }
+    val total = request.questions.size
+    if (total == 0) return
 
-    LaunchedEffect(Unit) {
-        if (answers.size != request.questions.size) answers = request.questions.map { QuestionAnswer() }
-    }
-    var lastRequestId by remember { mutableStateOf(request.requestId) }
-    LaunchedEffect(request.requestId) {
-        if (lastRequestId != request.requestId) {
-            lastRequestId = request.requestId
-            answers = request.questions.map { QuestionAnswer() }
-        }
-    }
+    var answers by remember(request.requestId) { mutableStateOf(List(total) { QuestionAnswer() }) }
+    var pageIdx by remember(request.requestId) { mutableIntStateOf(0) }
+    var folded by remember(request.requestId) { mutableStateOf(false) }
+    var sending by remember(request.requestId) { mutableStateOf(false) }
+
+    val idx = pageIdx.coerceIn(0, total - 1)
+    val current = request.questions[idx]
+    val currentAnswer = answers.getOrElse(idx) { QuestionAnswer() }
+    val currentAnswered = currentAnswer.isAnswered
+    val allAnswered = answers.size == total && answers.all { it.isAnswered }
+    val isLast = idx == total - 1
 
     val reduceMotion = LocalReduceMotion.current || plainEffects
-    fun submit(a: List<QuestionAnswer>?) {
+    fun submit(actionAnswers: List<QuestionAnswer>?) {
         if (sending) return
         sending = true
-        Haptics.impact(if (a == null) Haptics.Impact.Light else Haptics.Impact.Rigid)
+        Haptics.impact(if (actionAnswers == null) Haptics.Impact.Light else Haptics.Impact.Rigid)
         scope.launch {
             try {
                 Hitstop.commit(reduceMotion)
-                app.answerQuestion(request, a)
+                app.answerQuestion(request, actionAnswers)
             } finally {
                 sending = false
             }
@@ -87,47 +132,128 @@ fun PendingQuestionCard(request: PendingQuestion) {
     }
 
     val shape = RoundedCornerShape(16.dp)
+    if (folded) {
+        Row(
+            Modifier.fillMaxWidth().clip(shape).background(Theme.Surface.code)
+                .border(1.dp, Theme.accent.copy(alpha = 0.35f), shape)
+                .pressableRow { Haptics.selection(); folded = false }
+                .padding(horizontal = 14.dp, vertical = 11.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Sym("text.bubble", IosFont.footnote, Theme.accent)
+            val summary = current.question.ifBlank { current.header.ifBlank { "Waiting…" } }
+            T(summary, IosFont.subheadline.medium, Theme.Text.primary, Modifier.weight(1f), maxLines = 1)
+            if (total > 1) {
+                T("${idx + 1}/$total", IosFont.caption2.copy(fontFeatureSettings = "tnum"), Sys.tertiaryLabel)
+            }
+            T("Answer", IosFont.footnote.semibold, Theme.accent)
+            Sym("chevron.up", 10.dp, Theme.accent)
+        }
+        return
+    }
+
     Column(
         Modifier.fillMaxWidth().clip(shape).background(Theme.Surface.code)
             .border(1.dp, Theme.accent.copy(alpha = 0.35f), shape),
     ) {
-        request.questions.forEachIndexed { index, q ->
-            QuestionBlock(
-                question = q,
-                answer = answers.getOrNull(index) ?: QuestionAnswer(),
-                onAnswer = { v -> if (index in answers.indices) answers = answers.toMutableList().also { it[index] = v } },
-                counter = if (request.questions.size > 1) "${q.id + 1}/${request.questions.size}" else null,
-            )
-            if (q.id != request.questions.lastOrNull()?.id) Hairline(Modifier.padding(horizontal = 14.dp))
-        }
+        // Card header: who asks, topic chip, progress counter, dismiss button.
         Row(
-            Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 12.dp),
+            Modifier.fillMaxWidth().padding(start = 14.dp, end = 10.dp, top = 10.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            T("Skip", IosFont.subheadline.medium, Sys.secondaryLabel, Modifier.pressable { submit(null) })
+            T("Suzuka", IosFont.footnote.semibold, Theme.Text.primary)
+            if (current.header.isNotEmpty() && current.header != current.question) {
+                HeaderChip(current.header)
+            }
             Spacer(Modifier.weight(1f))
+            if (total > 1) {
+                T("${idx + 1}/$total", IosFont.caption2.copy(fontFeatureSettings = "tnum"), Sys.tertiaryLabel)
+            }
+            Box(
+                Modifier.size(28.dp).clip(CircleShape)
+                    .pressable(enabled = !sending) { submit(null) },
+                contentAlignment = Alignment.Center,
+            ) {
+                Sym("xmark", 12.dp, Sys.secondaryLabel)
+            }
+        }
+        Hairline(Modifier.padding(horizontal = 14.dp))
+
+        // Active question page with bounded scrollable options area.
+        QuestionBlock(
+            question = current,
+            answer = currentAnswer,
+            onAnswer = { v ->
+                if (idx in answers.indices) {
+                    answers = answers.toMutableList().also { it[idx] = v }
+                }
+            },
+        )
+
+        // Footer: Later / Skip on the left; Previous + Next/Submit on the right.
+        Row(
+            Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(
+                Modifier.pressable(enabled = !sending) { Haptics.selection(); folded = true },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Sym("clock", 12.dp, Sys.secondaryLabel)
+                T("Later", IosFont.subheadline.medium, Sys.secondaryLabel)
+            }
+            T("Skip", IosFont.subheadline.medium, Sys.secondaryLabel, Modifier.pressable(enabled = !sending) { submit(null) })
+            Spacer(Modifier.weight(1f))
+            if (idx > 0) {
+                Row(
+                    Modifier.height(34.dp).clip(CircleShape)
+                        .background(Theme.Surface.background.copy(alpha = 0.7f))
+                        .pressable(enabled = !sending) { Haptics.selection(); pageIdx = (idx - 1).coerceAtLeast(0) }
+                        .padding(horizontal = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(3.dp),
+                ) {
+                    Sym("chevron.left", 10.dp, Theme.Text.primary)
+                    T("Previous question", IosFont.footnote.medium, Theme.Text.primary)
+                }
+            }
+            val primaryEnabled = !sending && currentAnswered && (!isLast || allAnswered)
             val bg by animateColorAsState(
-                if (complete) Theme.accent else Theme.Palette.mutedForeground.copy(alpha = 0.35f), Motion.snappy(), label = "submit",
+                if (primaryEnabled) Theme.accent else Theme.Palette.mutedForeground.copy(alpha = 0.35f),
+                Motion.snappy(),
+                label = "submit",
             )
             Row(
                 Modifier.height(34.dp).clip(CircleShape).background(bg)
-                    .pressable(enabled = complete && !sending) { submit(answers) }
+                    .pressable(enabled = primaryEnabled) {
+                        if (!isLast) {
+                            Haptics.selection()
+                            pageIdx = (idx + 1).coerceAtMost(total - 1)
+                        } else {
+                            submit(answers)
+                        }
+                    }
                     .padding(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (sending) Spinner(SpinnerSize.mini, Color.White)
-                T("Submit", IosFont.subheadline.semibold, Color.White)
+                T(if (isLast) "Submit" else "Next question", IosFont.subheadline.semibold, Color.White)
             }
         }
     }
 }
 
 @Composable
-private fun QuestionBlock(question: UserQuestion, answer: QuestionAnswer, onAnswer: (QuestionAnswer) -> Unit, counter: String?) {
+private fun QuestionBlock(question: UserQuestion, answer: QuestionAnswer, onAnswer: (QuestionAnswer) -> Unit) {
     var customFocused by remember { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
     val focusRequester = remember { FocusRequester() }
+    val scroll = rememberScrollState()
 
     fun toggle(label: String) {
         Haptics.selection()
@@ -147,33 +273,42 @@ private fun QuestionBlock(question: UserQuestion, answer: QuestionAnswer, onAnsw
     }
 
     Column(
-        Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        Modifier.fillMaxWidth().padding(start = 14.dp, end = 14.dp, top = 11.dp, bottom = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (question.header.isNotEmpty()) HeaderChip(question.header)
-            Spacer(Modifier.weight(1f))
-            if (counter != null) T(counter, IosFont.caption2.copy(fontFeatureSettings = "tnum"), Sys.tertiaryLabel)
-        }
-        T(question.question, IosFont.body.medium, Theme.Text.primary)
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            question.options.forEach { o ->
-                OptionRow(o, question.multiSelect, answer.selected.contains(o.label)) { toggle(o.label) }
+        T(question.question, IosFont.body.semibold, Theme.Text.primary)
+        Column(
+            Modifier.fillMaxWidth().heightIn(max = 280.dp).verticalScroll(scroll),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            question.options.forEachIndexed { index, o ->
+                OptionRow(
+                    number = index + 1,
+                    option = o,
+                    multi = question.multiSelect,
+                    checked = answer.selected.contains(o.label),
+                ) { toggle(o.label) }
             }
             if (question.allowCustomAnswer) {
+                val written = answer.custom.isNotBlank()
+                val customBorder by animateColorAsState(
+                    when {
+                        written -> Theme.accent
+                        customFocused -> Theme.accent.copy(alpha = 0.55f)
+                        else -> Color.Transparent
+                    },
+                    Motion.snappy(),
+                    label = "custom-border",
+                )
                 Row(
                     Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
-                        .background(Theme.Surface.background.copy(alpha = 0.6f))
-                        .padding(horizontal = 10.dp, vertical = 8.dp),
+                        .background(if (written) Theme.accent.copy(alpha = 0.08f) else Theme.Surface.background.copy(alpha = 0.65f))
+                        .border(1.dp, customBorder, RoundedCornerShape(10.dp))
+                        .padding(horizontal = 10.dp, vertical = 9.dp),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Box(Modifier.width(18.dp), contentAlignment = Alignment.Center) {
-                        Sym(
-                            "pencil.line", IosFont.footnote,
-                            if (customFocused || answer.custom.isNotEmpty()) Theme.accent else Sys.secondaryLabel,
-                        )
-                    }
+                    OptionBadge(number = question.options.size + 1, multi = false, checked = written)
                     Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
                         if (answer.custom.isEmpty()) T("Something else…", IosFont.subheadline, Sys.tertiaryLabel, maxLines = 1)
                         BasicTextField(
@@ -198,30 +333,80 @@ private fun QuestionBlock(question: UserQuestion, answer: QuestionAnswer, onAnsw
 }
 
 @Composable
-private fun OptionRow(option: UserQuestion.Option, multi: Boolean, checked: Boolean, toggle: () -> Unit) {
-    val stroke by animateColorAsState(if (checked) Theme.accent else Sys.secondaryLabel.let { it.copy(alpha = it.alpha * 0.5f) }, Motion.snappy(), label = "opt-stroke")
-    val fill by animateColorAsState(if (checked) Theme.accent else Color.Transparent, Motion.snappy(), label = "opt-fill")
+private fun OptionBadge(number: Int, multi: Boolean, checked: Boolean) {
+    val shape = if (multi) RoundedCornerShape(5.dp) else RoundedCornerShape(6.dp)
+    val stroke by animateColorAsState(
+        if (checked) Theme.accent else Sys.secondaryLabel.let { it.copy(alpha = it.alpha * 0.45f) },
+        Motion.snappy(),
+        label = "badge-stroke",
+    )
+    val fill by animateColorAsState(if (checked) Theme.accent else Color.Transparent, Motion.snappy(), label = "badge-fill")
+    Box(
+        Modifier.padding(top = 1.dp).size(20.dp).clip(shape).background(fill).border(1.25.dp, stroke, shape),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (checked && multi) {
+            Sym("checkmark", sysFont(10, FontWeight.Bold), Color.White)
+        } else {
+            T(
+                number.toString(),
+                IosFont.caption2.semibold.copy(fontFeatureSettings = "tnum"),
+                if (checked) Color.White else Sys.secondaryLabel,
+            )
+        }
+    }
+}
+
+@Composable
+private fun OptionRow(number: Int, option: UserQuestion.Option, multi: Boolean, checked: Boolean, toggle: () -> Unit) {
+    val (displayLabel, recommended) = remember(option.label) { parseRecommendedLabel(option.label) }
+    val formattedDesc = remember(option.description) { formatOptionDescription(option.description) }
     val rowBg by animateColorAsState(
-        if (checked) Theme.accent.copy(alpha = 0.10f) else Theme.Surface.background.copy(alpha = 0.6f), Motion.snappy(), label = "opt-bg",
+        if (checked) Theme.accent.copy(alpha = 0.12f) else Theme.Surface.background.copy(alpha = 0.65f),
+        Motion.snappy(),
+        label = "opt-bg",
+    )
+    val rowBorder by animateColorAsState(
+        if (checked) Theme.accent else Color.Transparent,
+        Motion.snappy(),
+        label = "opt-border",
     )
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp)).background(rowBg)
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
+            .background(rowBg)
+            .border(1.dp, rowBorder, RoundedCornerShape(10.dp))
             .pressableRow { toggle() }
-            .padding(horizontal = 10.dp, vertical = 8.dp),
+            .padding(horizontal = 10.dp, vertical = 9.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.Top,
     ) {
-        val mark = if (multi) RoundedCornerShape(5.dp) else CircleShape
-        Box(
-            Modifier.padding(top = 1.dp).size(18.dp).clip(mark).background(fill).border(1.5.dp, stroke, mark),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (checked) Sym("checkmark", sysFont(10, FontWeight.Bold), Color.White)
-        }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            T(option.label, if (checked) IosFont.subheadline.semibold else IosFont.subheadline, Theme.Text.primary)
-            val d = option.description
-            if (!d.isNullOrEmpty()) T(d, IosFont.footnote, Sys.secondaryLabel)
+        OptionBadge(number = number, multi = multi, checked = checked)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                T(
+                    displayLabel,
+                    if (checked) IosFont.subheadline.semibold else IosFont.subheadline.medium,
+                    Theme.Text.primary,
+                    Modifier.weight(1f, fill = false),
+                )
+                if (recommended) {
+                    Row(
+                        Modifier.clip(CircleShape).background(Theme.accent.copy(alpha = 0.14f))
+                            .padding(horizontal = 6.dp, vertical = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(3.dp),
+                    ) {
+                        Sym("sparkles", 9.dp, Theme.accent)
+                        T("Recommended", IosFont.caption2.semibold, Theme.accent)
+                    }
+                }
+            }
+            if (formattedDesc.isNotEmpty()) {
+                T(formattedDesc, IosFont.footnote, Sys.secondaryLabel)
+            }
         }
     }
 }
@@ -247,7 +432,7 @@ fun AnsweredQuestionCard(part: Part) {
     val rows: List<Row> = run {
         val answers = part.output["answers"]?.obj ?: emptyMap()
         (part.input["questions"]?.array ?: emptyList()).mapIndexed { i, q ->
-            val text = q["question"]?.string ?: ""
+            val text = q["question"]?.string ?: q["prompt"]?.string ?: ""
             val a = answers[text]?.string
             Row(i, q["header"]?.string ?: "", text, if (a.isNullOrEmpty()) null else a)
         }
@@ -256,6 +441,16 @@ fun AnsweredQuestionCard(part: Part) {
     Column(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Theme.Surface.code).padding(vertical = 2.dp),
     ) {
+        if (rows.isEmpty() && waiting) {
+            androidx.compose.foundation.layout.Row(
+                Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Spinner(SpinnerSize.mini)
+                T("Waiting…", IosFont.subheadline, Sys.secondaryLabel)
+            }
+        }
         rows.forEach { r ->
             Column(
                 Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
@@ -282,7 +477,9 @@ fun AnsweredQuestionCard(part: Part) {
                         }
                     }
                 }
-                T(r.question, IosFont.subheadline.pitch(20.sp), Sys.secondaryLabel)
+                if (r.question.isNotEmpty()) {
+                    T(r.question, IosFont.subheadline.pitch(20.sp), Sys.secondaryLabel)
+                }
                 val a = r.answer
                 if (a != null) {
                     androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Top) {
@@ -298,7 +495,21 @@ fun AnsweredQuestionCard(part: Part) {
     }
 }
 
-/** `Part.questionToolNames` */
-val questionToolNames: Set<String> = setOf("AskUserQuestion", "ask_user_question")
+/** `Part.questionToolNames` — canonical + ACP / agent aliases. */
+val questionToolNames: Set<String> = setOf(
+    "AskUserQuestion",
+    "ask_user_question",
+    "ask_question",
+    "askuserquestion",
+    "ask-user-question",
+    "ask_followup_question",
+    "requestUserInput",
+    "requestuserinput",
+)
 
-val Part.isQuestion: Boolean get() = isTool && (toolName ?: "") in questionToolNames
+private val questionToolNamesLower: Set<String> = questionToolNames.mapTo(HashSet()) { it.lowercase() }
+
+internal fun isQuestionToolName(name: String?): Boolean =
+    !name.isNullOrEmpty() && name.lowercase() in questionToolNamesLower
+
+val Part.isQuestion: Boolean get() = isTool && isQuestionToolName(toolName)

@@ -1,5 +1,5 @@
 /* The Send Message shortcut's summary (AlmaIntents.swift). */
-"Send ${text} to Alma" = "把 ${text} 发给 Alma";
+"Send ${text} to Suzuka" = "把 ${text} 发给 Suzuka";
 
 /* The button atop an agent chat that loads the page before the first row (AgentPaneView.swift). */
 "Load earlier messages" = "加载更早的消息";
@@ -36,7 +36,7 @@
 "%lld working" = "%lld 个工作中";
 "1 subagent working" = "1 个子 Agent 工作中";
 "1 tool call" = "1 次工具调用";
-"A few times a day Alma looks around and texts you when something is worth saying." = "Alma 每天会看几次，有值得说的事就给你发消息。";
+"A few times a day Suzuka looks around and texts you when something is worth saying." = "Suzuka 每天会看几次，有值得说的事就给你发消息。";
 "A folder on your computer. Leave it empty for your home folder." = "电脑上的一个文件夹。留空则使用你的主目录。";
 "A model ID your provider takes, such as glm-4.6. Claude Code checks it before switching." = "你的服务商支持的模型 ID，例如 glm-4.6。Claude Code 会在切换前校验。";
 "A short reply." = "简短回复。";
@@ -57,20 +57,20 @@
 "Archived · %lld" = "已归档 · %lld";
 "All kinds" = "全部类型";
 "Allow" = "允许";
-"Allow Alma to use the microphone and speech recognition in Settings to talk instead of typing." = "在设置中允许 Alma 使用麦克风和语音识别，就能用说话代替打字。";
-"Allow Alma to use the microphone in Settings to talk instead of typing." = "在设置中允许 Alma 使用麦克风，就能用说话代替打字。";
+"Allow Suzuka to use the microphone and speech recognition in Settings to talk instead of typing." = "在设置中允许 Suzuka 使用麦克风和语音识别，就能用说话代替打字。";
+"Allow Suzuka to use the microphone in Settings to talk instead of typing." = "在设置中允许 Suzuka 使用麦克风，就能用说话代替打字。";
 "Allow the camera in Settings, or paste the pairing link instead." = "请在设置中允许使用相机，或改为粘贴配对链接。";
-"Alma can't read %@'s chat on the computer it runs on. Use the screen view instead." = "Alma 无法在运行 %@ 的电脑上读取它的对话，请改用屏幕视图。";
-"Alma can't tell which %@ session this pane is in yet. Use the screen view until then." = "Alma 还无法确定这个窗格是哪个 %@ 会话，在此之前请使用屏幕视图。";
-"Alma decides whether to tell you, and hands real work to a thread." = "Alma 会判断是否告诉你，并把真正要做的事交给一个对话。";
-"Alma didn't finish opening the last two times, so it opened on the chat list without restoring the last page. Updating Alma in TestFlight usually fixes this." = "Alma 最近两次都没能正常打开，所以这次直接打开对话列表，没有恢复上次的页面。在 TestFlight 中更新 Alma 通常可以解决。";
-"Alma couldn’t connect to the desktop D-Bus session bus on your computer." = "Alma 无法连接到电脑上的桌面 D-Bus 会话总线。";
-"Alma on your Mac couldn’t read notifications. It will keep trying." = "Mac 上的 Alma 无法读取通知，会继续尝试。";
-"Alma on your Mac needs Full Disk Access to read notifications. Turn it on in System Settings → Privacy & Security → Full Disk Access." = "Mac 上的 Alma 需要“完全磁盘访问权限”才能读取通知。请在 系统设置 → 隐私与安全性 → 完全磁盘访问权限 中开启。";
-"Alma on your computer couldn’t read notifications. It will keep trying." = "电脑上的 Alma 无法读取通知，会继续尝试。";
-"Alma opened in safe mode" = "Alma 已以安全模式打开";
-"Alma shows one device at a time; switch from the title of your chats. Notifications arrive from all of them; tapping one opens its device." = "Alma 一次显示一台设备，可在对话列表的标题处切换。所有设备的通知都会送达，点按通知即可打开对应设备。";
-"Alma, your conversation" = "Alma，你的对话";
+"Suzuka can't read %@'s chat on the computer it runs on. Use the screen view instead." = "Suzuka 无法在运行 %@ 的电脑上读取它的对话，请改用屏幕视图。";
+"Suzuka can't tell which %@ session this pane is in yet. Use the screen view until then." = "Suzuka 还无法确定这个窗格是哪个 %@ 会话，在此之前请使用屏幕视图。";
+"Suzuka decides whether to tell you, and hands real work to a thread." = "Suzuka 会判断是否告诉你，并把真正要做的事交给一个对话。";
+"Suzuka didn't finish opening the last two times, so it opened on the chat list without restoring the last page. Updating Suzuka in TestFlight usually fixes this." = "Suzuka 最近两次都没能正常打开，所以这次直接打开对话列表，没有恢复上次的页面。在 TestFlight 中更新 Suzuka 通常可以解决。";
+"Suzuka couldn’t connect to the desktop D-Bus session bus on your computer." = "Suzuka 无法连接到电脑上的桌面 D-Bus 会话总线。";
+"Suzuka on your Mac couldn’t read notifications. It will keep trying." = "Mac 上的 Suzuka 无法读取通知，会继续尝试。";
+"Suzuka on your Mac needs Full Disk Access to read notifications. Turn it on in System Settings → Privacy & Security → Full Disk Access." = "Mac 上的 Suzuka 需要“完全磁盘访问权限”才能读取通知。请在 系统设置 → 隐私与安全性 → 完全磁盘访问权限 中开启。";
+"Suzuka on your computer couldn’t read notifications. It will keep trying." = "电脑上的 Suzuka 无法读取通知，会继续尝试。";
+"Suzuka opened in safe mode" = "Suzuka 已以安全模式打开";
+"Suzuka shows one device at a time; switch from the title of your chats. Notifications arrive from all of them; tapping one opens its device." = "Suzuka 一次显示一台设备，可在对话列表的标题处切换。所有设备的通知都会送达，点按通知即可打开对应设备。";
+"Suzuka, your conversation" = "Suzuka，你的对话";
 "Always kept" = "始终保留";
 "Annotate and edit" = "标注并编辑";
 "App Switcher" = "应用切换器";
@@ -92,8 +92,8 @@
 "Background command" = "后台命令";
 "Background runs" = "后台运行";
 "Background runs are paused until tomorrow." = "后台运行已暂停到明天。";
-"Background runs show here with Alma v0.4.408 or later on your Mac." = "Mac 上的 Alma 为 v0.4.408 或更新版本时，后台运行会显示在这里。";
-"Background runs, requests waiting for your OK and their rules show here with Alma v0.4.408 or later on your Mac." = "Mac 上的 Alma 为 v0.4.408 或更新版本时，后台运行、等待你确认的请求及其规则会显示在这里。";
+"Background runs show here with Suzuka v0.4.408 or later on your Mac." = "Mac 上的 Suzuka 为 v0.4.408 或更新版本时，后台运行会显示在这里。";
+"Background runs, requests waiting for your OK and their rules show here with Suzuka v0.4.408 or later on your Mac." = "Mac 上的 Suzuka 为 v0.4.408 或更新版本时，后台运行、等待你确认的请求及其规则会显示在这里。";
 "Background sessions" = "后台会话";
 "Background task" = "后台任务";
 "Balanced" = "均衡";
@@ -112,9 +112,9 @@
 "Change files and run commands" = "修改文件和运行命令";
 "Chat" = "对话";
 "Chats" = "对话";
-"Chats Alma started for background tasks" = "Alma 为后台任务开始的对话";
-"Chats Alma started for background tasks and herdr follow-ups. Favorite one to keep it on the main list." = "Alma 为后台任务和 herdr 跟进而开始的对话。收藏后会保留在主列表中。";
-"Chats Alma starts for background tasks show up here." = "Alma 为后台任务开始的对话会显示在这里。";
+"Chats Suzuka started for background tasks" = "Suzuka 为后台任务开始的对话";
+"Chats Suzuka started for background tasks and herdr follow-ups. Favorite one to keep it on the main list." = "Suzuka 为后台任务和 herdr 跟进而开始的对话。收藏后会保留在主列表中。";
+"Chats Suzuka starts for background tasks show up here." = "Suzuka 为后台任务开始的对话会显示在这里。";
 "Chats and search" = "对话和搜索";
 "Choose File" = "选择文件";
 "Choose the whole desktop or one window" = "选择整个桌面或单个窗口";
@@ -138,7 +138,7 @@
 "Computer" = "电脑";
 "Computer screen" = "电脑屏幕";
 "Connect" = "连接";
-"Connect Alma to this computer?" = "要把 Alma 连接到这台电脑吗？";
+"Connect Suzuka to this computer?" = "要把 Suzuka 连接到这台电脑吗？";
 "Connected" = "已连接";
 "Connected · Direct" = "已连接 · 直连";
 "Connected · Local network" = "已连接 · 局域网直连";
@@ -230,7 +230,7 @@
 "Encryption" = "加密";
 "Ended" = "已结束";
 "Engine" = "引擎";
-"Enter an address above to open it in Alma's browser on your computer, or wait for Alma to browse." = "在上方输入网址，即可在电脑上的 Alma 浏览器中打开，或等待 Alma 浏览。";
+"Enter an address above to open it in Suzuka's browser on your computer, or wait for Suzuka to browse." = "在上方输入网址，即可在电脑上的 Suzuka 浏览器中打开，或等待 Suzuka 浏览。";
 "Enter an address above to open it in this tab on your computer." = "在上方输入网址，即可在电脑上的这个标签页中打开。";
 "Entire Screen" = "整个屏幕";
 "Every face has the Nerd Font symbols, so a prompt that draws icons on your computer draws them here too." = "所有字体都带 Nerd Font 符号，电脑上提示符里的图标在这里也能正常显示。";
@@ -319,8 +319,8 @@
 "Mark a spot and describe it first" = "请先标记一处并描述它";
 "Memories" = "记忆";
 "Message" = "消息";
-"Message Alma" = "给 Alma 发消息";
-"Messages the Alma bot won’t answer itself: DMs from others, and group replies or @-mentions for you." = "Alma 机器人不会自己回答的消息：别人的私信，以及群里回复你或 @ 你的消息。";
+"Message Suzuka" = "给 Suzuka 发消息";
+"Messages the Suzuka bot won’t answer itself: DMs from others, and group replies or @-mentions for you." = "Suzuka 机器人不会自己回答的消息：别人的私信，以及群里回复你或 @ 你的消息。";
 "Microphone is off" = "麦克风已关闭";
 "Model" = "模型";
 "Model ID" = "模型 ID";
@@ -344,7 +344,7 @@
 "Needs Input" = "需要输入";
 "Needs Remote Access" = "需要远程访问";
 "Not supported by this relay" = "当前中继不支持";
-"Your computer uses a self-hosted relay without push keys, so it can't notify this phone. Notifications reach the Alma app only through the Alma relay." = "电脑使用的自建中继没有推送密钥，无法向这台手机发送通知。Alma App 只能经 Alma 官方中继收到通知。";
+"Your computer uses a self-hosted relay without push keys, so it can't notify this phone. Notifications reach the Suzuka app only through the Suzuka relay." = "电脑使用的自建中继没有推送密钥，无法向这台手机发送通知。Suzuka App 只能经 Suzuka 官方中继收到通知。";
 "Needs You" = "需要你";
 "Needs input" = "需要输入";
 "Needs your OK" = "需要你确认";
@@ -397,7 +397,7 @@
 "offline" = "离线";
 "Online" = "在线";
 "On" = "开";
-"On your computer, open Alma → Settings → Remote Access." = "在电脑上打开 Alma → 设置 → 远程访问。";
+"On your computer, open Suzuka → Settings → Remote Access." = "在电脑上打开 Suzuka → 设置 → 远程访问。";
 "On your local Wi-Fi" = "在本地 Wi-Fi 中";
 "Don't show again" = "不再提示";
 "Local Wi-Fi notice" = "本地 Wi-Fi 提示";
@@ -453,7 +453,7 @@
 "Quote Selection" = "引用所选内容";
 "Quote…" = "引用…";
 "React with %@" = "用 %@ 回应";
-"Read Alma's replies aloud" = "朗读 Alma 的回复";
+"Read Suzuka's replies aloud" = "朗读 Suzuka 的回复";
 "Read with the phone's voice" = "用手机自带的声音朗读";
 "Read Aloud" = "朗读";
 "Recap" = "回顾";
@@ -483,7 +483,7 @@
 "Reorder Projects…" = "重新排序项目…";
 "Reply" = "回复";
 "Reply to %@: %@" = "回复%1$@：%2$@";
-"Replying to Alma" = "回复 Alma";
+"Replying to Suzuka" = "回复 Suzuka";
 "Replying to yourself" = "回复你自己";
 "Report" = "报告";
 "Report results to the chat" = "把结果汇报到对话";
@@ -509,7 +509,7 @@
 "Routine · Paused" = "例行任务 · 已暂停";
 "Routine · Removed" = "例行任务 · 已删除";
 "Routines" = "例行任务";
-"Routines, work you hand to Alma and its herdr chats show here while they run." = "例行任务、你交给 Alma 的工作以及它的 herdr 对话，运行时会显示在这里。";
+"Routines, work you hand to Suzuka and its herdr chats show here while they run." = "例行任务、你交给 Suzuka 的工作以及它的 herdr 对话，运行时会显示在这里。";
 "Rules" = "规则";
 "Run now" = "立即运行";
 "Running" = "运行中";
@@ -517,7 +517,7 @@
 "Running tasks" = "运行中的任务";
 "Same as Computer paints the theme the computer has chosen for this appearance, so both terminals look alike." = "“与电脑相同”会使用电脑为当前外观选择的主题，让两边的终端看起来一样。";
 "Scan QR code" = "扫描二维码";
-"Scan the QR in Alma → Settings → Remote Access" = "扫描 Alma → 设置 → 远程访问 中的二维码";
+"Scan the QR in Suzuka → Settings → Remote Access" = "扫描 Suzuka → 设置 → 远程访问 中的二维码";
 "Screen" = "屏幕";
 "Screen unavailable" = "屏幕不可用";
 "Screen width" = "屏幕宽度";
@@ -653,11 +653,11 @@
 "Unmute %@" = "取消静音 %@";
 "Unmute Tab" = "取消静音标签页";
 "Unpin" = "取消置顶";
-"Update Alma on the computer to see which is in use" = "更新电脑上的 Alma 才能看到正在使用哪个";
-"Update Alma on your Mac" = "请更新 Mac 上的 Alma";
-"Update Alma on your computer to create projects from here." = "更新电脑上的 Alma 后即可在这里创建项目。";
-"Update Alma on your computer to follow the subagent's own steps. Its result is below." = "更新电脑上的 Alma 后才能查看子 Agent 的每一步，下面是它的结果。";
-"Update Alma on your computer to read %@'s chats here. Use the screen view until then." = "更新电脑上的 Alma 后即可在这里阅读 %@ 的对话，在此之前请使用屏幕视图。";
+"Update Suzuka on the computer to see which is in use" = "更新电脑上的 Suzuka 才能看到正在使用哪个";
+"Update Suzuka on your Mac" = "请更新 Mac 上的 Suzuka";
+"Update Suzuka on your computer to create projects from here." = "更新电脑上的 Suzuka 后即可在这里创建项目。";
+"Update Suzuka on your computer to follow the subagent's own steps. Its result is below." = "更新电脑上的 Suzuka 后才能查看子 Agent 的每一步，下面是它的结果。";
+"Update Suzuka on your computer to read %@'s chats here. Use the screen view until then." = "更新电脑上的 Suzuka 后即可在这里阅读 %@ 的对话，在此之前请使用屏幕视图。";
 "Use This Folder" = "使用此文件夹";
 "Use the browser" = "使用浏览器";
 "Use these words" = "使用这些文字";
@@ -677,8 +677,8 @@
 "Waiting…" = "等待中…";
 "Warning" = "警告";
 "Web search, fetching pages" = "网页搜索、抓取页面";
-"What Alma does" = "Alma 做了什么";
-"What came of work Alma did on the side, as a message from her." = "Alma 在后台完成的工作，会以她的消息告诉你结果。";
+"What Suzuka does" = "Suzuka 做了什么";
+"What came of work Suzuka did on the side, as a message from her." = "Suzuka 在后台完成的工作，会以她的消息告诉你结果。";
 "What routines, dispatched work and routed messages may do in the background. “Ask first” holds the step and asks you here and in the chat." = "例行任务、派发的工作和转发的消息在后台可以做什么。“先询问”会暂停这一步，并在这里和对话中询问你。";
 "What to change here?" = "这里要改什么？";
 "When off, messages are only noted." = "关闭时，消息只做记录。";
@@ -729,7 +729,7 @@
 "%lld other steps" = "其他 %lld 步";
 "Recurring" = "循环";
 "Message from @%@" = "来自 @%@ 的消息";
-"Update Alma on your computer to browse an agent's files." = "更新电脑上的 Alma 后才能浏览 Agent 的文件。";
+"Update Suzuka on your computer to browse an agent's files." = "更新电脑上的 Suzuka 后才能浏览 Agent 的文件。";
 "1 tab" = "1 个标签页";
 "%lld tabs" = "%lld 个标签页";
 "1 agent" = "1 个 Agent";
@@ -753,16 +753,16 @@
 "This pane is no longer open." = "这个窗格已经关闭。";
 "The restart didn't work." = "重启没有成功。";
 "Deny" = "拒绝";
-"It's on another device. Open Alma to answer." = "它在另一台设备上。请打开 Alma 回答。";
-"Alma isn't paired with this device." = "Alma 尚未与这台设备配对。";
-"Open Alma to answer." = "请打开 Alma 回答。";
-"The question changed. Open Alma to see it." = "问题已经变了。请打开 Alma 查看。";
+"It's on another device. Open Suzuka to answer." = "它在另一台设备上。请打开 Suzuka 回答。";
+"Suzuka isn't paired with this device." = "Suzuka 尚未与这台设备配对。";
+"Open Suzuka to answer." = "请打开 Suzuka 回答。";
+"The question changed. Open Suzuka to see it." = "问题已经变了。请打开 Suzuka 查看。";
 "Couldn't answer the agent" = "没能回答 Agent";
 "The computer answered with HTTP %lld." = "电脑返回了 HTTP %lld。";
-"Update Alma on your computer to do this from here." = "更新电脑上的 Alma 后才能在这里操作。";
-"Update Alma on your computer to restart %@ from here." = "更新电脑上的 Alma 后才能在这里重启 %@。";
+"Update Suzuka on your computer to do this from here." = "更新电脑上的 Suzuka 后才能在这里操作。";
+"Update Suzuka on your computer to restart %@ from here." = "更新电脑上的 Suzuka 后才能在这里重启 %@。";
 "Lost touch with the computer while %@ restarted. Check the screen." = "%@ 重启时与电脑失去了联系，请查看屏幕。";
-"Update Alma on your computer to send files." = "更新电脑上的 Alma 后才能发送文件。";
+"Update Suzuka on your computer to send files." = "更新电脑上的 Suzuka 后才能发送文件。";
 "Upload failed." = "上传失败。";
 "Agents" = "Agent";
 "Message %@" = "给 %@ 发消息";
@@ -807,8 +807,8 @@
 "Speech recognition couldn't start." = "语音识别无法启动。";
 "Stopped: a call or another app took the microphone." = "已停止：通话或其他应用占用了麦克风。";
 "The phone's audio restarted. Try again." = "手机音频已重启，请重试。";
-"Allow Alma to use the microphone and speech recognition in Settings." = "请在设置中允许 Alma 使用麦克风和语音识别。";
-"Allow Alma to use the microphone in Settings." = "请在设置中允许 Alma 使用麦克风。";
+"Allow Suzuka to use the microphone and speech recognition in Settings." = "请在设置中允许 Suzuka 使用麦克风和语音识别。";
+"Allow Suzuka to use the microphone in Settings." = "请在设置中允许 Suzuka 使用麦克风。";
 "Speech recognition isn't available right now." = "语音识别暂时不可用。";
 "Download the %@ model in Settings → Voice Input." = "请在 设置 → 语音输入 中下载 %@ 模型。";
 "Add your Doubao keys in Settings → Voice Input." = "请在 设置 → 语音输入 中添加豆包密钥。";
@@ -859,15 +859,15 @@
 "Content" = "内容";
 "Browser" = "浏览器";
 "Control" = "控制";
-"Alma can't tell you when a reply finishes or it has a question while you're away from your computer." = "你不在电脑旁时，Alma 无法在回复完成或有问题要问时通知你。";
-"Notifications travel through Remote Access. Turn it on in Alma on your computer (Settings → Remote Access) and pair again." = "通知经由远程访问送达。请在电脑上的 Alma 中开启（设置 → 远程访问），然后重新配对。";
-"Alma tells you when a reply finishes or it has a question, while you're away from your computer." = "你不在电脑旁时，Alma 会在回复完成或有问题要问时通知你。";
+"Suzuka can't tell you when a reply finishes or it has a question while you're away from your computer." = "你不在电脑旁时，Suzuka 无法在回复完成或有问题要问时通知你。";
+"Notifications travel through Remote Access. Turn it on in Suzuka on your computer (Settings → Remote Access) and pair again." = "通知经由远程访问送达。请在电脑上的 Suzuka 中开启（设置 → 远程访问），然后重新配对。";
+"Suzuka tells you when a reply finishes or it has a question, while you're away from your computer." = "你不在电脑旁时，Suzuka 会在回复完成或有问题要问时通知你。";
 "Connection" = "连接";
 "End-to-end" = "端到端";
 "Transport only" = "仅传输层";
 "this device" = "此设备";
 "Follows this device's appearance" = "跟随本设备的外观";
-"The computer uses Alma's stock look" = "电脑使用 Alma 的默认外观";
+"The computer uses Suzuka's stock look" = "电脑使用 Suzuka 的默认外观";
 "The computer's theme is not here yet" = "电脑的主题这里还没有";
 "On this device. Words appear as you speak; SenseVoice re-reads them when you finish." = "在本机运行。边说边出字；说完后 SenseVoice 会再校对一遍。";
 "On this device, in your phone's language. Nothing to set up." = "在本机运行，使用手机的语言，无需设置。";
@@ -910,7 +910,7 @@
 "1 step" = "1 个步骤";
 "1 tool used" = "使用了 1 个工具";
 "Add a note" = "添加备注";
-"Allow Alma to add photos in Settings to save images." = "请在设置中允许 Alma 添加照片，以便保存图片。";
+"Allow Suzuka to add photos in Settings to save images." = "请在设置中允许 Suzuka 添加照片，以便保存图片。";
 "Arrow" = "箭头";
 "Attachment" = "附件";
 "Background run" = "后台运行";
@@ -1005,10 +1005,10 @@
 "System note" = "系统备注";
 "task %@" = "任务 %@";
 "task" = "任务";
-"Tell Alma what matters to you and it keeps it here." = "告诉 Alma 你在意的事，它会记在这里。";
-"That isn't an Alma pairing link." = "这不是 Alma 配对链接。";
+"Tell Suzuka what matters to you and it keeps it here." = "告诉 Suzuka 你在意的事，它会记在这里。";
+"That isn't a Suzuka pairing link." = "这不是 Suzuka 配对链接。";
 "The computer did not open the socket in time" = "电脑未能及时打开连接";
-"Alma on this computer doesn't answer for bots right now. Restart Alma there; if that doesn't help, install its latest version again." = "这台电脑上的 Alma 现在不回应机器人的请求。请在那台电脑上重启 Alma；还不行的话，重新安装最新版。";
+"Suzuka on this computer doesn't answer for bots right now. Restart Suzuka there; if that doesn't help, install its latest version again." = "这台电脑上的 Suzuka 现在不回应机器人的请求。请在那台电脑上重启 Suzuka；还不行的话，重新安装最新版。";
 "The computer's answer couldn't be read." = "没能读懂电脑返回的内容。";
 "The computer did not respond in time" = "电脑未能及时响应";
 "The computer stopped answering through the relay" = "电脑已停止通过中继响应";
@@ -1042,7 +1042,7 @@
 "Weekends" = "周末";
 "Work" = "工作";
 "Worked" = "已处理";
-"Your computer isn't connected to the relay right now. Make sure it's awake with Alma running, then try again." = "你的电脑当前未连接到中继。请确认电脑处于唤醒状态且 Alma 正在运行，然后重试。";
+"Your computer isn't connected to the relay right now. Make sure it's awake with Suzuka running, then try again." = "你的电脑当前未连接到中继。请确认电脑处于唤醒状态且 Suzuka 正在运行，然后重试。";
 "Your message didn't reach your computer." = "消息未送达你的电脑。";
 "your message" = "你的消息";
 "%@. %@." = "%1$@。%2$@。";
@@ -1247,7 +1247,7 @@
 "Relay only" = "仅中继";
 "No update is ready on the computer." = "电脑上还没有可安装的更新。";
 "The update isn't downloaded on the computer yet." = "电脑上的更新还没下载完。";
-"Alma on the Computer" = "电脑上的 Alma";
+"Suzuka on the Computer" = "电脑上的 Suzuka";
 "Restarting to Update…" = "正在重启以完成更新…";
 "Restart to Update" = "重启以更新";
 "Download Update" = "下载更新";
@@ -1256,20 +1256,20 @@
 "Up to Date" = "已是最新版本";
 "Couldn't Check for Updates" = "无法检查更新";
 "Couldn't check for updates." = "无法检查更新。";
-"Restart Alma on the computer to update?" = "重启电脑上的 Alma 以完成更新？";
+"Restart Suzuka on the computer to update?" = "重启电脑上的 Suzuka 以完成更新？";
 "Restart Now" = "立即重启";
-"Alma closes and reopens on the new version, which takes a few seconds. A reply being written stops." = "Alma 会关闭并以新版本重新打开，只需几秒钟。正在生成的回复会中断。";
+"Suzuka closes and reopens on the new version, which takes a few seconds. A reply being written stops." = "Suzuka 会关闭并以新版本重新打开，只需几秒钟。正在生成的回复会中断。";
 "Confirm on the computer" = "请在电脑上确认";
 "Couldn't restart" = "无法重启";
-"This version of Alma on the computer asks there before it restarts. Updates after this one can be finished from the phone." = "电脑上这个版本的 Alma 会先在电脑上询问再重启。之后的更新就可以直接在手机上完成了。";
-"Alma %@ is ready" = "Alma %@ 已就绪";
+"This version of Suzuka on the computer asks there before it restarts. Updates after this one can be finished from the phone." = "电脑上这个版本的 Suzuka 会先在电脑上询问再重启。之后的更新就可以直接在手机上完成了。";
+"Suzuka %@ is ready" = "Suzuka %@ 已就绪";
 "On your computer" = "在你的电脑上";
 "On %@" = "在 %@ 上";
 "Restart" = "重启";
 "Computer restarting to update" = "电脑正在重启以完成更新";
 "New Folder" = "新建文件夹";
 "Couldn't create the folder" = "无法新建文件夹";
-"Update Alma on your computer to make folders from here." = "请先更新电脑上的 Alma，才能在这里新建文件夹。";
+"Update Suzuka on your computer to make folders from here." = "请先更新电脑上的 Suzuka，才能在这里新建文件夹。";
 "Picture stalled" = "画面卡住了";
 
 /* Personal → Today (PersonalToday.kt, TodayView.kt). */
@@ -1304,10 +1304,10 @@
 "More space" = "更多空间";
 "Remote screen" = "远程屏幕";
 "Another phone is using it. Turn this off and on again to take it back." = "另一台手机正在使用。关掉再打开即可收回。";
-"This computer can't make a display at the phone's shape. It needs a Mac with the latest Alma." = "这台电脑无法创建手机形状的显示器，需要装有最新版 Alma 的 Mac。";
+"This computer can't make a display at the phone's shape. It needs a Mac with the latest Suzuka." = "这台电脑无法创建手机形状的显示器，需要装有最新版 Suzuka 的 Mac。";
 "The Mac has no screen of its own to put the display beside." = "这台 Mac 没有自己的屏幕，无法在旁边加显示器。";
-"Something on the Mac kept making the phone's display its main one (a remote-desktop app, perhaps). Alma put it back 3 times, then stopped, so the Mac's own display is shown." = "Mac 上有程序（可能是远程桌面软件）一直把手机显示器设成主显示器。Alma 改回了 3 次都被改掉，就停了下来，先显示 Mac 自己的屏幕。";
-"The Mac's Alma is too old to put the display beside another app's virtual display (a remote-desktop app's). Update Alma on the Mac." = "Mac 上的 Alma 版本太旧，遇到别的程序的虚拟显示器（比如远程桌面软件的）不会建手机显示器。请更新 Mac 上的 Alma。";
+"Something on the Mac kept making the phone's display its main one (a remote-desktop app, perhaps). Suzuka put it back 3 times, then stopped, so the Mac's own display is shown." = "Mac 上有程序（可能是远程桌面软件）一直把手机显示器设成主显示器。Suzuka 改回了 3 次都被改掉，就停了下来，先显示 Mac 自己的屏幕。";
+"The Mac's Suzuka is too old to put the display beside another app's virtual display (a remote-desktop app's). Update Suzuka on the Mac." = "Mac 上的 Suzuka 版本太旧，遇到别的程序的虚拟显示器（比如远程桌面软件的）不会建手机显示器。请更新 Mac 上的 Suzuka。";
 "The Mac couldn't make the display: %@" = "Mac 未能创建显示器：%@";
 "Live translation" = "实时翻译";
 "Agent replies" = "Agent 回复";
@@ -1316,7 +1316,7 @@
 "Bilingual" = "双语对照";
 "Emphasize" = "突出显示";
 "Picked up where it left off" = "已从上次中断处继续";
-"Alma restarted while this task was running, so it continued from where it stopped. Nothing you need to do." = "任务进行中 Alma 重启了，已自动从中断处接着做，无需操作。";
+"Suzuka restarted while this task was running, so it continued from where it stopped. Nothing you need to do." = "任务进行中 Suzuka 重启了，已自动从中断处接着做，无需操作。";
 
 /* Project chat filters (Discord: Been) */
 "Filter Chats" = "筛选聊天";
@@ -1403,7 +1403,7 @@
 "Full text" = "全文";
 "This message is long; showing the first %@ of %@." = "消息过长，仅显示前 %1$@（共 %2$@）。";
 "Couldn't bring %@ here" = "没能把 %@ 切换到这里";
-"Update Alma on the computer to open apps from here" = "电脑上的 Alma 需要更新，才能从这里打开应用";
+"Update Suzuka on the computer to open apps from here" = "电脑上的 Suzuka 需要更新，才能从这里打开应用";
 "Desktop Layout" = "以电脑版显示";
 "Mobile Layout" = "以手机版显示";
 "Couldn't Read Aloud" = "无法朗读";
@@ -1415,7 +1415,7 @@
 
 /* Settings: Update All Devices */
 "Update All Devices" = "更新全部设备";
-"Update Alma on all your devices?" = "更新所有设备上的 Alma？";
+"Update Suzuka on all your devices?" = "更新所有设备上的 Suzuka？";
 "Update All" = "全部更新";
 "Each one downloads its update and restarts on it. A reply being written there stops." = "每台设备会下载更新并重启到新版本，正在写的回复会停止。";
 "%lld restarting to update" = "%lld 台正在重启更新";
@@ -1460,7 +1460,7 @@
 "The lock screen can't be shown here. Type the password on the keyboard and press Return; the screen comes back by itself." = "锁屏画面无法显示，可以直接用下方键盘盲输密码并回车解锁，画面会自动回来。";
 "Locked — type the password to unlock" = "已锁屏，可盲输密码解锁";
 "Pat" = "拍一拍";
-"You patted Alma" = "你拍了拍 Alma";
+"You patted Suzuka" = "你拍了拍 Suzuka";
 
 /* Settings → Appearance → Text Size */
 "Text Size" = "文字大小";
@@ -1533,8 +1533,8 @@
 "No skills yet" = "还没有技能";
 "Save without asking" = "直接保存，不再询问";
 "Learn skills from chats" = "从对话中提取技能";
-"After a chat with many tool calls, Alma saves what it learned as a skill." = "一段调用了很多工具的对话结束后，Alma 会把学到的做法直接存成技能。";
-"After a chat with many tool calls, Alma suggests a skill under the reply for you to create or dismiss." = "一段调用了很多工具的对话结束后，Alma 会在回复下面建议一个技能，由你决定创建还是忽略。";
+"After a chat with many tool calls, Suzuka saves what it learned as a skill." = "一段调用了很多工具的对话结束后，Suzuka 会把学到的做法直接存成技能。";
+"After a chat with many tool calls, Suzuka suggests a skill under the reply for you to create or dismiss." = "一段调用了很多工具的对话结束后，Suzuka 会在回复下面建议一个技能，由你决定创建还是忽略。";
 "%@ is waiting for you to confirm an action. Answer it above first." = "%@ 在等你确认一个操作，先在上面回答它";
 
 "No archived chats" = "没有已归档的对话";
@@ -1554,7 +1554,7 @@
 
 /* Herdr chat message card alignment */
 "Copy as Plain Text" = "复制为纯文本";
-"Update Alma on that computer to branch a chat." = "请更新那台电脑上的 Alma 以创建对话分支。";
+"Update Suzuka on that computer to branch a chat." = "请更新那台电脑上的 Suzuka 以创建对话分支。";
 "Couldn't create the branch." = "无法创建分支。";
 "Lost touch with the computer while branching. Check the chat." = "创建分支时与电脑断开连接，请检查对话。";
 
@@ -1566,7 +1566,7 @@
 "Confirm each tool call" = "每次操作前询问确认";
 "Claude decides when to ask" = "由 Claude 决定何时询问";
 "Skip all permission prompts" = "跳过所有权限询问";
-"Update Alma on your computer to change permissions from here." = "请更新电脑上的 Alma 以在此切换权限模式。";
+"Update Suzuka on your computer to change permissions from here." = "请更新电脑上的 Suzuka 以在此切换权限模式。";
 "Lost touch with the computer while changing permissions for %@. Check the screen." = "为 %@ 切换权限时与电脑断开连接，请检查屏幕。";
 
 /* Live upstream retry status */
@@ -1598,9 +1598,9 @@
 "App Icon" = "应用图标";
 "Colorful" = "彩色";
 "Adapts to light, dark, and tinted home screens" = "适配浅色、深色与着色主屏幕";
-"Full-color portrait, matching desktop" = "彩色立体头像，与桌面端一致";
-"White portrait on a dark slate tile" = "深色底上的白色线稿头像";
-"Changes Alma's icon on your Home Screen and in the app." = "更改主屏幕和应用内的 Alma 图标。";
+"Full-color portrait, matching desktop" = "与桌面端一致的暖金底彩色头像";
+"White portrait on a dark slate tile" = "深色底上的白色剪影";
+"Changes Suzuka's icon on your Home Screen and in the app." = "更改主屏幕和应用内的 Suzuka 图标。";
 "This device doesn't support custom app icons." = "此设备不支持自定义应用图标。";
 "Couldn't change app icon" = "无法更改应用图标";
 
@@ -1714,7 +1714,7 @@
 "Group Chat Memberships" = "群聊成员关系";
 "Join Group" = "加入群聊";
 "Join Group Chat" = "加入群聊";
-"Join this bot to Alma Team channels or external Telegram, Discord, Feishu, or WeChat groups." = "让该机器人加入 Alma 团队频道，或外部 Telegram、Discord、飞书、微信群聊。";
+"Join this bot to Suzuka Team channels or external Telegram, Discord, Feishu, or WeChat groups." = "让该机器人加入 Suzuka 团队频道，或外部 Telegram、Discord、飞书、微信群聊。";
 "Known Groups & Team Channels" = "已知群聊与团队频道";
 "External Group by ID" = "按 ID 加入外部群聊";
 "Not joined to any group chats." = "尚未加入任何群聊。";
@@ -1776,7 +1776,7 @@
 "Photo" = "图片";
 "Choose Photo" = "选择图片";
 "This picture can't be read" = "这张图片无法读取";
-"Update Alma on your computer to give a bot a picture." = "更新电脑上的 Alma 后才能给机器人设置图片。";
+"Update Suzuka on your computer to give a bot a picture." = "更新电脑上的 Suzuka 后才能给机器人设置图片。";
 "Custom emoji (optional)" = "自定义表情符号（可选）";
 "Orb" = "圆球";
 "Squircle" = "方圆";
@@ -1820,13 +1820,13 @@
 "Switch Model" = "换模型继续";
 "Use" = "使用";
 "Same as computer" = "跟随电脑";
-"Alma and herdr" = "Alma 和 herdr";
-"Alma only" = "仅 Alma";
+"Suzuka and herdr" = "Suzuka 和 herdr";
+"Suzuka only" = "仅 Suzuka";
 "herdr only" = "仅 herdr";
 "Channels" = "渠道";
 "Unbind" = "解除绑定";
 "Bind a Chat" = "绑定会话";
-"Chats here continue this bot's conversation in Alma — one context everywhere." = "这些会话里的消息接着 Alma 里和它的主对话，换渠道也是同一段上下文。";
+"Chats here continue this bot's conversation in Suzuka — one context everywhere." = "这些会话里的消息接着 Suzuka 里和它的主对话，换渠道也是同一段上下文。";
 "No chats yet — message the Telegram, Discord, Feishu or WeChat bot first." = "还没有会话——先在 Telegram、Discord、飞书或微信里给机器人发条消息。";
 "Add by chat ID…" = "按会话 ID 添加…";
 "Chat ID" = "会话 ID";
@@ -1842,9 +1842,9 @@
 "Goals & Loops" = "目标和循环";
 "Changes & Git" = "改动和 Git";
 
-/* The guide for Alma's browser extension, under a turn that needed the browser (Chat/BrowserGuideCard.swift) */
-"Let Alma use your browser" = "让 Alma 用你的浏览器";
-"Add its extension on your computer, once. Alma works in a tab group of its own and leaves your tabs alone." = "在电脑上装一次就好。Alma 只在自己的标签页组里操作，不会动你正在用的标签页。";
+/* The guide for Suzuka's browser extension, under a turn that needed the browser (Chat/BrowserGuideCard.swift) */
+"Let Suzuka use your browser" = "让 Suzuka 用你的浏览器";
+"Add its extension on your computer, once. Suzuka works in a tab group of its own and leaves your tabs alone." = "在电脑上装一次就好。Suzuka 只在自己的标签页组里操作，不会动你正在用的标签页。";
 "Your tab" = "你的标签页";
 "your browser" = "你的浏览器";
 "Open the extensions page" = "打开扩展程序页面";
@@ -1860,11 +1860,11 @@
 "Connected to %@" = "已连接 %@";
 "The browser extension is connected now. Please go on." = "浏览器扩展已经连上了，请继续。";
 "Open %@ to go on" = "打开 %@ 就能继续";
-"Alma's extension is in it and connects by itself." = "里面已经装好 Alma 的扩展，打开后会自动连接。";
+"Suzuka's extension is in it and connects by itself." = "里面已经装好 Suzuka 的扩展，打开后会自动连接。";
 "Add It Again" = "重新安装";
 "Reload the extension once" = "把扩展重新加载一次";
-"Press the reload button on Alma's card. After that it updates by itself." = "点一下 Alma 卡片上的重新加载按钮，以后它会自动更新。";
-"Open this chat in Alma on your computer: the steps and the folder are there." = "在电脑上打开 Alma 里的这个对话，那里有安装步骤和要拖的文件夹。";
+"Press the reload button on Suzuka's card. After that it updates by itself." = "点一下 Suzuka 卡片上的重新加载按钮，以后它会自动更新。";
+"Open this chat in Suzuka on your computer: the steps and the folder are there." = "在电脑上打开 Suzuka 里的这个对话，那里有安装步骤和要拖的文件夹。";
 "Coding Agents" = "编程智能体";
 "Not Installed" = "未安装";
 "Update" = "更新";
@@ -1878,9 +1878,12 @@
 "This usually passes. Try again." = "通常重试一次就好。";
 "Not enough disk space" = "磁盘空间不足";
 "Free up some space on the computer, then try again." = "请在电脑上腾出一些空间，然后重试。";
-"Alma couldn't write the files" = "Alma 没法写入文件";
+"Suzuka couldn't write the files" = "Suzuka 没法写入文件";
 "A folder on the computer isn't writable." = "电脑上有个文件夹不可写。";
 "It took too long" = "耗时太久了";
 "The connection may be slow. Try again." = "网络可能比较慢，请重试。";
 "This computer isn't supported yet" = "暂不支持这台电脑";
 "Something the installer needs is missing" = "缺少安装所需的组件";
+"Next question" = "下一题";
+"Previous question" = "上一题";
+"Answer" = "去回答";

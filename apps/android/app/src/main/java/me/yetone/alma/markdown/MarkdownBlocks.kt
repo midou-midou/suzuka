@@ -588,8 +588,9 @@ fun MarkdownText(text: String, streaming: Boolean = false) {
  *  [head] when only the top of the message shows. */
 @Composable
 private fun TopBlock(block: MarkdownBlock, streaming: Boolean, live: Boolean, selectable: Boolean, head: Dp?) {
+    val canSelect = selectable && !live
     when (val kind = block.kind) {
-        MdKind.Code -> CodeBlockView(block.text, live)
+        MdKind.Code -> CodeBlockView(block.text, live, selectable = canSelect)
         MdKind.Math -> MathBlockView(block.text)
         is MdKind.Alert -> AlertBlockView(kind.kind, block.text, live)
         is MdKind.Details -> DetailsBlockView(kind.summary, block.text, live)
@@ -597,7 +598,7 @@ private fun TopBlock(block: MarkdownBlock, streaming: Boolean, live: Boolean, se
         MdKind.Prose -> {
             // chat/LiveTranslate.kt: its translation under it or
             // in its place, in the chats that ask for it.
-            me.yetone.alma.chat.LiveProse(block.text, live, render = { md, muted -> LiveTranslationText(md, muted, selectable) }) {
+            me.yetone.alma.chat.LiveProse(block.text, live, render = { md, muted -> LiveTranslationText(md, muted, canSelect) }) {
                 // While it is written, what stands keeps its nodes from step to
                 // step, and the last step's parse is the finished block's too:
                 // the end of a reply lays nothing out again.
@@ -605,7 +606,7 @@ private fun TopBlock(block: MarkdownBlock, streaming: Boolean, live: Boolean, se
                 val doc = if (streaming) written.next(block.text) else MdCache.written(block.text, written.finish(block.text))
                 // Per block, not on the stack: one selection host per block keeps long replies cheap.
                 if (head != null) MdHead(doc, head)
-                else if (selectable) SelectionContainer { MdChildren(doc, MdCtx(depth = 0)) } else MdChildren(doc, MdCtx(depth = 0))
+                else if (canSelect) SelectionContainer { MdChildren(doc, MdCtx(depth = 0)) } else MdChildren(doc, MdCtx(depth = 0))
             }
         }
     }
@@ -714,7 +715,7 @@ fun MarkdownDocument(text: String, modifier: Modifier = Modifier, contentPadding
                     if (row.gap > 0.dp) Spacer(Modifier.height(row.gap))
                     when (row) {
                         is MdRow.Block -> when (val kind = row.block.kind) {
-                            MdKind.Code -> CodeBlockView(row.block.text, false)
+                            MdKind.Code -> CodeBlockView(row.block.text, false, selectable = selectable)
                             MdKind.Math -> MathBlockView(row.block.text)
                             is MdKind.Alert -> AlertBlockView(kind.kind, row.block.text, false)
                             is MdKind.Details -> DetailsBlockView(kind.summary, row.block.text, false)
@@ -1251,7 +1252,7 @@ fun CodeBlockView(source: String, streaming: Boolean = false, diagram: Boolean =
         Hairline()
         Box(Modifier.fillMaxWidth().copySweep(copySeq, dark).horizontalScroll(rememberScrollState())) {
             // A selection needs the whole text.
-            if (selectable) Box(Modifier.padding(12.dp)) { HighlightedCode(p.second, p.first, streaming) }
+            if (selectable) SelectionContainer { Box(Modifier.padding(12.dp)) { HighlightedCode(p.second, p.first, streaming) } }
             else CodeSheet(p.second, p.first, streaming, Modifier.padding(12.dp))
         }
     }

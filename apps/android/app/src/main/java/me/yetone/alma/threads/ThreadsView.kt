@@ -148,6 +148,7 @@ fun ThreadsView(app: AppModel) {
     }
     var reordering by remember { mutableStateOf(false) }
     var creatingProject by remember { mutableStateOf(false) }
+    var quotaSheetOpen by remember { mutableStateOf(false) }
     /** The project whose More Folders sheet is open. */
     var foldersOf by remember { mutableStateOf<String?>(null) }
     // The computer's screen, in a sheet (3777afab: Control Computer beside Settings).
@@ -384,6 +385,16 @@ fun ThreadsView(app: AppModel) {
     // list in its place): back within a minute the cards stay as they were;
     // later, every card folds back to the recent five.
     val listCovered = path.ids.isNotEmpty() && (!wide || path.ids.first() == AgentRoute.HOME)
+    // Poll only the desktop server's cached quota snapshot (never invokes vendor/CLI commands).
+    LaunchedEffect(pairingId, app.status.isOnline, listCovered) {
+        if (!app.status.isOnline || listCovered) return@LaunchedEffect
+        while (true) {
+            app.refreshCachedQuotas()
+            delay(60_000L)
+        }
+    }
+    val quotaOrdered = remember(app.quotaAccounts) { QuotaGlance.order(app.quotaAccounts) }
+    val quotaPicks = remember(quotaOrdered, app.settings.quotaPins) { QuotaGlance.picks(quotaOrdered, app.settings.quotaPins) }
     var revealCoveredAt by remember { mutableStateOf<Long?>(null) }
     LaunchedEffect(listCovered) {
         if (listCovered) {
@@ -1040,7 +1051,19 @@ fun ThreadsView(app: AppModel) {
                                 if (layout == ThreadsLayout.Projects) projectsPlace = listState.firstVisibleItemIndex to listState.firstVisibleItemScrollOffset
                                 layout = it; Haptics.selection(); Defaults.set("threads.layout", it.key)
                             }
-                            Spacer(Modifier.weight(1f))
+                            if (quotaPicks.isNotEmpty()) {
+                                Box(
+                                    Modifier.weight(1f).padding(horizontal = 8.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    QuotaFloatingButton(quotaPicks) {
+                                        Haptics.selection()
+                                        quotaSheetOpen = true
+                                    }
+                                }
+                            } else {
+                                Spacer(Modifier.weight(1f))
+                            }
                             Box {
                                 NavCircleButton("square.and.pencil", "New Chat", enabled = app.status.isOnline,
                                     onLongClick = { Haptics.impact(Haptics.Impact.Medium); newMenu = true }) { newChat(null) }
@@ -1058,7 +1081,7 @@ fun ThreadsView(app: AppModel) {
                 NavBar(
                     // A sidebar's bar has no room for the title beside its buttons.
                     // A phone names the computer whose chats these are (Discord: Alex).
-                    title = if (sidebar) null else ({ ComputerTitle(app, if (onHerdrSide) "herdr" else "Alma", device = true, agents = onHerdrSide) }),
+                    title = if (sidebar) null else ({ ComputerTitle(app, if (onHerdrSide) "herdr" else "Suzuka", device = true, agents = onHerdrSide) }),
                     leading = {
                         // Beside a page the list offers to step aside (iOS's
                         // sidebarToggle); its bar is the only place it can.
@@ -1121,6 +1144,7 @@ fun ThreadsView(app: AppModel) {
     // Settings is shown by RootView, above this view's per-computer key:
     // another computer picked in it leaves Settings open (Discord: Been).
     if (reordering) ProjectOrderView(app) { reordering = false }
+    if (quotaSheetOpen) QuotaDetailSheet(quotaOrdered, app.settings.quotaPins) { quotaSheetOpen = false }
     if (creatingProject) {
         // The new project opens as a new chat in it, and shows in the list.
         NewProjectSheet(app, onDismiss = { creatingProject = false }) { ws -> newChat(ws.id) }

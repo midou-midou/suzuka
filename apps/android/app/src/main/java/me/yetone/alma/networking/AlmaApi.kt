@@ -4,6 +4,7 @@ package me.yetone.alma.networking
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import me.yetone.alma.chat.AcpCommandInfo
 import me.yetone.alma.chat.ChatMessage
 import me.yetone.alma.chat.ChatThread
 import me.yetone.alma.chat.CompactResult
@@ -76,6 +77,8 @@ data class AppSettings(
      *  (settings/BackgroundModel.kt). */
     val toolModel: String? = null,
     val translationModel: String? = null,
+    /** Quota accounts or windows pinned to the desktop sidebar footer (settings.ui.quotaPins). */
+    val quotaPins: List<String> = emptyList(),
 ) {
     companion object {
         fun from(json: JsonValue?) = AppSettings(
@@ -103,6 +106,7 @@ data class AppSettings(
             hiddenFeatures = json?.get("general")?.get("hiddenFeatures")?.array?.mapNotNull { it.string } ?: emptyList(),
             toolModel = json?.get("toolModel")?.get("model")?.string?.ifEmpty { null },
             translationModel = json?.get("liveTranslation")?.get("model")?.string?.ifEmpty { null },
+            quotaPins = json?.get("ui")?.get("quotaPins")?.array?.mapNotNull { it.string?.takeIf { s -> s.isNotEmpty() } } ?: emptyList(),
         )
     }
 }
@@ -319,7 +323,7 @@ class AlmaApi(val backend: Backend, val scope: String? = null, disk: DiskCache? 
     suspend fun browseFolders(path: String?, showHidden: Boolean = false): FolderListing {
         val r = backend.get("/api/fs/browse" + query("path" to path, "showHidden" to (if (showHidden) "true" else null)))
         // A Mac on an older Alma has no such route.
-        if (r.status == 404 && r.json?.get("code")?.string == null) throw ApiError(404, "Update Alma on your computer to create projects from here.")
+        if (r.status == 404 && r.json?.get("code")?.string == null) throw ApiError(404, "Update Suzuka on your computer to create projects from here.")
         return FolderListing.from(check(r).json) ?: throw ApiError(r.status, "Bad folder listing")
     }
 
@@ -328,7 +332,7 @@ class AlmaApi(val backend: Backend, val scope: String? = null, disk: DiskCache? 
     suspend fun createFolder(parent: String, name: String): String {
         val r = backend.post("/api/fs/mkdir", JsonValue.of("parent" to parent, "name" to name))
         // A Mac on an older Alma has no such route.
-        if (r.status == 404 && r.json?.get("code")?.string == null) throw ApiError(404, "Update Alma on your computer to make folders from here.")
+        if (r.status == 404 && r.json?.get("code")?.string == null) throw ApiError(404, "Update Suzuka on your computer to make folders from here.")
         return check(r).json?.get("path")?.string ?: throw ApiError(r.status, "Bad folder payload")
     }
 
@@ -347,7 +351,7 @@ class AlmaApi(val backend: Backend, val scope: String? = null, disk: DiskCache? 
         val r = backend.put("/api/workspaces/${java.net.URLEncoder.encode(id, "UTF-8").replace("+", "%20")}/additional-paths", JsonValue.of("paths" to paths))
         // A computer on an older Alma has no such route.
         // An older server has no such route: its catch-all 404 says "Route not found".
-        if (r.status == 404 && (r.json?.get("error")?.string ?: "Route not found") == "Route not found") throw ApiError(404, "Update Alma on your computer to give a project more folders.")
+        if (r.status == 404 && (r.json?.get("error")?.string ?: "Route not found") == "Route not found") throw ApiError(404, "Update Suzuka on your computer to give a project more folders.")
         return Workspace.from(check(r).json) ?: throw ApiError(r.status, "Bad project payload")
     }
 
@@ -502,6 +506,14 @@ class AlmaApi(val backend: Backend, val scope: String? = null, disk: DiskCache? 
         check(backend.delete("/api/threads/$id/scheduled-send"))
     }
 
+    /** Cached quota accounts already kept by the desktop server (GET /api/quotas?cached=1).
+     *  Never triggers vendor APIs or CLI usage commands. */
+    suspend fun cachedQuotas(): List<QuotaAccount> {
+        val resp = backend.get("/api/quotas?cached=1")
+        if (resp.status == 404 || resp.status == 403) return emptyList()
+        return check(resp).json?.get("accounts")?.array.orEmpty().mapNotNull { QuotaAccount.from(it) }
+    }
+
     suspend fun skills(workspacePath: String?): List<SkillInfo> =
         check(backend.get("/api/skills" + query("workspacePath" to workspacePath))).json?.get("skills")?.array.orEmpty().mapNotNull { SkillInfo.from(it) }
 
@@ -514,6 +526,21 @@ class AlmaApi(val backend: Backend, val scope: String? = null, disk: DiskCache? 
     /** Runs one on the computer and answers when it has ended. */
     suspend fun runPluginCommand(id: String) {
         check(backend.post("/api/plugins/execute-command", JsonValue.of("commandId" to id)))
+    }
+
+    /** Slash commands exposed by an ACP agent for an existing thread. */
+    suspend fun acpCommands(threadId: String, providerId: String): List<AcpCommandInfo> {
+        val tid = java.net.URLEncoder.encode(threadId, "UTF-8").replace("+", "%20")
+        val pid = java.net.URLEncoder.encode(providerId, "UTF-8").replace("+", "%20")
+        return check(backend.get("/api/threads/$tid/providers/$pid/acp-commands"))
+            .json?.get("commands")?.array.orEmpty().mapNotNull { AcpCommandInfo.from(it) }
+    }
+
+    /** Slash commands exposed by an ACP provider before a thread exists (new chat drafts). */
+    suspend fun providerAcpCommands(providerId: String, workspacePath: String? = null): List<AcpCommandInfo> {
+        val pid = java.net.URLEncoder.encode(providerId, "UTF-8").replace("+", "%20")
+        return check(backend.get("/api/providers/$pid/acp-commands" + query("workspacePath" to workspacePath)))
+            .json?.get("commands")?.array.orEmpty().mapNotNull { AcpCommandInfo.from(it) }
     }
 
     suspend fun referenceKinds(): List<ReferenceKindInfo> =
@@ -876,6 +903,64 @@ data class SkillExtractionPrefs(val enabled: Boolean = true, val autoSave: Boole
         fun from(settings: JsonValue?): SkillExtractionPrefs {
             val s = settings?.get("skillExtraction")
             return SkillExtractionPrefs(s?.get("enabled")?.bool ?: true, s?.get("autoSave")?.bool == true)
+        }
+    }
+}
+
+/** One allowance window of a desktop quota account (GET /api/quotas?cached=1). */
+data class QuotaWindow(
+    val name: String,
+    val group: String = "",
+    val used: Double = 0.0,
+    val display: String = "",
+    val text: String = "",
+    val unlimited: Boolean = false,
+    val resetsAt: String = "",
+) {
+    companion object {
+        fun from(j: JsonValue?): QuotaWindow? {
+            val name = j?.get("name")?.string ?: return null
+            return QuotaWindow(
+                name = name,
+                group = j.get("group")?.string.orEmpty(),
+                used = j.get("used")?.double ?: 0.0,
+                display = j.get("display")?.string.orEmpty(),
+                text = j.get("text")?.string.orEmpty(),
+                unlimited = j.get("unlimited")?.bool == true,
+                resetsAt = j.get("resetsAt")?.string.orEmpty(),
+            )
+        }
+    }
+}
+
+/** One account's cached quota snapshot from the desktop server. */
+data class QuotaAccount(
+    val id: String,
+    val provider: String,
+    val icon: String = "",
+    val name: String,
+    val account: String = "",
+    val plan: String = "",
+    val balance: String = "",
+    val asOf: String = "",
+    val windows: List<QuotaWindow> = emptyList(),
+) {
+    companion object {
+        fun from(j: JsonValue?): QuotaAccount? {
+            val id = j?.get("id")?.string?.takeIf { it.isNotEmpty() } ?: return null
+            val provider = j.get("provider")?.string.orEmpty()
+            val name = j.get("name")?.string?.takeIf { it.isNotEmpty() } ?: provider
+            return QuotaAccount(
+                id = id,
+                provider = provider,
+                icon = j.get("icon")?.string.orEmpty(),
+                name = name,
+                account = j.get("account")?.string.orEmpty(),
+                plan = j.get("plan")?.string.orEmpty(),
+                balance = j.get("balance")?.string.orEmpty(),
+                asOf = j.get("asOf")?.string.orEmpty(),
+                windows = j.get("windows")?.array.orEmpty().mapNotNull { QuotaWindow.from(it) },
+            )
         }
     }
 }

@@ -197,7 +197,7 @@ class ComposerAttachment(
  * Files bigger than this stay on the phone; the relay is not a file
  * transfer channel.
  */
-private const val MAX_FILE_BYTES = 20 * 1024 * 1024
+private const val MAX_FILE_BYTES = 50 * 1024 * 1024
 
 /** A video rides in the message itself (ComposerView.swift's 15 MB). */
 private const val MAX_VIDEO_BYTES = 15 * 1024 * 1024
@@ -209,6 +209,15 @@ private object KeptAttachments {
     /** Per computer, like the text. */
     fun key(pairingId: String?, threadId: String) = "${pairingId.orEmpty()}/$threadId"
 }
+
+/** Last non-empty ACP slash commands seen per (pairing, provider) so new chats
+ *  and restarted threads show agent commands immediately without waiting. */
+private object AcpCommandCache {
+    val byProvider = mutableMapOf<String, List<AcpCommandInfo>>()
+    fun key(pairingId: String?, providerId: String) = "${pairingId.orEmpty()}/$providerId"
+}
+
+private const val ACP_COMMANDS_RETRY_COOLDOWN_MS = 3_000L
 
 private enum class HoldPhase { Recording, Sending }
 
@@ -279,13 +288,18 @@ fun ComposerView(model: ThreadModel, more: () -> List<MenuItem> = { emptyList() 
     var dismissedSlashStart by remember { mutableStateOf<Int?>(null) }
     var tokens by remember { mutableStateOf<List<ComposerReferenceToken>>(emptyList()) }
     var skills by remember { mutableStateOf<List<SkillInfo>?>(null) }
+    var skillsWorkspaceId by remember { mutableStateOf<String?>(null) }
     var prompts by remember { mutableStateOf<List<PromptInfo>?>(null) }
     var plugins by remember { mutableStateOf<List<PluginCommandInfo>?>(null) }
+    var acpCommands by remember { mutableStateOf<List<AcpCommandInfo>?>(emptyList()) }
+    var acpLoadedKey by remember { mutableStateOf<String?>(null) }
+    var acpTriedAtMs by remember { mutableStateOf(0L) }
     var kinds by remember { mutableStateOf<List<ReferenceKindInfo>>(emptyList()) }
     var results by remember { mutableStateOf<List<ReferenceCandidate>>(emptyList()) }
     var searching by remember { mutableStateOf(false) }
     var searchTask by remember { mutableStateOf<Job?>(null) }
     var catalogTask by remember { mutableStateOf<Job?>(null) }
+    var acpTask by remember { mutableStateOf<Job?>(null) }
     var kindsTask by remember { mutableStateOf<Job?>(null) }
 
     // What the body needs of the text: whether it's empty, blank or has
@@ -364,7 +378,7 @@ fun ComposerView(model: ThreadModel, more: () -> List<MenuItem> = { emptyList() 
     val density = androidx.compose.ui.platform.LocalDensity.current
     val micPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (!granted) {
-            holdNote = "Allow Alma to use the microphone in Settings."
+            holdNote = "Allow Suzuka to use the microphone in Settings."
             handsFree = false
             tapped = false
         } else if ((handsFree || tapped) && hold == null && !dictation.isActive) {
@@ -458,38 +472,46 @@ fun ComposerView(model: ThreadModel, more: () -> List<MenuItem> = { emptyList() 
 
     // MARK: attachments
 
-    // Shrinks and encodes off the main thread: a full-size photo decoded,
-    // redrawn and base64'd on it would freeze the composer.
-    fun addImage(make: () -> ByteArray?) {
+    // Uploads original image bytes without resizing or recompression; only the
+    // small chip thumbnail is downsampled off the main thread.
+    fun addImage(make: () -> Triple<ByteArray, String, String?>?) {
         scope.launch {
             val encoded = withContext(Dispatchers.Default) {
-                val jpeg = runCatching { make() }.getOrNull() ?: return@withContext null
-                val preview = AttachmentImage.chip(jpeg) ?: return@withContext null
-                Triple(jpeg, "data:image/jpeg;base64," + Base64.encodeToString(jpeg, Base64.NO_WRAP), preview)
+                val (bytes, rawMime, rawName) = runCatching { make() }.getOrNull() ?: return@withContext null
+                val mime = rawMime.ifBlank { AttachmentImage.detectMimeType(bytes) }
+                val preview = AttachmentImage.chip(bytes) ?: return@withContext null
+                val dataURL = "data:$mime;base64," + Base64.encodeToString(bytes, Base64.NO_WRAP)
+                Triple(bytes, Triple(dataURL, mime, rawName), preview)
             }
             if (encoded == null) {
                 attachError = "The photo couldn't be read."
                 return@launch
             }
-            val (jpeg, dataURL, preview) = encoded
-            Log.view.debug("attached photo ${jpeg.size} bytes")
+            val (bytes, meta, preview) = encoded
+            val (dataURL, mime, rawName) = meta
+            if (bytes.size > MAX_FILE_BYTES) {
+                attachError = "${rawName ?: "Image"} is larger than 50 MB."
+                return@launch
+            }
+            Log.view.debug("attached photo ${bytes.size} bytes ($mime)")
             Haptics.selection()
             val n = attachments.size + 1
-            attachments = attachments + ComposerAttachment(ComposerAttachment.Kind.Image(preview), dataURL, "image/jpeg", "photo-$n.jpg")
+            val name = rawName?.takeIf { it.isNotBlank() } ?: "photo-$n.${AttachmentImage.extensionForMime(mime)}"
+            attachments = attachments + ComposerAttachment(ComposerAttachment.Kind.Image(preview), dataURL, mime, name)
         }
     }
 
     suspend fun addData(data: ByteArray, filename: String) {
         if (data.size > MAX_FILE_BYTES) {
-            attachError = "$filename is larger than 20 MB."
+            attachError = "$filename is larger than 50 MB."
             return
         }
         val mime = AttachmentImage.mimeType(filename)
         if (mime.startsWith("image/") && AttachmentImage.isDecodable(data)) {
-            addImage { AttachmentImage.jpeg(data) }
+            addImage { Triple(data, mime, filename) }
             return
         }
-        // 20 MB of base64 is long enough to feel on the main thread.
+        // Large base64 encoding runs off the main thread.
         val dataURL = withContext(Dispatchers.Default) { "data:$mime;base64," + Base64.encodeToString(data, Base64.NO_WRAP) }
         Haptics.selection()
         attachments = attachments + ComposerAttachment(ComposerAttachment.Kind.File(data.size), dataURL, mime, filename)
@@ -535,7 +557,10 @@ fun ComposerView(model: ThreadModel, more: () -> List<MenuItem> = { emptyList() 
     fun addImageUri(uri: Uri) {
         addImage {
             val data = context.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return@addImage null
-            AttachmentImage.jpeg(data)
+            val name = displayName(context, uri)
+            val mime = context.contentResolver.getType(uri)?.takeIf { it.startsWith("image/") }
+                ?: AttachmentImage.detectMimeType(data)
+            Triple(data, mime, name)
         }
     }
 
@@ -562,7 +587,7 @@ fun ComposerView(model: ThreadModel, more: () -> List<MenuItem> = { emptyList() 
             attachError = "This model can't read images."
             return@rememberUpdatedState
         }
-        for (bytes in images) addImage { AttachmentImage.jpeg(bytes) }
+        for (bytes in images) addImage { Triple(bytes, AttachmentImage.detectMimeType(bytes), null) }
     }
     val imageReceiver = remember(context) {
         ClipboardImagePaste.receiveContentListener(context) { images ->
@@ -1048,17 +1073,84 @@ fun ComposerView(model: ThreadModel, more: () -> List<MenuItem> = { emptyList() 
     // MARK: `/` and `@`
 
     fun loadCatalog() {
-        if (!(skills == null || prompts == null || plugins == null) || catalogTask != null) return
+        val wsId = model.workspaceId
+        val needsSkills = skills == null || skillsWorkspaceId != wsId
+        val needsCatalog = needsSkills || prompts == null || plugins == null
+        if (!needsCatalog || catalogTask?.isActive == true) return
         val api = app.api ?: return
-        val path = app.workspaces.firstOrNull { it.id == model.workspaceId }?.path
+        val path = app.workspaces.firstOrNull { it.id == wsId }?.path
         catalogTask = scope.launch {
-            val s = async { runCatching { api.skills(path) }.getOrNull() }
-            val p = async { runCatching { api.prompts() }.getOrNull() }
-            val c = async { runCatching { api.pluginCommands() }.getOrNull() }
-            skills = s.await()?.filter { it.enabled } ?: emptyList()
-            prompts = p.await() ?: emptyList()
-            plugins = c.await() ?: emptyList()
+            val s = if (needsSkills) async { runCatching { api.skills(path) }.getOrNull() } else null
+            val p = if (prompts == null) async { runCatching { api.prompts() }.getOrNull() } else null
+            val c = if (plugins == null) async { runCatching { api.pluginCommands() }.getOrNull() } else null
+            if (s != null) {
+                val loaded = s.await()
+                if (loaded != null) {
+                    skills = loaded.filter { it.enabled }
+                    skillsWorkspaceId = wsId
+                } else if (skills == null) {
+                    skills = emptyList()
+                }
+            }
+            if (p != null) prompts = p.await() ?: emptyList()
+            if (c != null) plugins = c.await() ?: emptyList()
             catalogTask = null
+        }
+    }
+
+    fun loadAcpCommands() {
+        val providerId = currentModel?.takeIf { it.agent }?.providerId
+        if (providerId == null) {
+            acpTask?.cancel()
+            acpTask = null
+            acpLoadedKey = null
+            acpCommands = emptyList()
+            return
+        }
+        val threadId = draftKey
+        val wsPath = app.workspaces.firstOrNull { it.id == model.workspaceId }?.path
+        val cacheKey = AcpCommandCache.key(model.pairingId, providerId)
+        val reqKey = "${threadId.orEmpty()}\u0000$providerId\u0000${wsPath.orEmpty()}"
+        val cached = AcpCommandCache.byProvider[cacheKey]
+        if (acpLoadedKey != reqKey) {
+            acpTask?.cancel()
+            acpTask = null
+            acpLoadedKey = reqKey
+            acpTriedAtMs = 0L
+            acpCommands = cached
+        }
+        val cur = acpCommands
+        val now = android.os.SystemClock.uptimeMillis()
+        if (acpTask?.isActive == true) return
+        if (!cur.isNullOrEmpty() && acpTriedAtMs > 0L) return
+        if (acpTriedAtMs > 0L && now - acpTriedAtMs < ACP_COMMANDS_RETRY_COOLDOWN_MS) return
+        val api = app.api ?: return
+        if (cur == null) acpCommands = cached
+        acpTask = scope.launch {
+            val fetched = runCatching {
+                if (threadId != null) api.acpCommands(threadId, providerId)
+                else api.providerAcpCommands(providerId, wsPath)
+            }.getOrNull()
+            if (acpLoadedKey != reqKey) return@launch
+            acpTriedAtMs = android.os.SystemClock.uptimeMillis()
+            if (fetched != null) {
+                if (fetched.isNotEmpty()) {
+                    AcpCommandCache.byProvider[cacheKey] = fetched
+                    acpCommands = fetched
+                } else {
+                    acpCommands = AcpCommandCache.byProvider[cacheKey] ?: emptyList()
+                }
+            } else if (acpCommands == null) {
+                acpCommands = AcpCommandCache.byProvider[cacheKey] ?: emptyList()
+            }
+            acpTask = null
+        }
+    }
+
+    LaunchedEffect(trigger is ComposerTrigger.Slash, currentModel?.providerId, currentModel?.agent, draftKey, model.workspaceId) {
+        if (trigger is ComposerTrigger.Slash) {
+            loadCatalog()
+            loadAcpCommands()
         }
     }
 
@@ -1115,7 +1207,10 @@ fun ComposerView(model: ThreadModel, more: () -> List<MenuItem> = { emptyList() 
         if (next !is ComposerTrigger.At) dismissedAtStart = null
         if (next != trigger) trigger = next
         when (next) {
-            is ComposerTrigger.Slash -> loadCatalog()
+            is ComposerTrigger.Slash -> {
+                loadCatalog()
+                loadAcpCommands()
+            }
             is ComposerTrigger.At -> {
                 loadKinds()
                 search(next.query)
@@ -1175,6 +1270,20 @@ fun ComposerView(model: ThreadModel, more: () -> List<MenuItem> = { emptyList() 
         text = text.trim(' ', '\t')
         trigger = null
         app.scope.launch { model.runPluginCommand(command) }
+    }
+
+    // An ACP agent command: commands with an input hint stay in the field for
+    // arguments; commands without a hint send immediately (matching desktop).
+    fun pickAcpCommand(command: AcpCommandInfo) {
+        Haptics.impact(Haptics.Impact.Light)
+        if (!command.hint.isNullOrBlank()) {
+            replaceRun("/${command.name} ")
+            trigger = null
+        } else {
+            replaceRun("/${command.name}")
+            trigger = null
+            primaryAction()
+        }
     }
 
     fun runCompact() {
@@ -1425,6 +1534,8 @@ fun ComposerView(model: ThreadModel, more: () -> List<MenuItem> = { emptyList() 
                 SlashMenu(
                     q, skills, prompts, plugins, model.skillIds.toSet(), model.messages.size > 1,
                     onSkill = ::pickSkill, onPrompt = ::pickPrompt, onPlugin = ::pickPlugin, onCompact = ::runCompact,
+                    acpCommands = if (currentModel?.agent == true) acpCommands else emptyList(),
+                    onAcpCommand = ::pickAcpCommand,
                 )
             }
         }
@@ -1530,7 +1641,7 @@ fun ComposerView(model: ThreadModel, more: () -> List<MenuItem> = { emptyList() 
             ) {
                 if (textEmpty && hold == null) {
                     T(
-                        if (model.editing != null) "Edit message" else if (model.leading) me.yetone.alma.lead.LeadL.placeholder else if (holdOnField) HoldToTalk.Words.placeholder else "Message Alma",
+                        if (model.editing != null) "Edit message" else if (model.leading) me.yetone.alma.lead.LeadL.placeholder else if (holdOnField) HoldToTalk.Words.placeholder else "Message Suzuka",
                         IosFont.message, Sys.tertiaryLabel, maxLines = 1,
                     )
                 }
@@ -1827,7 +1938,7 @@ fun ComposerView(model: ThreadModel, more: () -> List<MenuItem> = { emptyList() 
     FullScreenCover(showCamera, onDismiss = { showCamera = false }, darkTop = true) {
         CameraPicker { bmp ->
             showCamera = false
-            if (bmp != null) addImage { AttachmentImage.jpeg(bmp) }
+            if (bmp != null) addImage { AttachmentImage.jpeg(bmp)?.let { Triple(it, "image/jpeg", null) } }
         }
     }
 
@@ -1967,7 +2078,7 @@ private fun EditingStrip(text: String, cancel: () -> Unit) {
 /** "Replying to" banner above the field: the quoted message, and a way out. */
 @Composable
 private fun ReplyStrip(reply: ReplyTo, cancel: () -> Unit) {
-    ReplyStrip(if (reply.role == MessageRole.User) "Replying to yourself" else "Replying to Alma", cancel) {
+    ReplyStrip(if (reply.role == MessageRole.User) "Replying to yourself" else "Replying to Suzuka", cancel) {
         T(reply.excerpt.ifEmpty { "Attachment" }, IosFont.caption, Sys.secondaryLabel, maxLines = 1)
     }
 }
@@ -2046,11 +2157,10 @@ private fun AttachmentThumb(attachment: ComposerAttachment, lightbox: Lightbox?,
 }
 
 /**
- * Photos leave the phone at most 1600 px on the long side, as JPEG.
- * Sizes are in pixels.
+ * Image helpers for composer attachments (thumbnailing, MIME detection, and
+ * full-resolution encoding for camera bitmaps without downscaling).
  */
 object AttachmentImage {
-    const val maxPixels = 1600
 
     private val textExtensions = setOf(
         "txt", "log", "md", "markdown", "mdx", "csv", "json", "yaml", "yml", "toml", "xml", "plist", "lock", "env", "ini", "cfg",
@@ -2097,35 +2207,37 @@ object AttachmentImage {
         return ((dataURL.length - from) / 4 * 3 - pad).coerceAtLeast(0)
     }
 
-    /**
-     * Decodes straight to the target size, so a 48 MP original is never
-     * held in memory at full resolution. Honors EXIF orientation.
-     */
-    fun jpeg(data: ByteArray): ByteArray? = runCatching {
-        val source = ImageDecoder.createSource(ByteBuffer.wrap(data))
-        val bmp = ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
-            decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
-            val w = info.size.width
-            val h = info.size.height
-            val k = min(1.0, maxPixels.toDouble() / max(w, h))
-            if (k < 1.0) decoder.setTargetSize(max(1, (w * k).roundToInt()), max(1, (h * k).roundToInt()))
-        }
-        compress(bmp)
-    }.getOrNull()
-
-    /** For camera captures, which arrive as a decoded bitmap. */
-    fun jpeg(image: Bitmap): ByteArray? {
-        val width = image.width
-        val height = image.height
-        if (width <= 0 || height <= 0) return null
-        val k = min(1.0, maxPixels.toDouble() / max(width, height))
-        val scaled = if (k < 1.0) Bitmap.createScaledBitmap(image, (width * k).roundToInt(), (height * k).roundToInt(), true) else image
-        return compress(scaled)
+    fun detectMimeType(data: ByteArray): String = when {
+        data.size >= 8 &&
+            data[0] == 0x89.toByte() && data[1] == 0x50.toByte() &&
+            data[2] == 0x4E.toByte() && data[3] == 0x47.toByte() -> "image/png"
+        data.size >= 3 &&
+            data[0] == 0xFF.toByte() && data[1] == 0xD8.toByte() &&
+            data[2] == 0xFF.toByte() -> "image/jpeg"
+        data.size >= 6 &&
+            data[0] == 'G'.code.toByte() && data[1] == 'I'.code.toByte() &&
+            data[2] == 'F'.code.toByte() -> "image/gif"
+        data.size >= 12 &&
+            data[0] == 'R'.code.toByte() && data[1] == 'I'.code.toByte() &&
+            data[2] == 'F'.code.toByte() && data[3] == 'F'.code.toByte() &&
+            data[8] == 'W'.code.toByte() && data[9] == 'E'.code.toByte() &&
+            data[10] == 'B'.code.toByte() && data[11] == 'P'.code.toByte() -> "image/webp"
+        else -> "image/jpeg"
     }
 
-    private fun compress(bmp: Bitmap): ByteArray {
+    fun extensionForMime(mime: String): String = when (mime.lowercase()) {
+        "image/png" -> "png"
+        "image/gif" -> "gif"
+        "image/webp" -> "webp"
+        "image/bmp" -> "bmp"
+        else -> "jpg"
+    }
+
+    /** For camera captures, which arrive as a decoded bitmap (full resolution, no downscaling). */
+    fun jpeg(image: Bitmap): ByteArray? {
+        if (image.width <= 0 || image.height <= 0) return null
         val out = ByteArrayOutputStream()
-        bmp.compress(Bitmap.CompressFormat.JPEG, 85, out)
+        image.compress(Bitmap.CompressFormat.JPEG, 100, out)
         return out.toByteArray()
     }
 }

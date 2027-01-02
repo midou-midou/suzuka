@@ -196,6 +196,8 @@ class AppModel {
     var workspaces by mutableStateOf<List<Workspace>>(emptyList()); private set
     /** The GTD layout's labels (GET /api/thread-labels). */
     var threadLabels by mutableStateOf<List<me.yetone.alma.chat.ThreadLabel>>(emptyList()); private set
+    /** Cached quota accounts kept by the desktop server (GET /api/quotas?cached=1). */
+    var quotaAccounts by mutableStateOf<List<me.yetone.alma.networking.QuotaAccount>>(emptyList()); private set
 
     var pendingPairingLink by mutableStateOf<PairingLink?>(null)
 
@@ -570,6 +572,7 @@ class AppModel {
         settingsFresh = false
         workspaces = emptyList()
         threadLabels = emptyList()
+        quotaAccounts = emptyList()
         threadsLoaded = false
         trash = null
         trashUnsupported = false
@@ -956,6 +959,8 @@ class AppModel {
     private suspend fun bootstrap() {
         listFetches.run(ListFetch.Bootstrap) { fetchList(it) }
         scope.launch { refreshActiveLeads() }
+        scope.launch { refreshPendingQuestions() }
+        scope.launch { refreshCachedQuotas() }
     }
 
     private suspend fun fetchList(kind: ListFetch) = when (kind) {
@@ -1470,6 +1475,15 @@ class AppModel {
         if (t != null && this.api === api && threadsFetchSeq == tSeq) api.listing?.let { threadCache?.save(it, workspaces) }
         s.await()?.let { if (this.api === api && settingsFetchSeq == sSeq) adoptSettings(it) }
         l.await()?.let { if (this.api === api && threadsFetchSeq == tSeq) threadLabels = it }
+        scope.launch { refreshCachedQuotas() }
+    }
+
+    /** Reads the desktop server's already-cached quota snapshot without triggering any vendor calls. */
+    suspend fun refreshCachedQuotas() {
+        val api = api ?: return
+        val list = runCatching { api.cachedQuotas() }.getOrNull() ?: return
+        if (this.api !== api) return
+        quotaAccounts = list
     }
 
     /** The computer's models as they are now (a provider added or removed since bootstrap). */
@@ -2327,6 +2341,12 @@ class AppModel {
     // Questions
 
     fun pendingQuestions(threadId: String) = pendingQuestions.filter { it.threadId == threadId }
+
+    /** Questions the chat [threadId] shows pinned over its composer. */
+    fun composerQuestions(threadId: String): List<PendingQuestion> {
+        if (pendingQuestions.isEmpty()) return emptyList()
+        return me.yetone.alma.chat.composerQuestions(pendingQuestions, threadId)
+    }
 
     private fun handleQuestion(e: HandoffEvent) {
         when (e) {

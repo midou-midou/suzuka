@@ -21,14 +21,9 @@ import me.yetone.alma.design.rememberSheetState
 import me.yetone.alma.design.sendFlightTarget
 import me.yetone.alma.design.iosBottomSafeArea
 import me.yetone.alma.design.iosBottomInset
-import me.yetone.alma.design.ContextMenuAnchor
-import me.yetone.alma.design.IosContextMenu
-import me.yetone.alma.design.contextMenuAnchor
-import me.yetone.alma.design.rememberContextMenuAnchor
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import android.content.Intent
 import android.graphics.Typeface
 import android.text.SpannableStringBuilder
 import android.text.Spanned
@@ -111,7 +106,6 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.layout
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.res.ResourcesCompat
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -147,7 +141,6 @@ import me.yetone.alma.design.IosFont
 import me.yetone.alma.design.IosSheet
 import me.yetone.alma.design.LocalDark
 import me.yetone.alma.design.LocalReduceMotion
-import me.yetone.alma.design.MenuItem
 import me.yetone.alma.design.Motion
 import me.yetone.alma.design.NavBar
 import me.yetone.alma.design.NavTextButton
@@ -164,7 +157,6 @@ import me.yetone.alma.design.monospaced
 import me.yetone.alma.design.pressable
 import me.yetone.alma.design.pressableRow
 import me.yetone.alma.design.semibold
-import me.yetone.alma.markdown.LocalMarkdownSelectable
 import me.yetone.alma.markdown.LocalWritingClock
 import me.yetone.alma.markdown.MarkdownText
 import me.yetone.alma.markdown.WritingClock
@@ -341,7 +333,7 @@ internal fun RecoveryRow() {
         }
         AnimatedVisibility(open, enter = fadeIn(tween(200, easing = me.yetone.alma.design.Motion.enter)), exit = fadeOut(tween(150, easing = me.yetone.alma.design.Motion.enter))) {
             T(
-                "Alma restarted while this task was running, so it continued from where it stopped. Nothing you need to do.",
+                "Suzuka restarted while this task was running, so it continued from where it stopped. Nothing you need to do.",
                 IosFont.caption,
                 Theme.Text.secondary,
                 modifier = Modifier.widthIn(max = 420.dp).clip(RoundedCornerShape(10.dp)).background(Theme.Surface.code.copy(alpha = 0.5f)).padding(horizontal = 12.dp, vertical = 8.dp),
@@ -455,11 +447,6 @@ private fun SteerDeliveryBadge(state: SteeringDeliveryState) {
 @Composable
 private fun UserRow(message: ChatMessage, generating: Boolean, turnFold: List<TurnFold.Segment>, steerState: SteeringDeliveryState?) {
     val thread = LocalThread.current
-    var selecting by remember { mutableStateOf(false) }
-    var deleting by remember { mutableStateOf(false) }
-    var menu by remember { mutableStateOf(false) }
-    val anchor = rememberContextMenuAnchor()
-    val scope = rememberCoroutineScope()
     val files = message.parts.filter { it.kind == PartKind.File }
     val skills = message.metadata.slashSelectedSkills
     val parsed = remember(message.plainText, skills) { MessageText.cached(message.plainText, skills) }
@@ -479,7 +466,7 @@ private fun UserRow(message: ChatMessage, generating: Boolean, turnFold: List<Tu
         modifier = Modifier.fillMaxWidth().padding(horizontal = Theme.Spacing.gutter),
     ) {
     Row(
-        Modifier.fillMaxWidth().contextMenuAnchor(anchor).longPressMenu { menu = true },
+        Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.Bottom,
         horizontalArrangement = Arrangement.End,
     ) {
@@ -516,7 +503,9 @@ private fun UserRow(message: ChatMessage, generating: Boolean, turnFold: List<Tu
                 ) {
                     VoiceCapsule(voice, Theme.Personal.ink, Theme.Personal.onPrimary)
                     if (parsed.plain.isNotEmpty()) {
-                        MentionBody(parsed.segments, IosFont.footnote, Theme.Personal.muted, Modifier.padding(start = 4.dp))
+                        SelectionContainer {
+                            MentionBody(parsed.segments, IosFont.footnote, Theme.Personal.muted, Modifier.padding(start = 4.dp))
+                        }
                     }
                 }
             } else if (parsed.plain.isNotEmpty() && parsed.imageEdit == null) {
@@ -530,19 +519,23 @@ private fun UserRow(message: ChatMessage, generating: Boolean, turnFold: List<Tu
                             .padding(horizontal = 15.dp, vertical = 10.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        androidx.compose.material3.Text(head, style = IosFont.message, color = Theme.Personal.ink)
+                        SelectionContainer {
+                            androidx.compose.material3.Text(head, style = IosFont.message, color = Theme.Personal.ink)
+                        }
                         me.yetone.alma.markdown.LongTextNote(parsed.plain, head)
                     }
                 } else {
-                    MentionBody(
-                        parsed.segments,
-                        IosFont.message,
-                        Theme.Personal.ink,
-                        Modifier
-                            .sendFlightTarget(message.sendKey)
-                            .clip(RoundedCornerShape(20.dp)).background(Theme.Personal.glassLight)
-                            .padding(horizontal = 15.dp, vertical = 10.dp),
-                    )
+                    SelectionContainer {
+                        MentionBody(
+                            parsed.segments,
+                            IosFont.message,
+                            Theme.Personal.ink,
+                            Modifier
+                                .sendFlightTarget(message.sendKey)
+                                .clip(RoundedCornerShape(20.dp)).background(Theme.Personal.glassLight)
+                                .padding(horizontal = 15.dp, vertical = 10.dp),
+                        )
+                    }
                 }
             }
             steerState?.let { SteerDeliveryBadge(it) }
@@ -557,67 +550,6 @@ private fun UserRow(message: ChatMessage, generating: Boolean, turnFold: List<Tu
         }
     }
     }
-    if (anchor.nearing || menu) {
-        val isGen = thread?.isGenerating == true || generating
-        val menuItems = buildList {
-            if (thread != null && !message.isOptimistic) {
-                add(MenuItem("Reply", "arrowshape.turn.up.left") {
-                    Haptics.selection()
-                    thread.beginReply(message, parsed.plain)
-                })
-                if (parsed.plain.isNotEmpty()) add(quoteMenuItem { selecting = true })
-            }
-            if (thread != null && !message.isOptimistic) {
-                if (!isGen) {
-                    add(MenuItem("Edit", "pencil") {
-                        Haptics.selection()
-                        thread.beginEdit(message)
-                    })
-                    add(MenuItem("Retry", "arrow.clockwise") {
-                        Haptics.impact(Haptics.Impact.Light)
-                        scope.launch { thread.retryAfterUser(message.id) }
-                    })
-                }
-                // Branch copies the conversation up to here: a turn running (in
-                // Alma's own conversation, often a routine) doesn't stop it, as
-                // on desktop (Discord: Taichi94).
-                add(MenuItem(if (thread.branching) "Branching…" else "Branch", "arrow.triangle.branch", enabled = !thread.branching) {
-                    Haptics.selection()
-                    thread.branch(message.id)
-                })
-                add(MenuItem.Divider)
-            }
-            val unsent = thread != null && thread.unsentId == message.id
-            if (unsent) {
-                // Never reached the computer: send it again, change it, or drop it.
-                add(MenuItem("Retry", "arrow.clockwise") {
-                    Haptics.impact(Haptics.Impact.Light)
-                    scope.launch { thread!!.retryLast() }
-                })
-                add(MenuItem("Edit", "pencil") {
-                    Haptics.selection()
-                    thread!!.editUnsent()
-                })
-                add(MenuItem.Divider)
-            }
-            addAll(MessageMenu(parsed.plain) { selecting = true })
-            if (thread != null && !isGen && !message.isOptimistic) addAll(deleteMenuItems { deleting = true })
-            else if (unsent) addAll(deleteMenuItems { thread!!.discardUnsent() })
-        }
-        MessageContextMenu(
-            { menu }, menuItems, alignEnd = true, anchor = anchor, onDismiss = { menu = false },
-            header = if (thread != null && !message.isOptimistic) { d -> ReactionPalette(message, d) } else null,
-        ) {
-            MessagePreview(parsed.plain, user = true)
-        }
-    }
-    if (selecting) {
-        SelectTextSheet(
-            parsed.plain,
-            onQuote = if (thread != null && !message.isOptimistic) { s -> thread.beginReply(message, s) } else null,
-        ) { selecting = false }
-    }
-    DeleteMessageConfirm(message, thread, deleting) { deleting = false }
 }
 
 @Composable
@@ -1159,43 +1091,13 @@ private fun answerStart(groups: List<Group>): String? {
     return groups.drop(from).firstOrNull { it is Group.Text || it is Group.Completion }?.id
 }
 
-/** "N tools used" (or "Thought"), in the UI language: a work-only reply's long-press preview. */
-private fun workSummary(message: ChatMessage): String {
-    val n = message.parts.count { it.kind == PartKind.Tool }
-    return me.yetone.alma.support.L10n.tr(if (n == 0) "Thought" else if (n == 1) "1 tool used" else "$n tools used")
-}
-
 @Composable
 private fun AssistantRow(message: ChatMessage, streaming: Boolean, generating: Boolean, compaction: ChatMessage? = null) {
     val thread = LocalThread.current
-    var selecting by remember { mutableStateOf(false) }
-    // The words the long press began on (GroupView's text and completion
-    // parts): Select Text and Quote show them, not every part of the turn,
-    // and in the messenger look the menu is the bubble's (Discord: tangcuyu).
-    var pressed by remember { mutableStateOf<String?>(null) }
-    var menuText by remember { mutableStateOf<String?>(null) }
-    val onTextPress = remember { { t: String -> pressed = t } }
-    var deleting by remember { mutableStateOf(false) }
-    var menu by remember { mutableStateOf(false) }
-    val anchor = rememberContextMenuAnchor()
-    val scope = rememberCoroutineScope()
     // Each activity segment's fold by the reader, kept by the thread so the
     // user message's button folds a whole turn (TurnFold).
     val ownFold = remember { TurnFoldState() }
     val segmentFold = thread?.segmentFold ?: ownFold
-    // Not the reply still being written: its id and text are not final.
-    val quotable = thread != null && !streaming && !message.isOptimistic
-    // Only the work so far (tool calls, thinking): no words, picture or
-    // widget. Its long press has no emoji, reply or copy (nothing to react
-    // to or copy), and lifts a line saying what it did, not an empty bubble.
-    // Derived once per message object (a stream's flush replaces only the
-    // live one), not on every recomposition: each ran the text through the
-    // tool-placeholder regex.
-    val workOnly = remember(message) {
-        MessageText.stripToolPlaceholderLines(message.plainText).isBlank() &&
-            message.parts.none { it.kind == PartKind.File || it.widgetHTML != null } &&
-            !Christmas.marked(message)
-    }
 
     val strippedReplyText = remember(message) {
         MessageText.stripToolPlaceholderLines(message.plainText)
@@ -1209,113 +1111,58 @@ private fun AssistantRow(message: ChatMessage, streaming: Boolean, generating: B
         replyText = strippedReplyText,
     )
 
-    fun hasMenu() = !workOnly || quotable || (thread != null && !(thread.isGenerating || generating))
-
-    CompositionLocalProvider(LocalMarkdownSelectable provides false, LocalOnTextPress provides onTextPress) {
-        Column(
-            Modifier.fillMaxWidth().padding(horizontal = Theme.Spacing.gutter).contextMenuAnchor(anchor)
-                // Before the parts (Initial goes outside in): a press off
-                // the words leaves no part behind from an earlier one.
-                .pointerInput(Unit) { awaitEachGesture { awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial); pressed = null } }
-                .longPressMenu {
-                    if (hasMenu()) { menuText = pressed; menu = true }
-                },
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = Theme.Spacing.gutter),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        val cut = remember(message, compaction) { if (compaction == null) null else CompactionInline.cut(message) }
+        val groups = remember(message, cut) { foldedActivity(groupedParts(message, cut), cut) }
+        val answer = remember(groups) { answerStart(groups) }
+        // The compaction's seam opens the first group of the kept tail.
+        val seamAt = cut?.let { c -> groups.firstOrNull { it.start >= c }?.id }
+        SwipeToReply(
+            enabled = canSwipeRow,
+            onReply = { thread?.beginReply(message, strippedReplyText) },
+            modifier = Modifier.fillMaxWidth(),
         ) {
-            val cut = remember(message, compaction) { if (compaction == null) null else CompactionInline.cut(message) }
-            val groups = remember(message, cut) { foldedActivity(groupedParts(message, cut), cut) }
-            val answer = remember(groups) { answerStart(groups) }
-            // The compaction's seam opens the first group of the kept tail.
-            val seamAt = cut?.let { c -> groups.firstOrNull { it.start >= c }?.id }
-            SwipeToReply(
-                enabled = canSwipeRow,
-                onReply = { thread?.beginReply(message, strippedReplyText) },
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    groups.forEach { group ->
-                        if (group.id == seamAt) compaction?.let { CompactionRow(it) }
-                        androidx.compose.runtime.key(group.id) {
-                            // A marker, not the row's key: the row keeps its
-                            // identity when a later tool call moves the answer on.
-                            Box((if (group.id == answer) Modifier.answerAnchor(message.id) else Modifier).arrivesLive(streaming)) {
-                                GroupView(
-                                    message, group, streaming, isLast = group.id == groups.lastOrNull()?.id,
-                                    fold = segmentFold,
-                                )
-                            }
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                groups.forEach { group ->
+                    if (group.id == seamAt) compaction?.let { CompactionRow(it) }
+                    androidx.compose.runtime.key(group.id) {
+                        // A marker, not the row's key: the row keeps its
+                        // identity when a later tool call moves the answer on.
+                        Box((if (group.id == answer) Modifier.answerAnchor(message.id) else Modifier).arrivesLive(streaming)) {
+                            GroupView(
+                                message, group, streaming, isLast = group.id == groups.lastOrNull()?.id,
+                                fold = segmentFold,
+                            )
                         }
                     }
-                    if (cut != null && seamAt == null) compaction?.let { CompactionRow(it) }
                 }
-            }
-            // Thinking until something shows: a turn's first parts are often
-            // ones that draw nothing (a step start, a text part with no words
-            // yet), and gating on no parts at all left a blank between the
-            // orb and a reply that then landed whole (Discord: fan). It fades
-            // as the first words fade in, not cut.
-            if (generating) {
-                androidx.compose.animation.AnimatedVisibility(
-                    streaming && groups.isEmpty() && thread?.retryStatus == null &&
-                        thread?.compaction != ThreadModel.Compaction.Running,
-                    enter = fadeIn(tween(200, easing = me.yetone.alma.design.Motion.enter)),
-                    exit = fadeOut(tween(150, easing = me.yetone.alma.design.Motion.enter)) +
-                        androidx.compose.animation.shrinkVertically(tween(180, easing = me.yetone.alma.design.Motion.enter), shrinkTowards = Alignment.Top),
-                ) { ThinkingIndicator() }
-            }
-            // A long reply the list goes on with in items of its own ends
-            // in the last of them (LongReplyRow).
-            if (!streaming && me.yetone.alma.markdown.LocalLongReplyRows.current == null) LongReplyEnd(message)
-            if ((message.metadata.versionCount ?: 1) > 1) {
-                VersionPager(message, locked = generating, modifier = Modifier.offset(x = (-8).dp))
+                if (cut != null && seamAt == null) compaction?.let { CompactionRow(it) }
             }
         }
-    }
-    if ((anchor.nearing && hasMenu()) || menu) {
-        val isGen = thread?.isGenerating == true || generating
-        val menuItems = buildList {
-            if (thread != null && quotable && !workOnly) {
-                add(MenuItem("Reply", "arrowshape.turn.up.left") {
-                    Haptics.selection()
-                    thread.beginReply(message, strippedReplyText)
-                })
-                if (message.plainText.isNotEmpty()) add(quoteMenuItem { selecting = true })
-            }
-            if (thread != null && (!isGen || quotable)) {
-                if (!isGen) add(MenuItem("Retry", "arrow.clockwise") {
-                    Haptics.impact(Haptics.Impact.Light)
-                    scope.launch { thread.retry(message.id) }
-                })
-                // Not the reply being written: Branch, whatever is running.
-                if (quotable) add(MenuItem(if (thread.branching) "Branching…" else "Branch", "arrow.triangle.branch", enabled = !thread.branching) {
-                    Haptics.selection()
-                    thread.branch(message.id)
-                })
-                if (!workOnly) add(MenuItem.Divider)
-            }
-            if (!workOnly) addAll(MessageMenu(message.plainText) { selecting = true })
-            if (quotable && !isGen) {
-                add(MenuItem("Remove Duplicate Replies", "sparkles.rectangle.stack") {
-                    Haptics.impact(Haptics.Impact.Light)
-                    scope.launch { thread!!.dedupeReplies(message.id) }
-                })
-                addAll(deleteMenuItems { deleting = true })
-            }
+        // Thinking until something shows: a turn's first parts are often
+        // ones that draw nothing (a step start, a text part with no words
+        // yet), and gating on no parts at all left a blank between the
+        // orb and a reply that then landed whole (Discord: fan). It fades
+        // as the first words fade in, not cut.
+        if (generating) {
+            androidx.compose.animation.AnimatedVisibility(
+                streaming && groups.isEmpty() && thread?.retryStatus == null &&
+                    thread?.compaction != ThreadModel.Compaction.Running,
+                enter = fadeIn(tween(200, easing = me.yetone.alma.design.Motion.enter)),
+                exit = fadeOut(tween(150, easing = me.yetone.alma.design.Motion.enter)) +
+                    androidx.compose.animation.shrinkVertically(tween(180, easing = me.yetone.alma.design.Motion.enter), shrinkTowards = Alignment.Top),
+            ) { ThinkingIndicator() }
         }
-        MessageContextMenu(
-            { menu }, menuItems, alignEnd = false, anchor = anchor, onDismiss = { menu = false },
-            header = if (thread != null && !streaming && !workOnly) { d -> ReactionPalette(message, d) } else null,
-        ) {
-            MessagePreview(if (workOnly) workSummary(message) else message.plainText, user = false)
+        // A long reply the list goes on with in items of its own ends
+        // in the last of them (LongReplyRow).
+        if (!streaming && me.yetone.alma.markdown.LocalLongReplyRows.current == null) LongReplyEnd(message)
+        if ((message.metadata.versionCount ?: 1) > 1) {
+            VersionPager(message, locked = generating, modifier = Modifier.offset(x = (-8).dp))
         }
     }
-    if (selecting) {
-        SelectTextSheet(
-            menuText?.takeIf { it.isNotBlank() } ?: message.plainText,
-            onQuote = if (quotable) { s -> thread?.beginReply(message, s) } else null,
-        ) { selecting = false }
-    }
-    DeleteMessageConfirm(message, thread, deleting) { deleting = false }
 }
 
 /** The small time under a reply: the clock alone today, the day too before that. */
@@ -1377,26 +1224,15 @@ internal fun longReplyTail(message: ChatMessage): String? {
  *  reply's end (cards, reactions, time). */
 @Composable
 internal fun LongReplyRow(text: String, message: ChatMessage, last: Boolean) {
-    var selecting by remember { mutableStateOf(false) }
-    var menu by remember { mutableStateOf(false) }
-    val anchor = rememberContextMenuAnchor()
-    CompositionLocalProvider(LocalMarkdownSelectable provides false) {
-        Column(
-            Modifier.fillMaxWidth().padding(horizontal = Theme.Spacing.gutter).contextMenuAnchor(anchor).longPressMenu { menu = true },
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            androidx.compose.runtime.CompositionLocalProvider(LocalLiveTranslatable provides true) {
-                MarkdownText(text)
-            }
-            if (last) LongReplyEnd(message)
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = Theme.Spacing.gutter),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        androidx.compose.runtime.CompositionLocalProvider(LocalLiveTranslatable provides true) {
+            MarkdownText(text)
         }
+        if (last) LongReplyEnd(message)
     }
-    if (anchor.nearing || menu) {
-        MessageContextMenu({ menu }, MessageMenu(text) { selecting = true }, alignEnd = false, anchor = anchor, onDismiss = { menu = false }) {
-            MessagePreview(text, user = false)
-        }
-    }
-    if (selecting) SelectTextSheet(text, onQuote = null) { selecting = false }
 }
 
 @Composable
@@ -1418,7 +1254,7 @@ private fun GroupView(
                 val paced = if (inRows(text)) text else rememberPacedText("${message.id}/${group.id}", text, live, reply = message.id, watchedIn = message.id, clock = clock, onStep = LocalThread.current?.let { t -> { more: Boolean -> t.noteReveal(more) } })
                 if (onWritten != null && paced.length >= text.length) LaunchedEffect(Unit) { onWritten() }
                 androidx.compose.runtime.CompositionLocalProvider(LocalLiveTranslatable provides true, LocalWritingClock provides clock.during(live || paced.length < text.length)) {
-                    Box(Modifier.notesTextPress(text)) { MarkdownText(paced, live || paced.length < text.length) }
+                    MarkdownText(paced, live || paced.length < text.length)
                 }
             }
         }
@@ -1459,7 +1295,7 @@ private fun GroupView(
                 val paced = if (inRows(text)) text else rememberPacedText("${message.id}/${group.id}", text, live, watchedIn = message.id, clock = clock)
                 if (onWritten != null && paced.length >= text.length) LaunchedEffect(Unit) { onWritten() }
                 androidx.compose.runtime.CompositionLocalProvider(LocalWritingClock provides clock.during(live || paced.length < text.length)) {
-                    Box(Modifier.notesTextPress(text)) { MarkdownText(paced, live || paced.length < text.length) }
+                    MarkdownText(paced, live || paced.length < text.length)
                 }
             }
         }
@@ -1490,7 +1326,7 @@ private fun ReplyQuote(reply: ReplyTo) {
         Box(Modifier.width(3.dp).fillMaxHeight().background(Theme.accent))
         Column(Modifier.padding(start = 8.dp, end = 10.dp, top = 6.dp, bottom = 6.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
             // Your own words need no name over them: the bar marks the quote (Discord: Wakkana).
-            if (reply.role != MessageRole.User) T("Alma", IosFont.caption.semibold, Theme.accent, maxLines = 1)
+            if (reply.role != MessageRole.User) T("Suzuka", IosFont.caption.semibold, Theme.accent, maxLines = 1)
             T(reply.excerpt.ifEmpty { "Attachment" }, IosFont.caption, Sys.secondaryLabel, maxLines = 2)
         }
     }
@@ -1524,102 +1360,9 @@ internal fun ReactionChips(message: ChatMessage) {
     }
 }
 
-/** The quick emoji row at the top of a message's long-press menu. */
-@Composable
-internal fun ReactionPalette(message: ChatMessage, dismiss: () -> Unit) {
-    val thread = LocalThread.current ?: return
-    val app = LocalApp.current ?: return
-    val active = message.metadata.reactions.map { it.emoji }.toSet()
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = 10.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
-        MessageReaction.quick.forEach { emoji ->
-            val on = emoji in active
-            Box(
-                Modifier.size(36.dp).clip(CircleShape)
-                    .background(if (on) Theme.accent.copy(alpha = 0.18f) else Color.Transparent)
-                    .clickable {
-                        Haptics.selection()
-                        dismiss()
-                        app.scope.launch { thread.toggleReaction(message.id, emoji) }
-                    }
-                    .semantics { contentDescription = if (on) "Remove $emoji" else "React with $emoji" },
-                contentAlignment = Alignment.Center,
-            ) { androidx.compose.material3.Text(emoji, fontSize = 22.sp) }
-        }
-    }
-}
-
-// MARK: - Context menu
-
-/** The message's links (linkMenuItems), then Copy, Select Text, Share:
- *  the shared tail of every message's menu. */
-@Composable
-fun MessageMenu(text: String, onSelect: (() -> Unit)? = null): List<MenuItem> {
-    val context = LocalContext.current
-    val links = me.yetone.alma.markdown.linkMenuItems(text)
-    return buildList {
-        addAll(links)
-        add(MenuItem("Copy", "doc.on.doc") {
-            copyToClipboard(context, text)
-            Haptics.impact(Haptics.Impact.Light)
-        })
-        if (onSelect != null && text.isNotEmpty()) {
-            add(MenuItem("Select Text", "character.cursor.ibeam") { onSelect() })
-        }
-        add(MenuItem("Share", "square.and.arrow.up") {
-            val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
-            runCatching { context.startActivity(Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-        })
-        // chat/LiveTranslate.kt: every agent reply, not just this one.
-        add(MenuItem("Live translation", "globe", subtitle = LiveTranslator.mode.label, children = LiveMode.entries.map { m ->
-            MenuItem(m.label, checked = LiveTranslator.mode == m) { LiveTranslator.choose(m) }
-        }))
-    }
-}
-
 internal fun copyToClipboard(context: Context, text: String) {
     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
     cm.setPrimaryClip(ClipData.newPlainText(null, text))
-}
-
-/** "Quote…": pick a passage of the message to reply with (the Select Text
- *  sheet, whose Quote action fills the composer's reply). */
-internal fun quoteMenuItem(open: () -> Unit) = MenuItem("Quote…", "text.quote") { open() }
-
-/** "Delete" at the bottom of a message's long-press menu, as on the Mac. */
-private fun deleteMenuItems(ask: () -> Unit) = listOf(MenuItem.Divider, MenuItem("Delete", "trash", destructive = true) { ask() })
-
-/** Asks before deleting (it can't be undone, and it leaves the Mac's copy
- *  gone too), then says so if the Mac refused. Always composed with its row
- *  (the `.modifier` on iOS): the delete outlives the dialog closing. */
-@Composable
-private fun DeleteMessageConfirm(message: ChatMessage, thread: ThreadModel?, isPresented: Boolean, onDismiss: () -> Unit) {
-    val scope = rememberCoroutineScope()
-    var failure by remember { mutableStateOf<String?>(null) }
-    if (isPresented) {
-        me.yetone.alma.design.IosConfirmationDialog(
-            title = "Delete this message?",
-            message = "It's removed from this chat on your computer too. This can't be undone.",
-            buttons = listOf(
-                me.yetone.alma.design.AlertButton("Delete", me.yetone.alma.design.AlertButton.Role.Destructive) {
-                    Haptics.impact(Haptics.Impact.Medium)
-                    scope.launch { failure = thread?.delete(message) }
-                },
-                me.yetone.alma.design.AlertButton("Cancel", me.yetone.alma.design.AlertButton.Role.Cancel),
-            ),
-            onDismiss = onDismiss,
-        )
-    }
-    failure?.let { msg ->
-        me.yetone.alma.design.IosAlert(
-            title = "Couldn't delete the message",
-            message = msg,
-            buttons = listOf(me.yetone.alma.design.AlertButton("OK", me.yetone.alma.design.AlertButton.Role.Cancel)),
-            onDismiss = { failure = null },
-        )
-    }
 }
 
 /**
@@ -1634,22 +1377,6 @@ private fun DeleteMessageConfirm(message: ChatMessage, thread: ThreadModel?, isP
 internal fun Modifier.longPressMenu(onLongPress: () -> Unit): Modifier = composed {
     val scrolling = rememberUpdatedState(LocalListScrolling.current)
     pointerInput(Unit) { longPressGesture({ scrolling.value() }, onLongPress) }
-}
-
-/** Told which part's words a press in AssistantRow began on. */
-private val LocalOnTextPress = androidx.compose.runtime.staticCompositionLocalOf<((String) -> Unit)?> { null }
-
-/** Tells AssistantRow a press began on [text], without taking the press:
- *  links, the long press and scrolling all still get it. */
-@Composable
-private fun Modifier.notesTextPress(text: String): Modifier {
-    val note = LocalOnTextPress.current ?: return this
-    return pointerInput(text, note) {
-        awaitEachGesture {
-            awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-            note(text)
-        }
-    }
 }
 
 /** Whether the list a row sits in is scrolling (a fling a touch may stop). */
@@ -1688,97 +1415,6 @@ private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.longPres
             c.consume()
             if (!c.pressed) break
         }
-    }
-}
-
-/**
- * The lifted message over a dimmed thread with the menu under it — what
- * `.contextMenu(menuItems:preview:)` shows.
- */
-@Composable
-internal fun MessageContextMenu(
-    /** Read here, so that showing a menu made ready leaves the row alone. */
-    expanded: () -> Boolean,
-    items: List<MenuItem>, alignEnd: Boolean, anchor: ContextMenuAnchor, onDismiss: () -> Unit,
-    header: (@Composable (dismiss: () -> Unit) -> Unit)? = null,
-    preview: @Composable () -> Unit,
-) {
-    // iOS `.contextMenu { } preview: { }` on a message: the preview stands
-    // over the message, its text where the message's was (the preview's
-    // 16pt padding above it), the menu centred under it.
-    IosContextMenu(
-        expanded(), onDismiss, items, anchor,
-        previewBackground = Color.Transparent, previewShape = RoundedCornerShape(18.dp),
-        menuCentered = true, ownSize = true, previewEnd = alignEnd, previewTop = if (alignEnd) 0.dp else (-16).dp,
-        menuHeader = header,
-        preview = preview,
-    )
-}
-
-
-/**
- * What a long press lifts: the message at reading size, cut off with a
- * fade when it runs long. Lifting the row itself shrank a long answer
- * (tool calls and all) into an unreadable thumbnail.
- */
-@Composable
-fun MessagePreview(text: String, user: Boolean) {
-    val maxHeight = 380.dp
-    val fill = if (user) Theme.Bubble.user else Theme.Surface.background
-    val width = min(LocalConfiguration.current.screenWidthDp - 32, 560).dp
-    var tall by remember { mutableStateOf(false) }
-    Box(
-        Modifier
-            // Outside `.layout`, so it sees the capped height: inside, it drew the
-            // fade at the bottom of the full message, where the clip hid it.
-            .drawWithContent {
-                drawContent()
-                // Only a message past the cap fades out, saying there is more.
-                if (tall) {
-                    val fade = 56.dp.toPx()
-                    drawRect(
-                        Brush.verticalGradient(listOf(fill.copy(alpha = 0f), fill), startY = size.height - fade, endY = size.height),
-                        topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - fade),
-                        size = androidx.compose.ui.geometry.Size(size.width, fade),
-                    )
-                }
-            }
-            .layout { m, c ->
-                val p = m.measure(c.copy(maxHeight = Constraints.Infinity))
-                // Under its own cap, and under the room the menu leaves it.
-                val cap = min(maxHeight.roundToPx(), c.maxHeight)
-                tall = p.height > cap
-                val h = min(p.height, cap)
-                layout(p.width, h) { p.place(0, 0) }
-            }
-            .clipToBounds()
-            .background(fill),
-    ) {
-        if (user) {
-            // A short message keeps its bubble width; a long one wraps.
-            // What the user typed, never looked up as a UI string: through `T`,
-            // "Message 18 …" came out as 「给 18 … 发消息」 in Chinese.
-            // A long paste is laid out only as far as can show.
-            androidx.compose.material3.Text(PreviewHead.of(text), Modifier.widthIn(max = width).padding(horizontal = 14.dp, vertical = 9.dp), color = Theme.Bubble.userText, style = IosFont.message, maxLines = PreviewHead.LINES)
-        } else {
-            Box(Modifier.width(width).padding(16.dp)) {
-                CompositionLocalProvider(LocalMarkdownSelectable provides false, me.yetone.alma.markdown.LocalMarkdownHead provides maxHeight) {
-                    MarkdownText(remember(text) { MessageText.stripToolPlaceholderLines(text) })
-                }
-            }
-        }
-    }
-}
-
-/** What a preview can show of a plain text: more of it than 380 dp ever holds. */
-internal object PreviewHead {
-    /** Lines are over 13 dp tall at the smallest text size. */
-    const val LINES = 60
-    private const val CHARS = 8_000
-
-    fun of(text: String): String {
-        if (text.length <= CHARS) return text
-        return text.substring(0, if (Character.isHighSurrogate(text[CHARS - 1])) CHARS - 1 else CHARS)
     }
 }
 

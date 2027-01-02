@@ -37,6 +37,21 @@ data class PluginCommandInfo(val id: String, val title: String, val description:
     }
 }
 
+/** A slash command advertised by an ACP agent (e.g. `/plan`, `/goal`). */
+data class AcpCommandInfo(val name: String, val description: String, val hint: String? = null) {
+    val displayTitle: String get() = if (hint.isNullOrBlank()) "/$name" else "/$name <$hint>"
+    val subtitle: String? get() = description.trim().ifEmpty { null }
+
+    companion object {
+        fun from(j: JsonValue?): AcpCommandInfo? {
+            val name = j?.get("name")?.string?.trim()?.ifEmpty { null } ?: return null
+            val desc = j["description"]?.string?.replace(Regex("\\s+"), " ")?.trim() ?: ""
+            val hint = j["input"]?.get("hint")?.string?.trim()?.ifEmpty { null }
+            return AcpCommandInfo(name, desc, hint)
+        }
+    }
+}
+
 /** One kind of object a message can point at, with the scope its search covers. */
 data class ReferenceKindInfo(
     val kind: String,
