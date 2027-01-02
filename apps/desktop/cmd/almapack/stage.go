@@ -514,12 +514,23 @@ func (p *packer) stage() error {
 			logf("Not bundling %s: not in the repo", from)
 		}
 	}
-	optional("electron/skills/bundled", "bundled-skills")
+	optionalFirst := func(to string, froms ...string) {
+		for _, from := range froms {
+			if src := filepath.Join(p.repo, from); exists(src) {
+				if err := copyTree(src, filepath.Join(rs, to)); err != nil {
+					logf("warning: %s: %v", from, err)
+				}
+				return
+			}
+		}
+		logf("Not bundling %s: none of %v in the repo", to, froms)
+	}
+	optionalFirst("bundled-skills", "apps/server/src/skills/bundled", "electron/skills/bundled")
 	optional("bin/alma", "cli/alma")
 	optional("bin/tui.mjs", "cli/tui.mjs")
 	optional("bin/alma-computer-use-mcp.mjs", "cli/alma-computer-use-mcp.mjs")
-	optional("electron/tts", "tts")
-	optional("electron/chrome-extension", "chrome-extension")
+	optionalFirst("tts", "apps/server/src/tts", "electron/tts")
+	optionalFirst("chrome-extension", "apps/server/src/chrome-extension", "electron/chrome-extension")
 	optional("assets/app-icons", "AppIcons")
 	if p.goos == "darwin" {
 		// The AlmaComputerUse helper (pnpm build:computer-use): Computer Use

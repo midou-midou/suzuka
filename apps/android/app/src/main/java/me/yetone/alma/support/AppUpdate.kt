@@ -1,6 +1,5 @@
 // The APK is not on Play: each release is a GitHub release on
-// yetone/alma-releases tagged `android-v<versionName>`, with the APK
-// attached. This finds a newer one, downloads it in the background (only
+// midou-midou/suzuka tagged `v<versionName>`, with the APK attached. This finds a newer one, downloads it in the background (only
 // the parts that changed, see DeltaApk), and installs it through
 // PackageInstaller when asked, the way the Mac app updates: once Alma has
 // installed itself one time, Android 12+ lets later updates go through
@@ -42,9 +41,9 @@ import java.util.concurrent.TimeUnit
 
 /** Tag parsing and version order, kept free of Android for unit tests. */
 object ReleaseTags {
-    const val PREFIX = "android-v"
+    const val PREFIX = "v"
 
-    /** "android-v2.4" → [2, 4]; null for anything else (other platforms' tags, "-beta" suffixes). */
+    /** "v0.1.0" → [0, 1, 0]; null for anything else (other prefixes, "-beta" suffixes). */
     fun version(tag: String): List<Int>? {
         if (!tag.startsWith(PREFIX)) return null
         return parse(tag.removePrefix(PREFIX))
@@ -123,7 +122,7 @@ object ReleaseTags {
     /** The published profile is ART's Android 12+ format; older phones would refuse it. */
     const val PROFILE_MIN_SDK = 31
 
-    private val PAGE_APK = Regex("""https://github\.com/yetone/alma-releases/releases/download/(android-v[0-9.]+)/[A-Za-z0-9._-]+\.apk""")
+    private val PAGE_APK = Regex("""https://github\.com/midou-midou/suzuka/releases/download/(v[0-9.]+)/[A-Za-z0-9._-]+\.apk""")
 
     /** A published release out of a `releases/tags/{tag}` response: the APK asset, else the release page. */
     fun release(json: JsonValue): AppUpdate.Release? {
@@ -176,8 +175,8 @@ object AppUpdate {
         val isApk: Boolean get() = url.endsWith(".apk", ignoreCase = true)
     }
 
-    private const val REPO = "https://api.github.com/repos/yetone/alma-releases"
-    private const val SITE = "https://alma.now/"
+    private const val REPO = "https://api.github.com/repos/midou-midou/suzuka"
+    private const val SITE = "https://github.com/midou-midou/suzuka/releases"
     private const val CHECKED_AT = "update.checkedAt"
     private const val FOUND = "update.release"
     private const val NOTICED = "update.noticed"
@@ -310,7 +309,7 @@ object AppUpdate {
     }
 
     private fun getText(url: String): String? {
-        val req = Request.Builder().url(url).header("User-Agent", "Alma-Android/$current").build()
+        val req = Request.Builder().url(url).header("User-Agent", "Suzuka-Android/$current").build()
         client.newCall(req).execute().use { r ->
             if (!r.isSuccessful) throw IOException("HTTP ${r.code}")
             return r.body?.string()
@@ -320,7 +319,7 @@ object AppUpdate {
     private fun get(url: String): JsonValue? {
         val req = Request.Builder().url(url)
             .header("Accept", "application/vnd.github+json")
-            .header("User-Agent", "Alma-Android/$current")
+            .header("User-Agent", "Suzuka-Android/$current")
             .build()
         client.newCall(req).execute().use { r ->
             if (r.code == 404) return null

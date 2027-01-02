@@ -13,8 +13,13 @@ Project guidelines for every agent working in this repository:
 
 ## Platform build priority
 
-- Prioritize building and handling **macOS**, **Windows**, and **Android** targets.
-- **Do NOT build iOS** (`apps/ios/`) unless explicitly instructed by the user.
+- Prioritize building and handling **macOS (Apple Silicon / `darwin/arm64`)**, **Windows (`windows/amd64`)**, and **Android (`arm64-v8a`)** targets.
+- **Explicitly out of scope for now (暂不考虑)**:
+  - **Intel Mac (`darwin/amd64`)** — do NOT add or maintain Intel Mac build/release targets unless explicitly instructed by the user.
+  - **iOS (`apps/ios/`)** — do NOT build iOS unless explicitly instructed by the user.
+- **Unified versioning & artifact naming**:
+  - Release versions start from **`0.1.0`** (`v0.1.0`, `v0.1.1`, ...) across macOS, Windows, and Android, published to `midou-midou/suzuka` GitHub Releases.
+  - Desktop & mobile release artifacts use the **`suzuka-`** prefix (e.g., `suzuka-<version>-mac-arm64.dmg`, `suzuka-<version>-win-x64.exe`, `suzuka-<version>-android-arm64.apk`).
 
 ## Change tracking & verification status (`docs/changes/`)
 

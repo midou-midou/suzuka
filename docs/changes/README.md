@@ -2,6 +2,7 @@
 
 | 日期 | 任务 | 状态 | 详情 |
 | --- | --- | --- | --- |
+| 2027-01-02 | GitHub Actions 自动打包、仅最新提交发版与 Release Changelist（统一 0.1.0 起、suzuka- 产物前缀、清理旧 workflow） | 已通过本地单元测试与 Changelist/YAML 校验，尚未在 GitHub Actions 远端跑发版 E2E | [2027-01-02-github-actions-release/README.md](./2027-01-02-github-actions-release/README.md) |
 | 2027-01-02 | 修复 macOS 菜单栏及子菜单在中文环境下中英文混合（引入 MyGo 语言包 + 补齐 Speech 词条） | 已打 macOS 正式包（`--self-test` 通过）；GUI 菜单栏及子菜单待启动新版包人工复核 | [2027-01-02-macos-menubar-zh-localization/README.md](./2027-01-02-macos-menubar-zh-localization/README.md) |
 | 2027-01-02 | 重新设计 macOS（特雷森赛马场 DMG）与 Windows（NSIS 主题重塑）安装界面 | 已打 macOS 正式包与 DMG（`--self-test` 与挂载校验通过，待双击 Finder 窗口目视复核）；Windows 已通过 BMP 与 NSIS 脚本单元测试，待 Windows 机器编译 `.exe` 与 GUI/静默更新实测 | [2027-01-02-installer-ui-redesign/README.md](./2027-01-02-installer-ui-redesign/README.md) |
 | 2027-01-02 | 修复 macOS Finder 与系统设置中 Suzuka.app 及 Alma Computer Use.app 图标异常 | 已打 macOS 正式包（`codesign --verify --deep --strict` 与资源校验通过）；需替换 `/Applications/Suzuka.app` 后在 Finder/系统设置中人工复核 | [2027-01-02-macos-app-and-helper-icons/README.md](./2027-01-02-macos-app-and-helper-icons/README.md) |

@@ -181,7 +181,7 @@ func TestX4LinuxPackages(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(out) != 2 || filepath.Base(out[0]) != "alma-1.2.3-beta.1-linux-amd64.deb" || filepath.Base(out[1]) != "alma-1.2.3-beta.1-linux-x86_64.rpm" {
+	if len(out) != 2 || filepath.Base(out[0]) != "suzuka-1.2.3-beta.1-linux-amd64.deb" || filepath.Base(out[1]) != "suzuka-1.2.3-beta.1-linux-x86_64.rpm" {
 		t.Fatalf("out %v", out)
 	}
 

@@ -1,4 +1,15 @@
-name: Release
+name: Release Suzuka
+
+# Builds and publishes Suzuka for the LATEST commit only:
+#   - macOS Apple Silicon (darwin/arm64)
+#   - Windows x64 (windows/amd64)
+#   - Android (arm64-v8a)
+#
+# Explicitly out of scope for now:
+#   - Intel Mac (darwin/amd64)
+#   - iOS (apps/ios/)
+#
+# Versioning starts from 0.1.0 (v0.1.0, v0.1.1, ...) on midou-midou/suzuka.
 
 on:
   push:
@@ -7,43 +18,558 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version to release (e.g., 0.1.0)'
-        required: true
+        description: '发版版本号（留空则读取 package.json，例如 0.1.0）'
+        required: false
         type: string
+      prerelease:
+        description: '标记为 Pre-release 预发布版'
+        required: false
+        default: false
+        type: boolean
+      extra_notes:
+        description: '置顶更新说明（可选，会展示在 GitHub Release 页面最上方）'
+        required: false
+        type: string
+      dry_run:
+        description: '演练模式（仅构建、校验并生成 Changelist 产物，不发布公开 Release）'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+# Strictly latest-only: any newer release run cancels superseded queued/running builds.
+concurrency:
+  group: suzuka-release-latest
+  cancel-in-progress: true
 
 jobs:
-  trigger-release:
+  prepare:
+    name: Prepare Latest Commit & Changelist
     runs-on: ubuntu-latest
-
+    outputs:
+      should_release: ${{ steps.gate.outputs.should_release }}
+      version: ${{ steps.meta.outputs.version }}
+      tag: ${{ steps.meta.outputs.tag }}
+      head_sha: ${{ steps.meta.outputs.head_sha }}
+      android_version_code: ${{ steps.meta.outputs.android_version_code }}
+      prerelease: ${{ steps.meta.outputs.prerelease }}
+      dry_run: ${{ steps.meta.outputs.dry_run }}
+      extra_notes: ${{ steps.meta.outputs.extra_notes }}
     steps:
-      - name: Get version
-        id: version
-        run: |
-          if [[ "${{ github.ref }}" == refs/tags/* ]]; then
-            # Extract version without 'v' prefix
-            VERSION="${{ github.ref_name }}"
-            VERSION="${VERSION#v}"
-            REF="${{ github.ref_name }}"
-          else
-            VERSION="${{ github.event.inputs.version }}"
-            REF="v${{ github.event.inputs.version }}"
-          fi
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
-          echo "ref=$REF" >> $GITHUB_OUTPUT
-          echo "Triggering release for version: $VERSION (ref: $REF)"
-
-      - name: Trigger release workflow in alma-releases
-        uses: peter-evans/repository-dispatch@v3
+      - name: Checkout repository (full history)
+        uses: actions/checkout@v4
         with:
-          token: ${{ secrets.RELEASES_REPO_TOKEN }}
-          repository: yetone/alma-releases
-          event-type: release
-          client-payload: '{"ref": "${{ steps.version.outputs.ref }}", "version": "${{ steps.version.outputs.version }}"}'
+          ref: ${{ github.event_name == 'workflow_dispatch' && 'main' || github.ref }}
+          fetch-depth: 0
 
-      - name: Output status
+      - name: Fetch latest origin/main ref
+        run: git fetch --no-tags --force origin main:refs/remotes/origin/main
+
+      - name: Gate on latest main commit
+        id: gate
         run: |
-          echo "Successfully triggered release workflow in alma-releases repository"
-          echo "Version: ${{ steps.version.outputs.version }}"
-          echo "Ref: ${{ steps.version.outputs.ref }}"
-          echo ""
-          echo "Check the workflow status at: https://github.com/yetone/alma-releases/actions"
+          HEAD_SHA="$(git rev-parse HEAD)"
+          MAIN_SHA="$(git rev-parse origin/main)"
+          echo "Target HEAD: $HEAD_SHA"
+          echo "Origin main: $MAIN_SHA"
+
+          if [[ "${{ github.event_name }}" == "push" && "$HEAD_SHA" != "$MAIN_SHA" ]]; then
+            echo "should_release=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "## ⏭️ 已跳过非最新提交发版"
+              echo ""
+              echo "- 触发标签：\`${{ github.ref_name }}\` (\`${HEAD_SHA:0:9}\`)"
+              echo "- \`origin/main\` 最新提交：\`${MAIN_SHA:0:9}\`"
+              echo ""
+              echo "发版流水线仅构建 \`main\` 最新提交。请将新标签打在最新提交上，或通过 \`workflow_dispatch\` 手动触发。"
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          echo "should_release=true" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Node.js
+        if: steps.gate.outputs.should_release == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Resolve version, tag and Android versionCode
+        id: meta
+        if: steps.gate.outputs.should_release == 'true'
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_PRERELEASE: ${{ inputs.prerelease }}
+          INPUT_DRY_RUN: ${{ inputs.dry_run }}
+          INPUT_EXTRA_NOTES: ${{ inputs.extra_notes }}
+        run: |
+          set -euo pipefail
+          HEAD_SHA="$(git rev-parse HEAD)"
+          DRY_RUN="${INPUT_DRY_RUN:-false}"
+          PRERELEASE="${INPUT_PRERELEASE:-false}"
+
+          if [[ "${{ github.event_name }}" == "push" ]]; then
+            TAG="${{ github.ref_name }}"
+            VERSION="${TAG#v}"
+            if [[ "$VERSION" == *-* ]]; then
+              PRERELEASE="true"
+            fi
+          else
+            if [[ -n "${INPUT_VERSION// /}" ]]; then
+              VERSION="${INPUT_VERSION#v}"
+            else
+              VERSION="$(node -p "require('./package.json').version")"
+            fi
+            TAG="v${VERSION}"
+          fi
+
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::非法版本号 '$VERSION'，请使用 SemVer（如 0.1.0 或 0.1.1-rc.1）"
+            exit 1
+          fi
+
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" && "$DRY_RUN" != "true" ]]; then
+            if git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null; then
+              EXISTING_SHA="$(git rev-list -n 1 "refs/tags/${TAG}")"
+              if [[ "$EXISTING_SHA" != "$HEAD_SHA" ]]; then
+                echo "::error::标签 ${TAG} 已存在且指向旧提交 (${EXISTING_SHA:0:9})。请更新 package.json 版本号或在手动触发时指定新版本号（如 0.1.1）。"
+                exit 1
+              fi
+            fi
+          fi
+
+          # Monotonic Android versionCode: 100000 + major*10000 + minor*100 + patch
+          # (0.1.0 -> 100100, safely above legacy 709 for in-place upgrades).
+          CORE="${VERSION%%-*}"
+          IFS='.' read -r MAJOR MINOR PATCH <<< "$CORE"
+          ANDROID_VERSION_CODE=$(( 100000 + 10#${MAJOR:-0} * 10000 + 10#${MINOR:-1} * 100 + 10#${PATCH:-0} ))
+
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "head_sha=$HEAD_SHA" >> "$GITHUB_OUTPUT"
+          echo "android_version_code=$ANDROID_VERSION_CODE" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$PRERELEASE" >> "$GITHUB_OUTPUT"
+          echo "dry_run=$DRY_RUN" >> "$GITHUB_OUTPUT"
+          {
+            echo "extra_notes<<__SUZUKA_EXTRA_NOTES__"
+            printf '%s\n' "${INPUT_EXTRA_NOTES}"
+            echo "__SUZUKA_EXTRA_NOTES__"
+          } >> "$GITHUB_OUTPUT"
+
+          echo "Resolved release: version=$VERSION tag=$TAG sha=${HEAD_SHA:0:9} androidVersionCode=$ANDROID_VERSION_CODE dryRun=$DRY_RUN prerelease=$PRERELEASE"
+
+      - name: Generate preliminary Changelist for desktop update feeds
+        if: steps.gate.outputs.should_release == 'true'
+        env:
+          EXTRA_NOTES: ${{ steps.meta.outputs.extra_notes }}
+        run: |
+          mkdir -p release-meta
+          node tools/scripts/generate-release-notes.mjs \
+            --version "${{ steps.meta.outputs.version }}" \
+            --tag "${{ steps.meta.outputs.tag }}" \
+            --head "${{ steps.meta.outputs.head_sha }}" \
+            --repo "${{ github.repository }}" \
+            --extra-notes "$EXTRA_NOTES" \
+            --out-md release-meta/RELEASE_NOTES.md
+
+      - name: Upload release metadata
+        if: steps.gate.outputs.should_release == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-meta
+          path: release-meta/RELEASE_NOTES.md
+          retention-days: 3
+
+  build-macos:
+    name: Build macOS (Apple Silicon / arm64)
+    needs: prepare
+    if: needs.prepare.outputs.should_release == 'true'
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - name: Checkout target commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.head_sha }}
+
+      - name: Download release metadata
+        uses: actions/download-artifact@v4
+        with:
+          name: release-meta
+          path: release-meta
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: apps/desktop/go.mod
+          cache-dependency-path: apps/desktop/go.sum
+
+      - name: Install dependencies & build server bundle
+        run: |
+          pnpm install --frozen-lockfile --ignore-scripts
+          node tools/scripts/patch-ai-clone.mjs
+          npm rebuild better-sqlite3 node-pty
+          pnpm build:server
+
+      - name: Configure optional macOS signing & notarization
+        id: mac_sign
+        env:
+          ALMA_MAC_SIGN_IDENTITY: ${{ secrets.ALMA_MAC_SIGN_IDENTITY }}
+          APPLE_CERTIFICATE_BASE64: ${{ secrets.APPLE_CERTIFICATE_BASE64 }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_API_KEY_BASE64: ${{ secrets.APPLE_API_KEY_BASE64 }}
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$ALMA_MAC_SIGN_IDENTITY" && -n "$APPLE_CERTIFICATE_BASE64" ]]; then
+            KEYCHAIN_PATH="$RUNNER_TEMP/suzuka-signing.keychain-db"
+            KEYCHAIN_PASS="$(openssl rand -hex 16)"
+            CERT_PATH="$RUNNER_TEMP/cert.p12"
+            echo "$APPLE_CERTIFICATE_BASE64" | base64 --decode > "$CERT_PATH"
+
+            security create-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+            security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+            security unlock-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+            security import "$CERT_PATH" -P "$APPLE_CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+            security set-key-partition-list -S apple-tool:,apple: -k "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+            security list-keychains -d user -s "$KEYCHAIN_PATH" $(security list-keychains -d user | tr -d '"')
+            rm -f "$CERT_PATH"
+
+            echo "ALMA_MAC_SIGN_IDENTITY=$ALMA_MAC_SIGN_IDENTITY" >> "$GITHUB_ENV"
+            echo "SUZUKA_SIGN_KEYCHAIN=$KEYCHAIN_PATH" >> "$GITHUB_ENV"
+
+            if [[ -n "$APPLE_API_KEY_BASE64" && -n "$APPLE_API_KEY_ID" && -n "$APPLE_API_ISSUER" ]]; then
+              P8_PATH="$RUNNER_TEMP/AuthKey_${APPLE_API_KEY_ID}.p8"
+              echo "$APPLE_API_KEY_BASE64" | base64 --decode > "$P8_PATH"
+              chmod 600 "$P8_PATH"
+              echo "APPLE_API_KEY=$P8_PATH" >> "$GITHUB_ENV"
+              echo "APPLE_API_KEY_ID=$APPLE_API_KEY_ID" >> "$GITHUB_ENV"
+              echo "APPLE_API_ISSUER=$APPLE_API_ISSUER" >> "$GITHUB_ENV"
+            else
+              echo "ALMA_SKIP_NOTARIZE=1" >> "$GITHUB_ENV"
+            fi
+            echo "mode=signed" >> "$GITHUB_OUTPUT"
+          else
+            echo "No macOS signing secrets configured — falling back to ad-hoc signing."
+            echo "mode=ad-hoc" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Package macOS arm64 (.dmg, .zip, .blockmap, latest-mac.yml)
+        working-directory: apps/desktop
+        env:
+          ALMA_DL_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          go run ./cmd/almapack \
+            -repo "$GITHUB_WORKSPACE" \
+            -target darwin/arm64 \
+            -version "${{ needs.prepare.outputs.version }}" \
+            -feed-url "https://github.com/${{ github.repository }}/releases/latest/download/" \
+            -notes "$GITHUB_WORKSPACE/release-meta/RELEASE_NOTES.md" \
+            -dmg \
+            -self-test
+          printf '%s' "${{ steps.mac_sign.outputs.mode }}" > build/package/release/.signing-macos
+
+      - name: Cleanup temporary keychain
+        if: always() && env.SUZUKA_SIGN_KEYCHAIN != ''
+        run: |
+          security delete-keychain "$SUZUKA_SIGN_KEYCHAIN" || true
+          rm -f "${APPLE_API_KEY:-}" || true
+
+      - name: Upload macOS release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-macos
+          path: apps/desktop/build/package/release/
+          include-hidden-files: true
+          retention-days: 3
+
+  build-windows:
+    name: Build Windows (x64)
+    needs: prepare
+    if: needs.prepare.outputs.should_release == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout target commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.head_sha }}
+
+      - name: Download release metadata
+        uses: actions/download-artifact@v4
+        with:
+          name: release-meta
+          path: release-meta
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: apps/desktop/go.mod
+          cache-dependency-path: apps/desktop/go.sum
+
+      - name: Ensure NSIS (makensis) is available
+        shell: pwsh
+        run: |
+          if (-not (Get-Command makensis -ErrorAction SilentlyContinue)) {
+            $nsisDir = "C:\Program Files (x86)\NSIS"
+            if (-not (Test-Path "$nsisDir\makensis.exe")) {
+              choco install nsis -y --no-progress
+            }
+            if (Test-Path "$nsisDir\makensis.exe") {
+              Add-Content -Path $env:GITHUB_PATH -Value $nsisDir
+            }
+          }
+          makensis -VERSION
+
+      - name: Install dependencies & build server bundle
+        shell: pwsh
+        run: |
+          pnpm install --frozen-lockfile --ignore-scripts
+          node tools/scripts/patch-ai-clone.mjs
+          pnpm build:server
+
+      - name: Package Windows x64 (NSIS .exe, .zip, .blockmap, latest.yml)
+        working-directory: apps/desktop
+        shell: pwsh
+        env:
+          ALMA_DL_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+        run: |
+          go run ./cmd/almapack `
+            -repo "$env:GITHUB_WORKSPACE" `
+            -target windows/amd64 `
+            -version "${{ needs.prepare.outputs.version }}" `
+            -feed-url "https://github.com/${{ github.repository }}/releases/latest/download/" `
+            -notes "$env:GITHUB_WORKSPACE/release-meta/RELEASE_NOTES.md" `
+            -installer
+          $signMode = if ($env:WIN_CSC_LINK) { "signed" } else { "unsigned" }
+          Set-Content -Path "build/package/release/.signing-windows" -Value $signMode -NoNewline
+
+      - name: Upload Windows release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-windows
+          path: apps/desktop/build/package/release/
+          include-hidden-files: true
+          retention-days: 3
+
+  build-android:
+    name: Build Android (arm64-v8a)
+    needs: prepare
+    if: needs.prepare.outputs.should_release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout target commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.head_sha }}
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Configure optional Android release keystore
+        id: android_sign
+        env:
+          KEYSTORE_B64: ${{ secrets.SUZUKA_ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.SUZUKA_ANDROID_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.SUZUKA_ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.SUZUKA_ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$KEYSTORE_B64" && -n "$STORE_PASSWORD" && -n "$KEY_ALIAS" && -n "$KEY_PASSWORD" ]]; then
+            mkdir -p "$HOME/.config/suzuka-android"
+            echo "$KEYSTORE_B64" | base64 --decode > "$HOME/.config/suzuka-android/suzuka.jks"
+            printf 'storeFile=suzuka.jks\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+              "$STORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > "$HOME/.config/suzuka-android/keystore.properties"
+            chmod 600 "$HOME/.config/suzuka-android/suzuka.jks" "$HOME/.config/suzuka-android/keystore.properties"
+            echo "mode=release" >> "$GITHUB_OUTPUT"
+          else
+            echo "No Android release keystore secrets configured — falling back to debug signing."
+            echo "mode=debug" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build Android Release APK
+        working-directory: apps/android
+        run: |
+          ./gradlew --no-daemon :app:assembleRelease \
+            -PsuzukaVersionName="${{ needs.prepare.outputs.version }}" \
+            -PsuzukaVersionCode="${{ needs.prepare.outputs.android_version_code }}"
+
+      - name: Stage Android APK
+        run: |
+          mkdir -p dist-android
+          cp apps/android/app/build/outputs/apk/release/app-release.apk \
+            "dist-android/suzuka-${{ needs.prepare.outputs.version }}-android-arm64.apk"
+          printf '%s' "${{ steps.android_sign.outputs.mode }}" > dist-android/.signing-android
+
+      - name: Upload Android release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-android
+          path: dist-android/
+          include-hidden-files: true
+          retention-days: 3
+
+  publish:
+    name: Verify & Publish GitHub Release
+    needs: [prepare, build-macos, build-windows, build-android]
+    if: needs.prepare.outputs.should_release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout target commit (full history)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.head_sha }}
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: apps/desktop/go.mod
+          cache-dependency-path: apps/desktop/go.sum
+
+      - name: Download platform artifacts
+        run: mkdir -p release-staging
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-macos
+          path: release-staging
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-windows
+          path: release-staging
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-android
+          path: release-staging
+
+      - name: Read signing status and remove internal markers
+        id: signing
+        run: |
+          MAC_SIGN="$(cat release-staging/.signing-macos 2>/dev/null || echo ad-hoc)"
+          WIN_SIGN="$(cat release-staging/.signing-windows 2>/dev/null || echo unsigned)"
+          AND_SIGN="$(cat release-staging/.signing-android 2>/dev/null || echo debug)"
+          rm -f release-staging/.signing-*
+          JSON=$(printf '{"macos":"%s","windows":"%s","android":"%s"}' "$MAC_SIGN" "$WIN_SIGN" "$AND_SIGN")
+          echo "json=$JSON" >> "$GITHUB_OUTPUT"
+          echo "Signing status: $JSON"
+
+      - name: Verify desktop update feeds, sizes, sha512 and blockmaps
+        working-directory: apps/desktop
+        run: go run ./cmd/almapack -verify "$GITHUB_WORKSPACE/release-staging"
+
+      - name: Generate SHA256SUMS.txt
+        working-directory: release-staging
+        run: |
+          shopt -s nullglob
+          FILES=(*.dmg *.zip *.exe *.apk *.blockmap *.yml)
+          if [[ ${#FILES[@]} -eq 0 ]]; then
+            echo "::error::No release files found in release-staging/"
+            exit 1
+          fi
+          sha256sum "${FILES[@]}" > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Fetch existing published releases for multi-version notes JSON
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh api "repos/${{ github.repository }}/releases?per_page=30" > existing-releases.json 2>/dev/null || echo '[]' > existing-releases.json
+
+      - name: Build final Release Notes & release-notes.json
+        env:
+          EXTRA_NOTES: ${{ needs.prepare.outputs.extra_notes }}
+        run: |
+          PRERELEASE_ARG=""
+          if [[ "${{ needs.prepare.outputs.prerelease }}" == "true" ]]; then
+            PRERELEASE_ARG="--prerelease"
+          fi
+          node tools/scripts/generate-release-notes.mjs \
+            --version "${{ needs.prepare.outputs.version }}" \
+            --tag "${{ needs.prepare.outputs.tag }}" \
+            --head "${{ needs.prepare.outputs.head_sha }}" \
+            --repo "${{ github.repository }}" \
+            --extra-notes "$EXTRA_NOTES" \
+            --assets-dir release-staging \
+            --signing-status '${{ steps.signing.outputs.json }}' \
+            --existing-notes-json existing-releases.json \
+            --out-md RELEASE_NOTES.md \
+            --out-json release-staging/release-notes.json \
+            $PRERELEASE_ARG
+          cat RELEASE_NOTES.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Archive staged release bundle as workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: suzuka-release-${{ needs.prepare.outputs.version }}
+          path: |
+            RELEASE_NOTES.md
+            release-staging/
+          retention-days: 14
+
+      - name: Publish GitHub Release atomically (Draft -> Verify -> Publish)
+        if: needs.prepare.outputs.dry_run != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="${{ needs.prepare.outputs.tag }}"
+          SHA="${{ needs.prepare.outputs.head_sha }}"
+          PRERELEASE_FLAG=""
+          if [[ "${{ needs.prepare.outputs.prerelease }}" == "true" ]]; then
+            PRERELEASE_FLAG="--prerelease"
+          fi
+
+          # If an unpublished draft for this tag exists from a prior interrupted run, clean it up.
+          DRAFT_ID="$(gh api "repos/${{ github.repository }}/releases?per_page=30" --jq ".[] | select(.draft == true and .tag_name == \"$TAG\") | .id" | head -n 1 || true)"
+          if [[ -n "$DRAFT_ID" ]]; then
+            gh api -X DELETE "repos/${{ github.repository }}/releases/${DRAFT_ID}"
+          fi
+
+          shopt -s nullglob
+          ASSETS=(release-staging/*)
+          EXPECTED_COUNT=${#ASSETS[@]}
+
+          gh release create "$TAG" "${ASSETS[@]}" \
+            --repo "${{ github.repository }}" \
+            --target "$SHA" \
+            --title "Suzuka ${TAG}" \
+            --notes-file RELEASE_NOTES.md \
+            --draft \
+            $PRERELEASE_FLAG
+
+          UPLOADED_COUNT="$(gh release view "$TAG" --repo "${{ github.repository }}" --json assets -q '.assets | length')"
+          if [[ "$UPLOADED_COUNT" -ne "$EXPECTED_COUNT" ]]; then
+            echo "::error::Asset count mismatch: uploaded $UPLOADED_COUNT, expected $EXPECTED_COUNT"
+            exit 1
+          fi
+
+          gh release edit "$TAG" --repo "${{ github.repository }}" --draft=false
+          echo "✅ Published GitHub Release: https://github.com/${{ github.repository }}/releases/tag/${TAG}"

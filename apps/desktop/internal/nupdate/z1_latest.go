@@ -14,8 +14,9 @@ import (
 // zip, dmg and exe x64/arm64, AppImage x86_64/arm64, deb amd64/arm64,
 // rpm x86_64/aarch64.
 
-// z1ArtifactPrefix is the `${name}` of electron-builder's artifactName.
-const z1ArtifactPrefix = "alma"
+// z1ArtifactPrefix is the `${name}` prefix for Suzuka release artifacts
+// (`suzuka-<version>-<os>-<arch>.<ext>`).
+const z1ArtifactPrefix = "suzuka"
 
 // z1ArtifactName is ArtifactName.
 func z1ArtifactName(version, goos, goarch, ext string) string {

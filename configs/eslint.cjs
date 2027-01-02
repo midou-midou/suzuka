@@ -1,3 +1,5 @@
+const prettierConfig = require('./prettier.json');
+
 module.exports = {
     root: true,
     env: { browser: true, es2020: true },
@@ -7,6 +9,7 @@ module.exports = {
     ignorePatterns: ['dist', '.eslintrc.cjs', 'apps/relay', 'apps/status', 'apps/desktop', 'apps/server-go'],
     parser: '@typescript-eslint/parser',
     rules: {
+        'prettier/prettier': ['error', prettierConfig],
         // Standard convention — underscore-prefix marks intentionally-unused
         // args/vars (common when callback signatures are fixed by a third-party
         // type, e.g. MCP SDK's (args, extra) pattern).

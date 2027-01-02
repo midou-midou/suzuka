@@ -179,16 +179,21 @@ func (p *packer) k2StageVendor(name, dst string) (bool, error) {
 // checkRepo fails when the repo's download script pins another version
 // than almapack does: both must ship the same tool.
 func (t k2VendorTool) checkRepo(repo string) error {
-	b, err := os.ReadFile(filepath.Join(repo, "scripts", t.script))
+	rel := filepath.Join("tools", "scripts", t.script)
+	b, err := os.ReadFile(filepath.Join(repo, rel))
 	if err != nil {
-		return nil // not origin's checkout: nothing to agree with
+		rel = filepath.Join("scripts", t.script)
+		b, err = os.ReadFile(filepath.Join(repo, rel))
+		if err != nil {
+			return nil // not origin's checkout: nothing to agree with
+		}
 	}
 	m := regexp.MustCompile(`const ` + t.varName + `\s*=\s*['"]([^'"]+)['"]`).FindSubmatch(b)
 	if m == nil {
-		return fmt.Errorf("vendor %s: no %s in scripts/%s", t.name, t.varName, t.script)
+		return fmt.Errorf("vendor %s: no %s in %s", t.name, t.varName, rel)
 	}
 	if v := string(m[1]); v != t.version {
-		return fmt.Errorf("vendor %s: the repo's scripts/%s pins %s, almapack %s; update k2VendorTools (cmd/almapack/k2_vendor.go) with the new archives' SHA-256", t.name, t.script, v, t.version)
+		return fmt.Errorf("vendor %s: the repo's %s pins %s, almapack %s; update k2VendorTools (cmd/almapack/k2_vendor.go) with the new archives' SHA-256", t.name, rel, v, t.version)
 	}
 	return nil
 }

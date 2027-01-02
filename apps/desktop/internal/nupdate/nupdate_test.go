@@ -83,11 +83,11 @@ func TestCompare(t *testing.T) {
 
 func TestNames(t *testing.T) {
 	for _, c := range []struct{ goos, goarch, feed, zip string }{
-		{"darwin", "arm64", "latest-mac.yml", "alma-1.0.0-mac-arm64.zip"},
-		{"darwin", "amd64", "latest-mac.yml", "alma-1.0.0-mac-x64.zip"},
-		{"windows", "amd64", "latest.yml", "alma-1.0.0-win-x64.zip"},
-		{"linux", "amd64", "latest-linux.yml", "alma-1.0.0-linux-x64.zip"},
-		{"linux", "arm64", "latest-linux-arm64.yml", "alma-1.0.0-linux-arm64.zip"},
+		{"darwin", "arm64", "latest-mac.yml", "suzuka-1.0.0-mac-arm64.zip"},
+		{"darwin", "amd64", "latest-mac.yml", "suzuka-1.0.0-mac-x64.zip"},
+		{"windows", "amd64", "latest.yml", "suzuka-1.0.0-win-x64.zip"},
+		{"linux", "amd64", "latest-linux.yml", "suzuka-1.0.0-linux-x64.zip"},
+		{"linux", "arm64", "latest-linux-arm64.yml", "suzuka-1.0.0-linux-arm64.zip"},
 	} {
 		if got := FeedName(DefaultChannel, c.goos, c.goarch); got != c.feed {
 			t.Errorf("FeedName(%s/%s) = %s", c.goos, c.goarch, got)
@@ -96,17 +96,15 @@ func TestNames(t *testing.T) {
 			t.Errorf("ArtifactName(%s/%s) = %s", c.goos, c.goarch, got)
 		}
 	}
-	// The installers keep electron-builder's names, so Electron's
-	// updaters pick them from the same feed (z1_latest.go).
 	for _, c := range []struct{ goos, goarch, ext, want string }{
-		{"darwin", "arm64", "dmg", "alma-1.0.0-mac-arm64.dmg"},
-		{"windows", "amd64", "exe", "alma-1.0.0-win-x64.exe"},
-		{"linux", "amd64", "AppImage", "alma-1.0.0-linux-x86_64.AppImage"},
-		{"linux", "amd64", "deb", "alma-1.0.0-linux-amd64.deb"},
-		{"linux", "amd64", "rpm", "alma-1.0.0-linux-x86_64.rpm"},
-		{"linux", "arm64", "AppImage", "alma-1.0.0-linux-arm64.AppImage"},
-		{"linux", "arm64", "deb", "alma-1.0.0-linux-arm64.deb"},
-		{"linux", "arm64", "rpm", "alma-1.0.0-linux-aarch64.rpm"},
+		{"darwin", "arm64", "dmg", "suzuka-1.0.0-mac-arm64.dmg"},
+		{"windows", "amd64", "exe", "suzuka-1.0.0-win-x64.exe"},
+		{"linux", "amd64", "AppImage", "suzuka-1.0.0-linux-x86_64.AppImage"},
+		{"linux", "amd64", "deb", "suzuka-1.0.0-linux-amd64.deb"},
+		{"linux", "amd64", "rpm", "suzuka-1.0.0-linux-x86_64.rpm"},
+		{"linux", "arm64", "AppImage", "suzuka-1.0.0-linux-arm64.AppImage"},
+		{"linux", "arm64", "deb", "suzuka-1.0.0-linux-arm64.deb"},
+		{"linux", "arm64", "rpm", "suzuka-1.0.0-linux-aarch64.rpm"},
 	} {
 		if got := ArtifactName("1.0.0", c.goos, c.goarch, c.ext); got != c.want {
 			t.Errorf("ArtifactName(%s/%s %s) = %s", c.goos, c.goarch, c.ext, got)
@@ -480,7 +478,7 @@ func TestUpdateArchRosetta(t *testing.T) {
 			t.Errorf("UpdateArch(%s, %s, %v) = %s, want %s", tc.goos, tc.goarch, tc.translated, got, tc.want)
 		}
 	}
-	if ArtifactName("1.2.3", "darwin", UpdateArch("darwin", "amd64", true), "zip") != "alma-1.2.3-mac-arm64.zip" {
+	if ArtifactName("1.2.3", "darwin", UpdateArch("darwin", "amd64", true), "zip") != "suzuka-1.2.3-mac-arm64.zip" {
 		t.Errorf("artifact: %s", ArtifactName("1.2.3", "darwin", UpdateArch("darwin", "amd64", true), "zip"))
 	}
 }

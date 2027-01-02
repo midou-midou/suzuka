@@ -23,7 +23,14 @@
 
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { parseReleaseFeed, summarize, verifyLocalArtifacts, verifyRemoteArtifacts, type ArtifactCheckResult, type ReleaseFeed } from '../../apps/server/src/core/release-feed';
+import {
+    parseReleaseFeed,
+    summarize,
+    verifyLocalArtifacts,
+    verifyRemoteArtifacts,
+    type ArtifactCheckResult,
+    type ReleaseFeed,
+} from '../../apps/server/src/core/release-feed';
 
 interface Options {
     baseUrl: string;
@@ -34,8 +41,8 @@ interface Options {
     concurrency: number;
 }
 
-const DEFAULT_FEEDS = ['latest.yml', 'latest-mac.yml', 'latest-linux.yml'];
-const DEFAULT_BASE_URL = 'https://updates.alma.now';
+const DEFAULT_FEEDS = ['latest.yml', 'latest-mac.yml'];
+const DEFAULT_BASE_URL = 'https://github.com/midou-midou/suzuka/releases/latest/download';
 
 function parseArgs(argv: string[]): Options {
     const options: Options = {

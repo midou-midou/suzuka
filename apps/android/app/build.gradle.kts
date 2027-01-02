@@ -39,9 +39,18 @@ android {
         applicationId = "com.midou.suzuka"
         minSdk = 28
         targetSdk = 36
-        // Kept in step with the iOS app's MARKETING_VERSION.
-        versionCode = 709
-        versionName = "10.54"
+        val suzukaVersionName = (project.findProperty("suzukaVersionName") as String?)?.trim()?.takeIf { it.isNotEmpty() } ?: "0.1.0"
+        val suzukaVersionCode = (project.findProperty("suzukaVersionCode") as String?)?.trim()?.toIntOrNull() ?: run {
+            val core = suzukaVersionName.substringBefore('-').substringBefore('+')
+            val parts = core.split('.').mapNotNull { it.toIntOrNull() }
+            val major = parts.getOrElse(0) { 0 }
+            val minor = parts.getOrElse(1) { 1 }
+            val patch = parts.getOrElse(2) { 0 }
+            // Offset by 100000 so v0.1.0 (100100) cleanly upgrades legacy 709 installs in place.
+            100000 + major * 10000 + minor * 100 + patch
+        }
+        versionCode = suzukaVersionCode
+        versionName = suzukaVersionName
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

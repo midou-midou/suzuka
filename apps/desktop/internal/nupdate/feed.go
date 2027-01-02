@@ -29,9 +29,9 @@ const Product = "alma-native"
 // ALMA_UPDATE_CHANNEL names another.
 const DefaultChannel = "latest"
 
-// DefaultURL is where feeds and artifacts are published (the Electron
-// app's generic provider; the native files have names of their own).
-const DefaultURL = "https://updates.alma.now/"
+// DefaultURL is where feeds and artifacts are published (GitHub Releases
+// latest download base for midou-midou/suzuka).
+const DefaultURL = "https://github.com/midou-midou/suzuka/releases/latest/download/"
 
 // File is one artifact of a feed.
 type File struct {

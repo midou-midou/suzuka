@@ -53,7 +53,7 @@ jobs:
         run: pnpm download-rtk
 
       - name: Run unit tests
-        run: pnpm exec vitest run
+        run: pnpm test
 
   native:
     # Native-runtime suite (vitest.native.config.ts, *.etest.ts): runs vitest
@@ -121,10 +121,10 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '17'
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Row-key and ledger tests
-        working-directory: android-native
-        run: ./gradlew --no-daemon :app:testDebugUnitTest --tests 'me.yetone.alma.chat.RowKeysTest' --tests 'me.yetone.alma.chat.LiveOrderTest' --tests 'me.yetone.alma.chat.ThreadFetchRaceTest'
+      - name: Row-key, ledger and release-tag tests
+        working-directory: apps/android
+        run: ./gradlew --no-daemon :app:testDebugUnitTest --tests 'me.yetone.alma.chat.RowKeysTest' --tests 'me.yetone.alma.chat.LiveOrderTest' --tests 'me.yetone.alma.chat.ThreadFetchRaceTest' --tests 'me.yetone.alma.support.ReleaseTagsTest'
