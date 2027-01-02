@@ -46,7 +46,7 @@ final class VoiceNoteRecorder: @unchecked Sendable {
 
     let url: URL
     private let target: AVAudioFormat
-    private let queue = DispatchQueue(label: "me.yetone.alma.voice-note")
+    private let queue = DispatchQueue(label: "com.midou.suzuka.voice-note")
     private let lock = NSLock()
     // Audio thread, under the lock.
     private var closed = false

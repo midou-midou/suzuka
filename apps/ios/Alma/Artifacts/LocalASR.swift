@@ -481,7 +481,7 @@ final class OfflinePipe: DictationPipe, @unchecked Sendable {
     /// …and at this length regardless (the models are trained on short clips).
     private let hardCut: Int
     private let mic = MicTap()
-    private let queue = DispatchQueue(label: "me.yetone.alma.offline-asr", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "com.midou.suzuka.offline-asr", qos: .userInitiated)
     private let lock = NSLock()
     private var recognizer: OfflineASR?
     private var punctuator: Punctuator?
@@ -686,7 +686,7 @@ final class StreamingPipe: DictationPipe, @unchecked Sendable {
     private static let rate = 16000
 
     private let mic = MicTap()
-    private let queue = DispatchQueue(label: "me.yetone.alma.streaming-asr", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "com.midou.suzuka.streaming-asr", qos: .userInitiated)
     private let lock = NSLock()
     private var stopped = false
     // Owned by `queue`.
@@ -852,7 +852,7 @@ final class Rescorer: @unchecked Sendable {
     private let softCut: Int
     private let hardCut: Int
     private let pause: Int
-    private let queue = DispatchQueue(label: "me.yetone.alma.rescore", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "com.midou.suzuka.rescore", qos: .userInitiated)
     private let lock = NSLock()
     // Under `lock`.
     private var reader: Reader?

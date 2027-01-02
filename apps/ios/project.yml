@@ -3,7 +3,7 @@
 # committed.
 name: Alma
 options:
-  bundleIdPrefix: me.yetone
+  bundleIdPrefix: com.midou
   deploymentTarget:
     iOS: "17.0"
   xcodeVersion: "26.0"
@@ -148,11 +148,11 @@ targets:
         NSAppTransportSecurity:
           NSAllowsArbitraryLoads: true
         CFBundleURLTypes:
-          - CFBundleURLName: me.yetone.alma
+          - CFBundleURLName: com.midou.suzuka
             CFBundleURLSchemes: [alma]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: me.yetone.alma
+        PRODUCT_BUNDLE_IDENTIFIER: com.midou.suzuka
         TARGETED_DEVICE_FAMILY: "1,2"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: YES
@@ -186,7 +186,7 @@ targets:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: me.yetone.alma.widgets
+        PRODUCT_BUNDLE_IDENTIFIER: com.midou.suzuka.widgets
         TARGETED_DEVICE_FAMILY: "1,2"
       configs:
         Debug:
@@ -220,7 +220,7 @@ targets:
               NSExtensionActivationSupportsFileWithMaxCount: 10
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: me.yetone.alma.share
+        PRODUCT_BUNDLE_IDENTIFIER: com.midou.suzuka.share
         TARGETED_DEVICE_FAMILY: "1,2"
         CODE_SIGN_ENTITLEMENTS: AlmaShare/AlmaShare.entitlements
       configs:
@@ -241,7 +241,7 @@ targets:
       - target: Alma
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: me.yetone.alma.tests
+        PRODUCT_BUNDLE_IDENTIFIER: com.midou.suzuka.tests
         GENERATE_INFOPLIST_FILE: YES
         TEST_HOST: $(BUILT_PRODUCTS_DIR)/Alma.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Alma
         BUNDLE_LOADER: $(TEST_HOST)
@@ -256,7 +256,7 @@ targets:
       - target: Alma
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: me.yetone.alma.uitests
+        PRODUCT_BUNDLE_IDENTIFIER: com.midou.suzuka.uitests
         GENERATE_INFOPLIST_FILE: YES
         TEST_TARGET_NAME: Alma
 schemes:

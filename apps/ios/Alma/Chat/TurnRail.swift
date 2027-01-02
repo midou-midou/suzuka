@@ -361,7 +361,7 @@ final class TurnRailGrip: NSObject, UIGestureRecognizerDelegate {
         return true
     }
 
-    private static let log = Logger(subsystem: "me.yetone.alma", category: "turnRail")
+    private static let log = Logger(subsystem: "com.midou.suzuka", category: "turnRail")
 
     /// The touched view and the ones it sits in, by type, for the log.
     private static func chain(_ view: UIView) -> String {

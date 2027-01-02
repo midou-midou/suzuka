@@ -650,7 +650,7 @@ final class MicTap: @unchecked Sendable {
     private var onBuffer: (@Sendable (AVAudioPCMBuffer) -> Void)?
     private var onLost: (@Sendable (String) -> Void)?
     private var changes: NSObjectProtocol?
-    private static let rerouting = DispatchQueue(label: "me.yetone.alma.mic.reroute", qos: .userInitiated)
+    private static let rerouting = DispatchQueue(label: "com.midou.suzuka.mic.reroute", qos: .userInitiated)
 
     func start(format: AVAudioFormat,
                onLevel: @escaping @Sendable (Double) -> Void,

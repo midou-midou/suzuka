@@ -527,7 +527,7 @@ enum DevHerdrFixture {
     --- a/ios-native/project.yml
     +++ b/ios-native/project.yml
     @@ -4,9 +4,10 @@ options:
-       bundleIdPrefix: me.yetone
+       bundleIdPrefix: com.midou
        deploymentTarget:
     -    iOS: "16.0"
     +    iOS: "17.0"

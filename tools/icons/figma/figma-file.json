@@ -1,0 +1,12 @@
+{
+  "name": "Suzuka App Icon - Liquid Glass (27 Template)",
+  "fileKey": "rnGSrAVnDQLvSvCowcdEsa",
+  "fileUrl": "https://www.figma.com/design/rnGSrAVnDQLvSvCowcdEsa",
+  "referenceTemplate": "https://www.figma.com/community/file/1645923469870515372/app-icon-template-ios-ipados-and-watchos-27",
+  "rootNodeId": "1:2",
+  "iconComposerBundles": [
+    "tools/icons/Suzuka.icon",
+    "tools/icons/SuzukaAlt1.icon"
+  ],
+  "createdAt": "2027-01-01"
+}

@@ -86,7 +86,7 @@ private struct CameraPreview: UIViewRepresentable {
 
     final class Coordinator: NSObject, AVCaptureMetadataOutputObjectsDelegate {
         private let session = AVCaptureSession()
-        private let queue = DispatchQueue(label: "me.yetone.alma.qr")
+        private let queue = DispatchQueue(label: "com.midou.suzuka.qr")
         private let onCode: @MainActor (String) -> Void
         private let onDenied: @MainActor () -> Void
         private var fired = false

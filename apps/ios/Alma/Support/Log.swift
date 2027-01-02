@@ -41,7 +41,7 @@ struct LogChannel: Sendable {
 
     init(_ category: String) {
         self.category = category
-        logger = Logger(subsystem: "me.yetone.alma", category: category)
+        logger = Logger(subsystem: "com.midou.suzuka", category: category)
     }
 
     func info(_ message: String) {
@@ -85,7 +85,7 @@ final class LogStore: @unchecked Sendable {
     private let capacity = 600
     /// How much of the previous launch to carry over.
     private let carried = 300
-    private let io = DispatchQueue(label: "me.yetone.alma.log", qos: .utility)
+    private let io = DispatchQueue(label: "com.midou.suzuka.log", qos: .utility)
     private let file: URL?
     private var handle: FileHandle?
 

@@ -283,7 +283,7 @@ struct ThreadCache: Sendable {
         }
     }
 
-    private static let io = DispatchQueue(label: "me.yetone.alma.thread-cache", qos: .utility)
+    private static let io = DispatchQueue(label: "com.midou.suzuka.thread-cache", qos: .utility)
     static func flushForTesting() { io.sync {} }
 
     private func read(_ name: String) -> JSONValue? {

@@ -100,7 +100,7 @@ struct AgentCache: Sendable {
         "chat-" + pane.unicodeScalars.map { CharacterSet.alphanumerics.contains($0) ? String($0) : "_" }.joined() + ".json"
     }
 
-    private static let io = DispatchQueue(label: "me.yetone.alma.agent-cache", qos: .utility)
+    private static let io = DispatchQueue(label: "com.midou.suzuka.agent-cache", qos: .utility)
 
     private func read(_ name: String) -> JSONValue? {
         guard let data = try? Data(contentsOf: dir.appendingPathComponent(name)) else { return nil }

@@ -950,21 +950,22 @@ struct ComposerView: View {
         }
     }
 
-    /// Shrinks and encodes off the main thread: a full-size photo used to be
-    /// decoded, redrawn and base64'd on it, which froze the composer.
+    /// Uploads original image bytes without resizing or recompression.
     private func addImage(_ make: @escaping @Sendable () -> Data?) async {
-        let encoded = await Task.detached(priority: .userInitiated) { () -> (Data, String)? in
-            guard let jpeg = make() else { return nil }
-            return (jpeg, "data:image/jpeg;base64," + jpeg.base64EncodedString())
+        let encoded = await Task.detached(priority: .userInitiated) { () -> (Data, String, String)? in
+            guard let raw = make() else { return nil }
+            let mime = AttachmentImage.detectMimeType(raw)
+            return (raw, mime, "data:\(mime);base64," + raw.base64EncodedString())
         }.value
-        guard let (jpeg, dataURL) = encoded, let preview = UIImage(data: jpeg) else {
+        guard let (raw, mime, dataURL) = encoded, let preview = UIImage(data: raw) else {
             attachError = String(localized: "The photo couldn't be read.")
             return
         }
-        Log.view.debug("attached photo \(Int(preview.size.width * preview.scale))×\(Int(preview.size.height * preview.scale)) \(jpeg.count) bytes")
+        Log.view.debug("attached photo \(Int(preview.size.width * preview.scale))×\(Int(preview.size.height * preview.scale)) \(raw.count) bytes (\(mime))")
         Haptics.selection()
         let n = attachments.count + 1
-        attachments.append(ComposerAttachment(kind: .image(preview), dataURL: dataURL, mediaType: "image/jpeg", filename: "photo-\(n).jpg"))
+        let ext = AttachmentImage.extensionForMime(mime)
+        attachments.append(ComposerAttachment(kind: .image(preview), dataURL: dataURL, mediaType: mime, filename: "photo-\(n).\(ext)"))
     }
 
     /// A video rides in the message itself, so it goes small: 540p, and
@@ -1933,40 +1934,65 @@ private struct AttachmentThumb: View {
     }
 }
 
-/// Photos leave the phone at most 1600 px on the long side, as JPEG.
-/// Sizes are in pixels: a UIGraphicsImageRenderer left at the screen scale
-/// turned "1600" into 4800 px and multi-megabyte uploads.
+/// Image helpers for composer attachments: keeps original bytes and full resolution.
 enum AttachmentImage {
-    static let maxPixels = 1600
-
     static func isDecodable(_ data: Data) -> Bool {
         guard let src = CGImageSourceCreateWithData(data as CFData, nil) else { return false }
         return CGImageSourceGetCount(src) > 0
     }
 
-    /// Decodes straight to the target size, so a 48 MP original is never
-    /// held in memory at full resolution. Honors EXIF orientation.
-    static func jpeg(from data: Data) -> Data? {
-        guard let src = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
-        let options: [CFString: Any] = [
-            kCGImageSourceCreateThumbnailFromImageAlways: true,
-            kCGImageSourceCreateThumbnailWithTransform: true,
-            kCGImageSourceThumbnailMaxPixelSize: maxPixels,
-            kCGImageSourceShouldCacheImmediately: true,
-        ]
-        guard let cg = CGImageSourceCreateThumbnailAtIndex(src, 0, options as CFDictionary) else { return nil }
-        return UIImage(cgImage: cg).jpegData(compressionQuality: 0.85)
+    static func detectMimeType(_ data: Data) -> String {
+        let bytes = [UInt8](data.prefix(12))
+        if bytes.count >= 8 && bytes[0] == 0x89 && bytes[1] == 0x50 && bytes[2] == 0x4E && bytes[3] == 0x47 {
+            return "image/png"
+        }
+        if bytes.count >= 3 && bytes[0] == 0xFF && bytes[1] == 0xD8 && bytes[2] == 0xFF {
+            return "image/jpeg"
+        }
+        if bytes.count >= 6 && bytes[0] == 0x47 && bytes[1] == 0x49 && bytes[2] == 0x46 {
+            return "image/gif"
+        }
+        if bytes.count >= 12 && bytes[0] == 0x52 && bytes[1] == 0x49 && bytes[2] == 0x46 && bytes[3] == 0x46 &&
+            bytes[8] == 0x57 && bytes[9] == 0x45 && bytes[10] == 0x42 && bytes[11] == 0x50 {
+            return "image/webp"
+        }
+        return "image/jpeg"
     }
 
-    /// For camera captures, which arrive as a decoded UIImage.
+    static func extensionForMime(_ mime: String) -> String {
+        switch mime.lowercased() {
+        case "image/png": return "png"
+        case "image/gif": return "gif"
+        case "image/webp": return "webp"
+        default: return "jpg"
+        }
+    }
+
+    /// Returns original bytes for PNG/JPEG/GIF/WebP without resizing or recompression;
+    /// transcodes other formats (e.g. HEIC) at full resolution.
+    static func jpeg(from data: Data) -> Data? {
+        guard isDecodable(data) else { return nil }
+        let bytes = [UInt8](data.prefix(12))
+        let isNative = (bytes.count >= 8 && bytes[0] == 0x89 && bytes[1] == 0x50 && bytes[2] == 0x4E && bytes[3] == 0x47) ||
+            (bytes.count >= 3 && bytes[0] == 0xFF && bytes[1] == 0xD8 && bytes[2] == 0xFF) ||
+            (bytes.count >= 6 && bytes[0] == 0x47 && bytes[1] == 0x49 && bytes[2] == 0x46) ||
+            (bytes.count >= 12 && bytes[0] == 0x52 && bytes[1] == 0x49 && bytes[2] == 0x46 && bytes[3] == 0x46 &&
+                bytes[8] == 0x57 && bytes[9] == 0x45 && bytes[10] == 0x42 && bytes[11] == 0x50)
+        if isNative {
+            return data
+        }
+        guard let img = UIImage(data: data) else { return nil }
+        return jpeg(from: img)
+    }
+
+    /// For camera captures, which arrive as a decoded UIImage (full resolution, no downscaling).
     static func jpeg(from image: UIImage) -> Data? {
         let width = image.size.width * image.scale, height = image.size.height * image.scale
         guard width > 0, height > 0 else { return nil }
-        let k = min(1, CGFloat(maxPixels) / max(width, height))
-        let target = CGSize(width: (width * k).rounded(), height: (height * k).rounded())
+        let target = CGSize(width: width.rounded(), height: height.rounded())
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
-        return UIGraphicsImageRenderer(size: target, format: format).jpegData(withCompressionQuality: 0.85) { _ in
+        return UIGraphicsImageRenderer(size: target, format: format).jpegData(withCompressionQuality: 1.0) { _ in
             image.draw(in: CGRect(origin: .zero, size: target))
         }
     }
