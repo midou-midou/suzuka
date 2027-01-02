@@ -229,7 +229,7 @@ describe('alma thread dedupe CLI', () => {
     });
 
     const cli = (...args: string[]) =>
-        run(process.execPath, [path.resolve('bin/alma'), ...args], { env: { ...process.env, ALMA_API_URL: base } });
+        run(process.execPath, [path.resolve('bin/alma'), ...args], { env: { ...process.env, SUZUKA_API_URL: base } });
 
     it('supports alma thread dedupe <id> and alma dedupe <id> --message <msgId>', async () => {
         requests.length = 0;

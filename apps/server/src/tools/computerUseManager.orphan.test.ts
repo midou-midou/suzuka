@@ -128,7 +128,7 @@ describe.skipIf(realPlatform === 'win32')('computer-use daemon left by an earlie
         writeFileSync(helper, fakeHelper(pidFile));
         chmodSync(helper, 0o755);
         sock = path.join(dir, `computer-use-${createHash('sha1').update(helper).digest('hex').slice(0, 8)}.sock`);
-        process.env.ALMA_DATA_DIR = dir;
+        process.env.SUZUKA_DATA_DIR = dir;
         (process as { resourcesPath?: string }).resourcesPath = path.join(dir, 'res');
         Object.defineProperty(process, 'platform', { value: 'darwin', configurable: true });
     });
@@ -144,7 +144,7 @@ describe.skipIf(realPlatform === 'win32')('computer-use daemon left by an earlie
         orphan = null;
         Object.defineProperty(process, 'platform', { value: realPlatform, configurable: true });
         (process as { resourcesPath?: string }).resourcesPath = realResources;
-        delete process.env.ALMA_DATA_DIR;
+        delete process.env.SUZUKA_DATA_DIR;
         rmSync(dir, { recursive: true, force: true });
     });
 

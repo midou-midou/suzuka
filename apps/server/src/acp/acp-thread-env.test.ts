@@ -12,12 +12,12 @@ describe('acpThreadEnv', () => {
         expect(acpThreadEnv('t-1', '/x/turn.json', '23005')).toEqual({
             ALMA_THREAD_ID: 't-1',
             [ACP_TURN_FILE_ENV]: '/x/turn.json',
-            ALMA_API_URL: 'http://localhost:23005',
+            SUZUKA_API_URL: 'http://localhost:23005',
         });
     });
 
-    it('leaves ALMA_API_URL out when the port is unknown', () => {
-        expect(acpThreadEnv('t-1', '/x/turn.json', undefined)).not.toHaveProperty('ALMA_API_URL');
+    it('leaves SUZUKA_API_URL out when the port is unknown', () => {
+        expect(acpThreadEnv('t-1', '/x/turn.json', undefined)).not.toHaveProperty('SUZUKA_API_URL');
     });
 });
 

@@ -11,7 +11,7 @@ describe('plugin code themes', () => {
     let ctx: typeof import('./context');
     beforeAll(async () => {
         dir = fs.mkdtempSync(path.join(os.tmpdir(), 'alma-codethemes-'));
-        process.env.ALMA_USER_DATA_DIR = dir;
+        process.env.SUZUKA_USER_DATA_DIR = dir;
         ctx = await import('./context');
     });
     afterAll(() => {

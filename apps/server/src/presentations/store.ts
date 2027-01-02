@@ -6,7 +6,7 @@ import { compilePresentationOffMainThread } from './compilerClient';
 import { validatePresentation } from './validation';
 
 function statePath(workspaceRoot: string, presentationId: string): string {
-    return path.join(workspaceRoot, '.alma', 'presentations', presentationId, 'presentation.json');
+    return path.join(workspaceRoot, '.suzuka', 'presentations', presentationId, 'presentation.json');
 }
 
 const presentationLocks = new Map<string, Promise<void>>();
@@ -129,7 +129,7 @@ export async function findPresentationStateByOutputPath(workspaceRoot: string, o
         }
     }
 
-    const root = path.join(workspaceRoot, '.alma', 'presentations');
+    const root = path.join(workspaceRoot, '.suzuka', 'presentations');
     let entries: import('node:fs').Dirent[];
     try {
         entries = await fs.readdir(root, { withFileTypes: true });

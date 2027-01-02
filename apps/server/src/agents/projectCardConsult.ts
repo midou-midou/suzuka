@@ -11,7 +11,7 @@
  * it never fills, ticks or saves. There is no write path from here to the
  * card; the person copies what they like into the fields themselves.
  *
- * The transcript lives in the project folder (`.alma/project-card-consult.json`)
+ * The transcript lives in the project folder (`.suzuka/project-card-consult.json`)
  * so it travels with the project. When it grows past the context budget the
  * older part is folded into a summary that keeps confirmed trade-offs, the
  * reasons behind them and open questions; the original messages stay in the
@@ -85,7 +85,7 @@ function transcriptPath(ws: { id: string; path: string }): string {
     // conversation still survives (the UI never sees the difference).
     try {
         if (ws.path && fs.existsSync(ws.path) && fs.statSync(ws.path).isDirectory()) {
-            return path.join(ws.path, '.alma', FILE_NAME);
+            return path.join(ws.path, '.suzuka', FILE_NAME);
         }
     } catch {
         /* fall through */

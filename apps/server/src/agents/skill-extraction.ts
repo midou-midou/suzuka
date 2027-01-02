@@ -307,7 +307,7 @@ export async function saveExtractedSkill(
     skillContent: string,
     existingSkillPath?: string,
     onProgress?: (progress: SkillExtractionProgress) => void,
-    // The chat's workspace: a skill saved into its .alma/skills is only in
+    // The chat's workspace: a skill saved into its .suzuka/skills is only in
     // a refresh that scans it (Discord: cgyy).
     workspacePath?: string
 ): Promise<ExtractedSkill | null> {

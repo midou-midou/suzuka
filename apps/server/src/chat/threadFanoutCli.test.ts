@@ -60,7 +60,7 @@ describe('alma thread send / spawn / wait', () => {
         sendSteerWarning = null;
     });
     const cli = (env: Record<string, string>, ...args: string[]) =>
-        run(process.execPath, [path.resolve('bin/alma'), 'thread', ...args], { env: { ...process.env, ALMA_THREAD_ID: '', ALMA_API_URL: base, ...env } });
+        run(process.execPath, [path.resolve('bin/alma'), 'thread', ...args], { env: { ...process.env, ALMA_THREAD_ID: '', SUZUKA_API_URL: base, ...env } });
     const fails = async (p: Promise<unknown>) => {
         try {
             await p;
@@ -136,7 +136,7 @@ describe('alma thread send / spawn / wait', () => {
         expect(requests[0].url).toBe('/api/threads/a/run-status?reply=1&ignoreShells=1');
         const down = await fails(
             run(process.execPath, [path.resolve('bin/alma'), 'thread', 'wait', 'a', '--interval', '500ms', '--timeout', '2s'], {
-                env: { ...process.env, ALMA_THREAD_ID: '', ALMA_API_URL: 'http://127.0.0.1:9' },
+                env: { ...process.env, ALMA_THREAD_ID: '', SUZUKA_API_URL: 'http://127.0.0.1:9' },
             })
         );
         expect(down.code).toBe(124);

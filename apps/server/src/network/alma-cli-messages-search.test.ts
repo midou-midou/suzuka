@@ -74,7 +74,7 @@ describe('alma messages search', () => {
     afterAll(() => server.close());
 
     const alma = async (...args: string[]) =>
-        (await run('node', [almaBin, ...args], { env: { ...process.env, ALMA_API_URL: base, ALMA_THREAD_ID: '' } })).stdout;
+        (await run('node', [almaBin, ...args], { env: { ...process.env, SUZUKA_API_URL: base, ALMA_THREAD_ID: '' } })).stdout;
 
     it('passes the query, sort, range and scope to the server', async () => {
         await alma('messages', 'search', 'deploy', 'key', '--sort', 'time', '--since', '7d', '--until', '2026-12-20', '--thread', 't1', '--project', 'w1', '--role', 'user', '--limit', '5');

@@ -37,14 +37,14 @@ export function isManualOnly(meta: SkillMetadata): boolean {
 }
 
 // Skill source types
-export type SkillSource = 'personal' | 'project' | 'claude-code' | 'codex' | 'agents' | 'marketplace' | 'bundled';
+export type SkillSource = 'personal' | 'project' | 'claude-code' | 'codex' | 'agents' | 'gemini' | 'marketplace' | 'bundled';
 
 /**
  * The other tools' skill folders Alma reads by default. Someone who assigns
  * skills per agent elsewhere (magpie) turns a folder off as a whole instead of
  * disabling its skills one by one (Discord: sunset).
  */
-export type ExternalSkillFolder = 'claudeCode' | 'codex' | 'agents' | 'claudePlugins';
+export type ExternalSkillFolder = 'claudeCode' | 'codex' | 'agents' | 'gemini' | 'claudePlugins';
 
 // Claude Code installed plugins JSON structure
 interface InstalledPluginsJson {
@@ -166,6 +166,7 @@ class SkillsManager {
     private claudeCodeSkillsPath: string;
     private codexSkillsPath: string;
     private agentSkillsPath: string;
+    private geminiRootPath: string;
     private claudePluginsPath: string;
     private getSkillStates: GetSkillStatesCallback | null = null;
     private saveSkillState: SaveSkillStateCallback | null = null;
@@ -183,14 +184,16 @@ class SkillsManager {
     private static readonly CACHE_TTL_MS = 30_000; // 30 seconds
 
     constructor() {
-        // Personal skills location: ~/.config/alma/skills/
-        this.personalSkillsPath = path.join(app.getPath('home'), '.config', 'alma', 'skills');
+        // Personal skills location: ~/.config/suzuka/skills/
+        this.personalSkillsPath = path.join(app.getPath('home'), '.config', 'suzuka', 'skills');
         // Claude Code skills location: ~/.claude/skills/
         this.claudeCodeSkillsPath = path.join(app.getPath('home'), '.claude', 'skills');
         // OpenAI Codex CLI skills location: ~/.codex/skills/
         this.codexSkillsPath = path.join(app.getPath('home'), '.codex', 'skills');
         // Agent skills location (skills.sh ecosystem): ~/.agents/skills/
         this.agentSkillsPath = path.join(app.getPath('home'), '.agents', 'skills');
+        // Gemini / Antigravity root location: ~/.gemini/
+        this.geminiRootPath = path.join(app.getPath('home'), '.gemini');
         // Claude Code plugins location: ~/.claude/plugins/
         this.claudePluginsPath = path.join(app.getPath('home'), '.claude', 'plugins');
     }
@@ -220,19 +223,24 @@ class SkillsManager {
      * This is the canonical location Alma *writes* project skills to.
      */
     getProjectSkillsPath(workspacePath: string): string {
-        return path.join(workspacePath, '.alma', 'skills');
+        return path.join(workspacePath, '.suzuka', 'skills');
     }
 
     /**
      * Get every project-local directory skills are *read* from, in priority
-     * order (later entries win). Besides Alma's own `.alma/skills`, a project
+     * order (later entries win). Besides Alma's own `.suzuka/skills`, a project
      * may ship skills in the cross-agent `.agents/skills` convention
      * (skills.sh ecosystem, same as ~/.agents/skills) or Claude Code's
      * `.claude/skills` (same as ~/.claude/skills, which is already read
      * globally — the project copy was the one convention left unscanned).
      */
     getProjectSkillsReadPaths(workspacePath: string): string[] {
-        return [path.join(workspacePath, '.claude', 'skills'), path.join(workspacePath, '.agents', 'skills'), this.getProjectSkillsPath(workspacePath)];
+        return [
+            path.join(workspacePath, '.gemini', 'skills'),
+            path.join(workspacePath, '.claude', 'skills'),
+            path.join(workspacePath, '.agents', 'skills'),
+            this.getProjectSkillsPath(workspacePath),
+        ];
     }
 
     /**
@@ -245,6 +253,7 @@ class SkillsManager {
             this.claudeCodeSkillsPath,
             this.codexSkillsPath,
             this.agentSkillsPath,
+            this.geminiRootPath,
             this.claudePluginsPath,
             agentPluginsDir(app.getPath('home')),
         ];
@@ -329,9 +338,10 @@ class SkillsManager {
      */
     private async scanRemoteProjectSkills(hostId: string, workspacePath: string): Promise<FileSystemSkill[]> {
         const roots = [
+            path.posix.join(workspacePath, '.gemini', 'skills'),
             path.posix.join(workspacePath, '.claude', 'skills'),
             path.posix.join(workspacePath, '.agents', 'skills'),
-            path.posix.join(workspacePath, '.alma', 'skills'),
+            path.posix.join(workspacePath, '.suzuka', 'skills'),
         ];
         const byName = new Map<string, FileSystemSkill>();
         // Later roots win, matching getProjectSkillsReadPaths' priority order.
@@ -484,6 +494,49 @@ class SkillsManager {
     }
 
     /**
+     * Scan Gemini CLI / Antigravity skill locations under ~/.gemini:
+     * builtin skills, installed plugin skills (~/.gemini/config/plugins/<plugin>/skills),
+     * config skills (~/.gemini/config/skills), and standard ~/.gemini/skills.
+     * Later roots override earlier ones on a name clash.
+     */
+    private async scanGeminiSkills(): Promise<FileSystemSkill[]> {
+        const byName = new Map<string, FileSystemSkill>();
+        const addDir = async (dir: string) => {
+            for (const skill of await this.scanSkillsDirectory(dir, 'gemini')) {
+                byName.set(skill.name.toLowerCase(), skill);
+            }
+        };
+
+        await addDir(path.join(this.geminiRootPath, 'antigravity-cli', 'builtin', 'skills'));
+
+        const pluginsDir = path.join(this.geminiRootPath, 'config', 'plugins');
+        try {
+            const entries = await fsp.readdir(pluginsDir, { withFileTypes: true });
+            entries.sort((a, b) => a.name.localeCompare(b.name));
+            for (const entry of entries) {
+                if (entry.name.startsWith('.')) continue;
+                const pluginPath = path.join(pluginsDir, entry.name);
+                let isDir = entry.isDirectory();
+                if (!isDir && entry.isSymbolicLink()) {
+                    try {
+                        isDir = (await fsp.stat(pluginPath)).isDirectory();
+                    } catch {
+                        isDir = false;
+                    }
+                }
+                if (!isDir) continue;
+                await addDir(path.join(pluginPath, 'skills'));
+            }
+        } catch {
+            // plugins directory does not exist
+        }
+
+        await addDir(path.join(this.geminiRootPath, 'config', 'skills'));
+        await addDir(path.join(this.geminiRootPath, 'skills'));
+        return Array.from(byName.values());
+    }
+
+    /**
      * Scan Claude Code marketplace plugins for skills
      */
     private async scanMarketplacePlugins(): Promise<FileSystemSkill[]> {
@@ -555,7 +608,7 @@ class SkillsManager {
         console.log(`[Skills] Found ${bundledSkills.length} bundled skills`);
 
         // Migration: remove old bundled skill copies from personal directory.
-        // Previously bundled skills were copied into ~/.config/alma/skills/, which mixed
+        // Previously bundled skills were copied into ~/.config/suzuka/skills/, which mixed
         // them with user skills and prevented bundled updates from taking effect.
         await this.cleanupLegacyBundledSkills(bundledSkills);
 
@@ -581,12 +634,16 @@ class SkillsManager {
         }
         console.log(`[Skills] Found ${agentSkills.length} agent skills (skills.sh)`);
 
+        // Scan Gemini / Antigravity skills (~/.gemini/)
+        const geminiSkills = disabled.has('gemini') ? [] : await this.scanGeminiSkills();
+        console.log(`[Skills] Found ${geminiSkills.length} Gemini skills`);
+
         // Scan marketplace plugins for skills
         const marketplaceSkills = disabled.has('claudePlugins') ? [] : await this.scanMarketplacePlugins();
         console.log(`[Skills] Found ${marketplaceSkills.length} marketplace skills`);
 
         // Scan project skills if workspace provided — <ws>/.claude/skills,
-        // <ws>/.agents/skills and <ws>/.alma/skills (remote workspaces scan them on the host through
+        // <ws>/.agents/skills and <ws>/.suzuka/skills (remote workspaces scan them on the host through
         // the daemon)
         let projectSkills: FileSystemSkill[] = [];
         if (workspacePath) {
@@ -596,7 +653,7 @@ class SkillsManager {
                 projectSkills = await this.scanRemoteProjectSkills(remoteHostId, workspacePath);
             } else {
                 const byName = new Map<string, FileSystemSkill>();
-                // Later roots win: .alma/skills overrides .agents/skills overrides .claude/skills
+                // Later roots win: .suzuka/skills overrides .agents/skills overrides .claude/skills
                 for (const projectPath of this.getProjectSkillsReadPaths(workspacePath)) {
                     for (const skill of await this.scanSkillsDirectory(projectPath, 'project')) {
                         byName.set(skill.name.toLowerCase(), skill);
@@ -609,7 +666,7 @@ class SkillsManager {
 
         // Combine all filesystem skills (dedupe by name).
         // Bundled skills are authoritative against user-managed installs under
-        // ~/.config/alma, ~/.claude (skills + plugins), and ~/.agents — these
+        // ~/.config/suzuka, ~/.claude (skills + plugins), and ~/.agents — these
         // sources cannot shadow a same-named bundled skill. Codex (~/.codex) and
         // project (<workspace>/.alma) skills can still override bundled.
         // Within the non-bundled tier the priority is:
@@ -628,6 +685,11 @@ class SkillsManager {
             skillsByName.set(key, skill);
         }
         for (const skill of marketplaceSkills) {
+            const key = skill.name.toLowerCase();
+            if (bundledNames.has(key)) continue;
+            skillsByName.set(key, skill);
+        }
+        for (const skill of geminiSkills) {
             const key = skill.name.toLowerCase();
             if (bundledNames.has(key)) continue;
             skillsByName.set(key, skill);
@@ -957,7 +1019,7 @@ class SkillsManager {
     /**
      * Scan bundled skills directly from their source directory.
      * These are read-only and always reflect the current app version. Bundled
-     * skills are authoritative against same-named skills in ~/.config/alma,
+     * skills are authoritative against same-named skills in ~/.config/suzuka,
      * ~/.claude (skills + plugins), and ~/.agents — those sources cannot
      * shadow a bundled skill. Project (<workspace>/.alma) and Codex (~/.codex)
      * skills can still override.

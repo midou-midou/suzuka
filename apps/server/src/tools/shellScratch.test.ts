@@ -21,11 +21,11 @@ import path from 'node:path';
 const sandbox = fs.mkdtempSync(path.join(os.tmpdir(), 'alma-scratch-test-'));
 
 beforeAll(() => {
-    process.env.ALMA_USER_DATA_DIR = sandbox;
+    process.env.SUZUKA_USER_DATA_DIR = sandbox;
 });
 
 afterAll(() => {
-    delete process.env.ALMA_USER_DATA_DIR;
+    delete process.env.SUZUKA_USER_DATA_DIR;
     fs.rmSync(sandbox, { recursive: true, force: true });
 });
 
@@ -63,7 +63,7 @@ describe('spawned shells get a temp dir Alma owns', () => {
 
     it('drops __CFBundleIdentifier so child tools do not check in under Alma in the Dock', async () => {
         const prev = process.env.__CFBundleIdentifier;
-        process.env.__CFBundleIdentifier = 'com.yetone.alma';
+        process.env.__CFBundleIdentifier = 'com.midou.suzuka';
         try {
             const { getEnhancedEnv } = await import('./shellManager');
             const env = getEnhancedEnv();

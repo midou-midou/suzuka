@@ -48,7 +48,7 @@ function makeFakeBundle(root: string): string {
     fs.writeFileSync(path.join(bundle, 'VERSION'), 'alma-server 0.4.2752\n');
     fs.writeFileSync(
         path.join(root, 'Alma.app', 'Contents', 'Info.plist'),
-        '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>CFBundleIdentifier</key><string>com.yetone.alma</string></dict></plist>'
+        '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>CFBundleIdentifier</key><string>com.midou.suzuka</string></dict></plist>'
     );
     return bundle;
 }
@@ -84,13 +84,13 @@ describe('alma daemon CLI', () => {
             }
         );
         expect(res.code).toBe(0);
-        expect(res.stdout).toContain('<string>com.yetone.alma.server</string>');
+        expect(res.stdout).toContain('<string>com.midou.suzuka.server</string>');
         expect(res.stdout).toContain(`<string>${path.join(bundle, 'go', 'alma-server')}</string>`);
         expect(res.stdout).toContain('<string>--daemon</string>');
         expect(res.stdout).toContain('<string>24567</string>');
         expect(res.stdout).toContain('data &amp; logs');
         expect(res.stdout).toContain('<key>ALMA_VERSION</key>\n\t\t<string>0.4.2752</string>');
-        expect(res.stdout).toContain('<key>ALMA_KEYCHAIN_SERVICE</key>\n\t\t<string>com.yetone.alma</string>');
+        expect(res.stdout).toContain('<key>SUZUKA_KEYCHAIN_SERVICE</key>\n\t\t<string>com.midou.suzuka</string>');
         expect(res.stdout).not.toContain('SUPER_SECRET_NEVER_WRITE');
         expect(res.stdout).not.toContain('ALMA_SAFE_STORAGE_KEY');
     });
@@ -161,7 +161,7 @@ describe('alma daemon CLI', () => {
                 HOME: home,
                 ALMA_DAEMON_PLATFORM: 'darwin',
                 ALMA_DAEMON_SKIP_OS_QUERY: '1',
-                ALMA_API_URL: `http://127.0.0.1:${port}`,
+                SUZUKA_API_URL: `http://127.0.0.1:${port}`,
             });
             expect(before.code).toBe(0);
             const beforeJson = JSON.parse(before.stdout);
@@ -170,7 +170,7 @@ describe('alma daemon CLI', () => {
             expect(beforeJson.health.daemon).toBe(true);
 
             // Write plist into temp HOME LaunchAgents and verify parsed status
-            const plistPath = path.join(home, 'Library', 'LaunchAgents', 'com.yetone.alma.server.plist');
+            const plistPath = path.join(home, 'Library', 'LaunchAgents', 'com.midou.suzuka.server.plist');
             fs.mkdirSync(path.dirname(plistPath), { recursive: true });
             fs.writeFileSync(plistPath, dry.stdout);
 

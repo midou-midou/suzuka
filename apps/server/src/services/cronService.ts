@@ -1,7 +1,7 @@
 /**
  * Cron Job Service
  *
- * Manages scheduled jobs stored in JSON files (~/.config/alma/cron/).
+ * Manages scheduled jobs stored in JSON files (~/.config/suzuka/cron/).
  * Supports three schedule types: at (one-shot), every (interval), cron (cron expression).
  * Two execution modes: main session (inject into existing thread) and isolated (temp thread).
  */
@@ -88,12 +88,12 @@ export interface CronJobRunRecord {
 /** Recorded on a run whose backend restarted and whose turn was never resumed. */
 export const RESTARTED_RUN_ERROR = 'Backend restarted before completion was verified';
 
-// An isolated profile (ALMA_USER_DATA_DIR — dev/E2E instances) must own its
-// cron state too: sharing ~/.config/alma/cron with the real app meant every
+// An isolated profile (SUZUKA_USER_DATA_DIR — dev/E2E instances) must own its
+// cron state too: sharing ~/.config/suzuka/cron with the real app meant every
 // dev instance loaded the user's jobs and fired them a second time.
 // (Same dev-only gate as devUserDataOverride.ts.)
 export const CRON_DIR =
-    !app.isPackaged && process.env.ALMA_USER_DATA_DIR ? path.join(process.env.ALMA_USER_DATA_DIR, 'cron') : path.join(os.homedir(), '.config', 'alma', 'cron');
+    !app.isPackaged && process.env.SUZUKA_USER_DATA_DIR ? path.join(process.env.SUZUKA_USER_DATA_DIR, 'cron') : path.join(os.homedir(), '.config', 'suzuka', 'cron');
 const JOBS_FILE = path.join(CRON_DIR, 'jobs.json');
 const RUNS_FILE = path.join(CRON_DIR, 'runs.json');
 

@@ -36,7 +36,7 @@ describe('actual CLI GUI document delivery routing', () => {
         run(process.execPath, [path.resolve('bin/alma'), 'send', type, ...target, filename, 'test return'], {
             env: {
                 ...process.env,
-                ALMA_API_URL: base,
+                SUZUKA_API_URL: base,
                 ALMA_CHAT_ID: '',
                 ALMA_THREAD_ID: 'gui-thread',
                 ALMA_MESSAGE_ID: 'live',

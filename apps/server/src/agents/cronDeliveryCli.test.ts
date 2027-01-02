@@ -42,7 +42,7 @@ describe('real cron CLI external target routing', () => {
     afterAll(async () => {
         await new Promise<void>(resolve => server.close(() => resolve()));
     });
-    const cli = (...args: string[]) => run(process.execPath, [resolve('bin/alma'), 'cron', ...args], { env: { ...process.env, ALMA_API_URL: base } });
+    const cli = (...args: string[]) => run(process.execPath, [resolve('bin/alma'), 'cron', ...args], { env: { ...process.env, SUZUKA_API_URL: base } });
     const add = (...args: string[]) => cli('add', 'fixture', 'at', '2099-01-01T00:00:00Z', ...args);
 
     it('retains legacy Telegram targets without inventing a platform', async () => {

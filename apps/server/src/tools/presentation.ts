@@ -156,7 +156,7 @@ export const presentationRenderTool = tool({
         const rendererPath = await resolvePresentationRenderer(process.resourcesPath, process.defaultApp ? process.cwd() : undefined);
         const outputDir = output_dir
             ? resolveWorkspacePath(output_dir)
-            : path.join(workspaceRoot, '.alma', 'presentations', presentation_id, `render-${spec.revision}`);
+            : path.join(workspaceRoot, '.suzuka', 'presentations', presentation_id, `render-${spec.revision}`);
         const images = await renderPresentationOffMainThread({
             rendererPath,
             presentationPath: spec.outputPath,
@@ -314,7 +314,7 @@ export const presentationExtractMaterialTool = tool({
         const resolved = resolveWorkspacePath(file_path);
         const extraction = await extractPresentationMaterialOffMainThread({
             filePath: resolved,
-            outputRoot: path.join(workspaceRoot, '.alma', 'presentation-materials'),
+            outputRoot: path.join(workspaceRoot, '.suzuka', 'presentation-materials'),
         });
         const slides = extraction.manifest.slides.map(slide => {
             const text = slide.text.join('\n');

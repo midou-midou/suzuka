@@ -282,7 +282,7 @@ export class LeadService {
     // ── Store ────────────────────────────────────────────────────────
 
     // Leads.json is read once and written whole on each change; a second
-    // server on the same data folder (bot@telestargate: 23001 and 23002
+    // server on the same data folder (bot@telestargate: 23015 and 23002
     // after an update) wrote leads this one never saw, and its next save
     // dropped them. So a leads.json changed since it was last read or
     // written here is read again first, and what it has that this one has

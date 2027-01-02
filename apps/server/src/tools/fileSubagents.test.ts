@@ -40,7 +40,7 @@ describe('fileSubagents', () => {
             fs.mkdirSync(sub, { recursive: true });
 
             writeFile(
-                path.join(sub, '.alma', 'agents', 'reviewer.md'),
+                path.join(sub, '.suzuka', 'agents', 'reviewer.md'),
                 '---\nname: code-reviewer\ndescription: Project Alma reviewer\n---\nReview PRs carefully.\n'
             );
             writeFile(
@@ -52,7 +52,7 @@ describe('fileSubagents', () => {
                 '---\nname: top-auditor\ndescription: "Repo root auditor\\n\\nExamples: ..."\n---\nAudit everything.\n'
             );
             writeFile(
-                path.join(home, '.config', 'alma', 'agents', 'writer.md'),
+                path.join(home, '.config', 'suzuka', 'agents', 'writer.md'),
                 '---\nname: tech-writer\ndescription: User Alma tech writer\n---\nWrite clear docs.\n'
             );
             writeFile(

@@ -33,7 +33,7 @@ describe('alma herdr new prints the card line at both ends', () => {
 
     it('the first and the last line both carry it, identically', async () => {
         const { stdout } = await run(process.execPath, [path.resolve('bin/alma'), 'herdr', 'new', '--cwd', '/tmp/alma', 'fix the bug'], {
-            env: { ...process.env, ALMA_API_URL: base, ALMA_THREAD_ID: '' },
+            env: { ...process.env, SUZUKA_API_URL: base, ALMA_THREAD_ID: '' },
         });
         const lines = stdout.trimEnd().split('\n');
         expect(lines[0]).toBe('✅ Herdr chat started: w2:p22 [claude] in "alma"');
@@ -79,7 +79,7 @@ describe('alma herdr chats lists panes with no agent', () => {
     });
 
     it('marks the agentless pane instead of hiding it', async () => {
-        const { stdout } = await run(process.execPath, [path.resolve('bin/alma'), 'herdr', 'chats', 'w2'], { env: { ...process.env, ALMA_API_URL: base } });
+        const { stdout } = await run(process.execPath, [path.resolve('bin/alma'), 'herdr', 'chats', 'w2'], { env: { ...process.env, SUZUKA_API_URL: base } });
         expect(stdout).toMatch(/w2:p1\s+claude\s+idle/);
         expect(stdout).toMatch(/w2:p9\s+none\s+no agent/);
     });
@@ -126,7 +126,7 @@ describe('alma herdr card prints the card line of a busy chat', () => {
     afterAll(async () => {
         await new Promise<void>(resolve => server.close(() => resolve()));
     });
-    const env = () => ({ ...process.env, ALMA_API_URL: base, ALMA_THREAD_ID: '' });
+    const env = () => ({ ...process.env, SUZUKA_API_URL: base, ALMA_THREAD_ID: '' });
 
     it('prints the card line first and last, and the apps read it as one card', async () => {
         const { stdout } = await run(process.execPath, [path.resolve('bin/alma'), 'herdr', 'card', '--pane', 'w2:p7J'], { env: env() });
@@ -195,7 +195,7 @@ describe('Plan B CLI flags (--new-workspace, --workspace, --no-group)', () => {
     it('sends new_workspace:true and preserves caller_pane + no_group:true on alma herdr new', async () => {
         seen.length = 0;
         await run(process.execPath, [path.resolve('bin/alma'), 'herdr', 'new', '--cwd', '/tmp/brand-new', '--new-workspace', 'start'], {
-            env: { ...process.env, ALMA_API_URL: base, ALMA_THREAD_ID: '', HERDR_PANE_ID: '' },
+            env: { ...process.env, SUZUKA_API_URL: base, ALMA_THREAD_ID: '', HERDR_PANE_ID: '' },
         });
         expect(seen[0]).toMatchObject({
             method: 'POST',
@@ -205,7 +205,7 @@ describe('Plan B CLI flags (--new-workspace, --workspace, --no-group)', () => {
 
         seen.length = 0;
         await run(process.execPath, [path.resolve('bin/alma'), 'herdr', 'new', '--cwd', '/tmp/wt', '--no-group', 'work'], {
-            env: { ...process.env, ALMA_API_URL: base, ALMA_THREAD_ID: '', HERDR_PANE_ID: 'w2:p1' },
+            env: { ...process.env, SUZUKA_API_URL: base, ALMA_THREAD_ID: '', HERDR_PANE_ID: 'w2:p1' },
         });
         expect(seen[0]).toMatchObject({
             method: 'POST',
@@ -221,7 +221,7 @@ describe('Plan B CLI flags (--new-workspace, --workspace, --no-group)', () => {
             process.execPath,
             [path.resolve('bin/alma'), 'lead', 'spawn', '--agent', 'codex', '--workspace', 'alma', '--cwd', '/tmp/wt', '--new-workspace', 'Fix bug', 'Do the fix'],
             {
-                env: { ...process.env, ALMA_API_URL: base, ALMA_THREAD_ID: '', HERDR_PANE_ID: 'w2:p1' },
+                env: { ...process.env, SUZUKA_API_URL: base, ALMA_THREAD_ID: '', HERDR_PANE_ID: 'w2:p1' },
             }
         );
         expect(seen[0]).toMatchObject({
@@ -243,7 +243,7 @@ describe('Plan B CLI flags (--new-workspace, --workspace, --no-group)', () => {
             process.execPath,
             [path.resolve('bin/alma'), 'lead', 'handoff', '--to', 'codex', '--workspace', 'alma', '--cwd', '/tmp/wt', '--new-workspace', 'Take over'],
             {
-                env: { ...process.env, ALMA_API_URL: base, ALMA_THREAD_ID: '', HERDR_PANE_ID: 'w2:p1' },
+                env: { ...process.env, SUZUKA_API_URL: base, ALMA_THREAD_ID: '', HERDR_PANE_ID: 'w2:p1' },
             }
         );
         expect(seen[0]).toMatchObject({

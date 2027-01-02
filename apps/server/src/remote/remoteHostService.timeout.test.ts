@@ -49,7 +49,7 @@ describe.skipIf(process.platform === 'win32')('remote host ssh timeouts', () => 
         process.env.ALMA_SSH_BIN = path.join(dir, 'ssh');
         process.env.FAKE_SSH_LOG = log;
         process.env.FAKE_SSH_MASTER = master;
-        process.env.ALMA_USER_DATA_DIR = path.join(dir, 'ud');
+        process.env.SUZUKA_USER_DATA_DIR = path.join(dir, 'ud');
         sshTimeouts.signInGraceMs = 1500;
     });
     afterAll(() => {

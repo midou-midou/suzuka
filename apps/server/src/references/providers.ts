@@ -1636,7 +1636,7 @@ const providerProvider: ReferenceProvider = {
 };
 
 // ---------------------------------------------------------------------------
-// cron (scheduled tasks — ~/.config/alma/cron/jobs.json)
+// cron (scheduled tasks — ~/.config/suzuka/cron/jobs.json)
 // ---------------------------------------------------------------------------
 
 interface CronJobFileRecord {
@@ -1656,9 +1656,9 @@ interface CronJobFileRecord {
 export function readCronJobs(): CronJobFileRecord[] {
     try {
         const root =
-            !app?.isPackaged && process.env.ALMA_USER_DATA_DIR
-                ? path.join(process.env.ALMA_USER_DATA_DIR, 'cron')
-                : path.join(os.homedir(), '.config', 'alma', 'cron');
+            !app?.isPackaged && process.env.SUZUKA_USER_DATA_DIR
+                ? path.join(process.env.SUZUKA_USER_DATA_DIR, 'cron')
+                : path.join(os.homedir(), '.config', 'suzuka', 'cron');
         const file = path.join(root, 'jobs.json');
         const raw = readFileSync(file, 'utf-8');
         const arr = JSON.parse(raw);
@@ -1671,9 +1671,9 @@ export function readCronJobs(): CronJobFileRecord[] {
 function readCronRunHistory(): unknown {
     try {
         const root =
-            !app?.isPackaged && process.env.ALMA_USER_DATA_DIR
-                ? path.join(process.env.ALMA_USER_DATA_DIR, 'cron')
-                : path.join(os.homedir(), '.config', 'alma', 'cron');
+            !app?.isPackaged && process.env.SUZUKA_USER_DATA_DIR
+                ? path.join(process.env.SUZUKA_USER_DATA_DIR, 'cron')
+                : path.join(os.homedir(), '.config', 'suzuka', 'cron');
         return JSON.parse(readFileSync(path.join(root, 'runs.json'), 'utf-8'));
     } catch {
         // Missing/invalid history is not evidence that no reminder ran.
@@ -1851,7 +1851,7 @@ export const MODULE_CATALOG: ModuleCatalogEntry[] = [
         id: 'plans',
         title: 'Plans',
         keywords: '计划 plan 任务图 sprint 规划',
-        description: 'File-backed task plans (.alma/plan). Can list plans and drive plan runs.',
+        description: 'File-backed task plans (.suzuka/plan). Can list plans and drive plan runs.',
         actions: ['alma plan list', 'alma plan show <id>'],
         objectKind: 'plan',
     },

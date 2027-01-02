@@ -5,7 +5,7 @@
  * tasks, each decomposed into implementation and review blocks. Agents claim
  * one work item at a time, submit reports, and review gates can send work back
  * through a feedback/rework loop. Everything lives as inspectable files under
- * `<workspace>/.alma/plan/` so runs survive restarts and can be audited or
+ * `<workspace>/.suzuka/plan/` so runs survive restarts and can be audited or
  * hand-repaired.
  *
  * This module is pure engine: no HTTP, no Electron. The server exposes it via
@@ -13,11 +13,11 @@
  * agents only ever touch it through Bash + CLI).
  *
  * Layout:
- *   .alma/plan/plan.json     — manifest (goal, tasks, blocks, dependencies)
- *   .alma/plan/state.json    — runtime state (statuses, current claim, feedback)
- *   .alma/plan/results/<taskId>/<blockId>.run-N.md      — implementation reports
- *   .alma/plan/results/<taskId>/<blockId>.review-N.md   — review notes
- *   .alma/plan/results/<taskId>/FB-N.md / FB-N.resolution.md — feedback loop
+ *   .suzuka/plan/plan.json     — manifest (goal, tasks, blocks, dependencies)
+ *   .suzuka/plan/state.json    — runtime state (statuses, current claim, feedback)
+ *   .suzuka/plan/results/<taskId>/<blockId>.run-N.md      — implementation reports
+ *   .suzuka/plan/results/<taskId>/<blockId>.review-N.md   — review notes
+ *   .suzuka/plan/results/<taskId>/FB-N.md / FB-N.resolution.md — feedback loop
  */
 
 import * as fs from 'fs';
@@ -174,7 +174,7 @@ function notifyChange(rootDir: string): void {
 
 // ── Storage helpers ─────────────────────────────────────────────────
 
-const PLAN_DIRNAME = path.join('.alma', 'plan');
+const PLAN_DIRNAME = path.join('.suzuka', 'plan');
 
 function planDir(rootDir: string): string {
     return path.join(rootDir, PLAN_DIRNAME);
@@ -194,7 +194,7 @@ function resultsDir(rootDir: string): string {
 
 /**
  * Walk up from `dir` looking for an existing plan (like git discovers .git).
- * Returns the directory containing `.alma/plan/plan.json`, or null.
+ * Returns the directory containing `.suzuka/plan/plan.json`, or null.
  */
 export function findPlanRoot(dir: string): string | null {
     let current = path.resolve(dir);
@@ -576,7 +576,7 @@ export function archivePlan(rootDir: string): { archivedTo: string | null } {
             .replace(/^-+|-+$/g, '')
             .slice(0, 40) || 'plan';
     const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-    const dest = path.join(rootDir, '.alma', 'plan-archive', `${stamp}-${slug}`);
+    const dest = path.join(rootDir, '.suzuka', 'plan-archive', `${stamp}-${slug}`);
     fs.mkdirSync(path.dirname(dest), { recursive: true });
     fs.renameSync(planDir(rootDir), dest);
     notifyChange(rootDir);

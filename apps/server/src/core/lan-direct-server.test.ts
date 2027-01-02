@@ -299,7 +299,7 @@ describe('manualTailnetHosts', () => {
         expect(manualTailnetHosts('')).toEqual([]);
         expect(manualTailnetHosts(' 100.88.1.2 ,mac.tail12ab.ts.net.  ')).toEqual(['100.88.1.2', 'mac.tail12ab.ts.net']);
         expect(manualTailnetHosts('100.88.1.2，100.88.1.3;100.88.1.2\n')).toEqual(['100.88.1.2', '100.88.1.3']);
-        expect(manualTailnetHosts('http://100.88.1.2 100.88.1.2:23001')).toEqual([]);
+        expect(manualTailnetHosts('http://100.88.1.2 100.88.1.2:23015')).toEqual([]);
         expect(manualTailnetHosts('fd7a:115c:a1e0::1 [100.88.1.4]')).toEqual(['100.88.1.4']);
     });
 });

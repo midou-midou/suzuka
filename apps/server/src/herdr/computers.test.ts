@@ -75,7 +75,7 @@ describe('alma herdr --computer', () => {
     });
     const alma = (...args: string[]) =>
         run(process.execPath, [path.resolve('bin/alma'), 'herdr', ...args], {
-            env: { ...process.env, ALMA_API_URL: base, ALMA_THREAD_ID: 'thread-here', ALMA_MESSAGE_ID: 'msg-here' },
+            env: { ...process.env, SUZUKA_API_URL: base, ALMA_THREAD_ID: 'thread-here', ALMA_MESSAGE_ID: 'msg-here' },
         });
 
     it('lists the computers', async () => {

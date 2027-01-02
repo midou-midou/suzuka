@@ -121,7 +121,7 @@ describe('alma-server launcher', () => {
     it("lets a newer package (a new image) win over older downloads, and run other commands from the newest", async () => {
         copy(pkg, '0.5.0');
         copy(path.join(versions, '0.4.10'), '0.4.10');
-        const r = await launch(['--version'], { ALMA_DATA_DIR: data });
+        const r = await launch(['--version'], { SUZUKA_DATA_DIR: data });
         expect(r.code).toBe(0);
         expect(ran(r.log)).toEqual(['0.5.0']);
         // Not the server: nothing to supervise, no updater wiring.

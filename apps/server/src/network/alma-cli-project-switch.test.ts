@@ -49,7 +49,7 @@ describe('alma project switch', () => {
         const srv = await mockServer(false);
         try {
             const { stdout } = await execFileAsync(process.execPath, [cliPath, 'project', 'switch', 'p1', 'Subcast', 'Mobile'], {
-                env: { ...process.env, ALMA_API_URL: srv.url, ALMA_THREAD_ID: 'cur1' },
+                env: { ...process.env, SUZUKA_API_URL: srv.url, ALMA_THREAD_ID: 'cur1' },
             });
             expect(stdout).toContain('Moved this conversation');
             const tail = srv.calls.slice(2).map(c => `${c.method} ${c.url}`);
@@ -64,7 +64,7 @@ describe('alma project switch', () => {
         const srv = await mockServer(false);
         try {
             await execFileAsync(process.execPath, [cliPath, 'project', 'switch', 'p1'], {
-                env: { ...process.env, ALMA_API_URL: srv.url, ALMA_THREAD_ID: 'cur1' },
+                env: { ...process.env, SUZUKA_API_URL: srv.url, ALMA_THREAD_ID: 'cur1' },
             });
             expect(srv.calls.at(-1)?.body).toEqual({ workspaceId: 'p1' });
         } finally {
@@ -76,7 +76,7 @@ describe('alma project switch', () => {
         const srv = await mockServer(true);
         try {
             const { stdout } = await execFileAsync(process.execPath, [cliPath, 'project', 'switch', 'p1', 'T'], {
-                env: { ...process.env, ALMA_API_URL: srv.url, ALMA_THREAD_ID: 'cur1' },
+                env: { ...process.env, SUZUKA_API_URL: srv.url, ALMA_THREAD_ID: 'cur1' },
             });
             expect(stdout).toContain('Created and switched');
             expect(srv.calls.map(c => c.method)).toEqual(['POST', 'POST']);

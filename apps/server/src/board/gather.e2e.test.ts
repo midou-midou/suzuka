@@ -74,7 +74,7 @@ describe('alma board gather', () => {
     });
 
     async function alma(...args: string[]) {
-        const env: Record<string, string | undefined> = { ...process.env, ALMA_API_URL: url, HOME: dir };
+        const env: Record<string, string | undefined> = { ...process.env, SUZUKA_API_URL: url, HOME: dir };
         delete env.HERDR_PANE_ID;
         delete env.HC_TERMINAL_ID;
         try {

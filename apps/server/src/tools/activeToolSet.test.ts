@@ -98,7 +98,7 @@ describe('buildInitialActiveTools (PM-011 regression)', () => {
 });
 
 describe('mentionsOverflowArchive', () => {
-    const dir = '/home/user/.config/alma/tool-overflow';
+    const dir = '/home/user/.config/suzuka/tool-overflow';
     it('spots an archive pointer in a tool result, so Read gets activated', () => {
         const marker = `...[alma compacted 9000 chars — Full output saved to ${dir}/Bash-stdout-fa563fd97c30.log. Read this existing archive with offset/limit]...`;
         const messages = [

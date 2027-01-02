@@ -53,7 +53,7 @@ describe('alma cron --reasoning-effort', () => {
             const addRes = await execFileAsync(
                 process.execPath,
                 [cliPath, 'cron', 'add', 'daily-digest', 'cron', '0 9 * * *', '--model', 'openai:gpt-5', '--reasoning-effort', 'HIGH', '--prompt', 'Summarize'],
-                { env: { ...process.env, ALMA_API_URL: srv.url } }
+                { env: { ...process.env, SUZUKA_API_URL: srv.url } }
             );
             expect(addRes.stdout).toContain('Job created: job-12345678 "daily-digest" [cron:0 9 * * *]');
             expect(addRes.stdout).toContain('effort:high');
@@ -63,19 +63,19 @@ describe('alma cron --reasoning-effort', () => {
             });
 
             const listRes = await execFileAsync(process.execPath, [cliPath, 'cron', 'list'], {
-                env: { ...process.env, ALMA_API_URL: srv.url },
+                env: { ...process.env, SUZUKA_API_URL: srv.url },
             });
             expect(listRes.stdout).toContain('model:openai:gpt-5');
             expect(listRes.stdout).toContain('effort:high');
 
             const updRes = await execFileAsync(process.execPath, [cliPath, 'cron', 'update', 'job-1234', '--effort', 'xhigh'], {
-                env: { ...process.env, ALMA_API_URL: srv.url },
+                env: { ...process.env, SUZUKA_API_URL: srv.url },
             });
             expect(updRes.stdout).toContain('effort:xhigh');
             expect(srv.calls.at(-1)?.body).toEqual({ payload: { reasoningEffort: 'xhigh' } });
 
             const resetRes = await execFileAsync(process.execPath, [cliPath, 'cron', 'update', 'job-1234', '--reasoning-effort=auto'], {
-                env: { ...process.env, ALMA_API_URL: srv.url },
+                env: { ...process.env, SUZUKA_API_URL: srv.url },
             });
             expect(resetRes.stdout).toContain('effort:auto');
             expect(srv.calls.at(-1)?.body).toEqual({ payload: { reasoningEffort: null } });
@@ -88,11 +88,11 @@ describe('alma cron --reasoning-effort', () => {
         const srv = await mockCronServer();
         try {
             await execFileAsync(process.execPath, [cliPath, 'cron', 'add', 'inbox', 'every', '1h', '--mcp', 'magpie, computer-use,magpie', '--prompt', 'Check'], {
-                env: { ...process.env, ALMA_API_URL: srv.url },
+                env: { ...process.env, SUZUKA_API_URL: srv.url },
             });
             expect(srv.calls[0].body).toMatchObject({ payload: { agentTurn: 'Check', mcpServerIds: ['magpie', 'computer-use'] } });
             await execFileAsync(process.execPath, [cliPath, 'cron', 'update', 'job-1234', '--mcp', 'none'], {
-                env: { ...process.env, ALMA_API_URL: srv.url },
+                env: { ...process.env, SUZUKA_API_URL: srv.url },
             });
             expect(srv.calls.at(-1)?.body).toEqual({ payload: { mcpServerIds: [] } });
         } finally {
@@ -106,7 +106,7 @@ describe('alma cron --reasoning-effort', () => {
             let failed = false;
             try {
                 await execFileAsync(process.execPath, [cliPath, 'cron', 'add', 'bad', 'every', '1h', '--reasoning-effort', 'turbo', '--prompt', 'Hi'], {
-                    env: { ...process.env, ALMA_API_URL: srv.url },
+                    env: { ...process.env, SUZUKA_API_URL: srv.url },
                 });
             } catch (err: unknown) {
                 failed = true;

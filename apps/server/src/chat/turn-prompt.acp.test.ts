@@ -1,7 +1,7 @@
 /**
  * What an ACP agent's session gets from Alma (agy takes it as
  * _meta.antigravity.systemPrompt.append, the others inline): the base prompt,
- * the turn guide, the skills and the activity hint. Alma's own agent prompt
+ * the turn guide, the skills. Alma's own agent prompt
  * made that ~50 KB, which slowed agy down and changed its replies next to
  * standalone agy (X: @soidasoidakenvx); an ACP turn gets a short head instead.
  */
@@ -15,7 +15,6 @@ vi.mock('../core/persona-context', () => ({ loadPersonaContext: vi.fn() }));
 vi.mock('../core/shellDetector', () => ({ getShellInfo: vi.fn(), isPwsh: vi.fn() }));
 
 import { acpReplayBudgetBytes } from '../acp/acp-replay-budget';
-import { renderCapabilityHint } from '../services/activityContext';
 import { estimateTokensFromText } from '../core/token-counter';
 import { ACP_ALMA_CLI_PROMPT, ACP_IDENTITY_PROMPT, assembleBasePrompt, type BasePromptFacts } from './turn-prompt';
 import { turnGuidance } from './turn-guide';
@@ -37,7 +36,7 @@ function brief(d: string): string {
 function facts(over: Partial<BasePromptFacts> = {}): BasePromptFacts {
     return {
         threadId: 'thread-1',
-        workspacePath: '/Users/ann/Library/Application Support/alma/workspaces/thread-1',
+        workspacePath: '/Users/ann/Library/Application Support/SuzukaData/workspaces/thread-1',
         clock: { year: 2026, month: 11, date: 12, day: 6, hours: 10, minutes: 5, time: '10:05:09', timezoneOffset: -480 },
         platform: 'darwin',
         shell: null,
@@ -63,7 +62,7 @@ function facts(over: Partial<BasePromptFacts> = {}): BasePromptFacts {
 
 /** The ACP skills block for the bundled skills under auto selection (turn-skills.ts). */
 function bundledSkillsBlock(): string {
-    const dir = path.join(__dirname, 'skills', 'bundled');
+    const dir = path.join(__dirname, '..', 'skills', 'bundled');
     const at = (name: string) => `/Applications/Alma.app/Contents/Resources/skills/${name}/SKILL.md`;
     const picked: string[] = [];
     const rest: string[] = [];
@@ -82,7 +81,7 @@ function bundledSkillsBlock(): string {
 function acpSystemPrompt(f: BasePromptFacts): string {
     const base = assembleBasePrompt(f).systemPrompt;
     const guide = turnGuidance({ toolSearch: false, acp: true, artifacts: false, workspacePath: f.workspacePath });
-    return base + guide + bundledSkillsBlock() + '\n\n' + renderCapabilityHint();
+    return base + guide + bundledSkillsBlock();
 }
 
 describe('the system prompt of an ACP turn', () => {
@@ -107,7 +106,7 @@ describe('the system prompt of an ACP turn', () => {
         expect(head.startsWith(ACP_IDENTITY_PROMPT)).toBe(true);
         for (const s of [
             'SYSTEM INFO - macOS.',
-            'WORKING DIRECTORY - /Users/ann/Library/Application Support/alma/workspaces/thread-1.',
+            'WORKING DIRECTORY - /Users/ann/Library/Application Support/SuzukaData/workspaces/thread-1.',
             'OUTPUTS CONVENTION',
             'Authoritative local date: 2026-12-12',
             'SECURITY RULES',

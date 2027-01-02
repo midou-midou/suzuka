@@ -138,7 +138,7 @@ describe.runIf(process.platform === 'win32')('native Bash on Windows fixture', (
         Object.assign(env, {
             LOGONSERVER: process.env.LOGONSERVER || '\\\\windows-pc',
             TEMP: process.env.TEMP || os.tmpdir(),
-            ALMA_USER_DATA_DIR: path.join(base, 'userdata'),
+            SUZUKA_USER_DATA_DIR: path.join(base, 'userdata'),
             ZED_dup: 'upper',
             NONASCII: '中文 café',
             QUOTE: 'a"b\\c d',

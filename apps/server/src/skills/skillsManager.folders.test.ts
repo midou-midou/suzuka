@@ -62,6 +62,28 @@ describe('external skill folders', () => {
         expect(loaded).not.toHaveProperty('from-codex');
         expect(loaded).not.toHaveProperty('from-agents');
     });
+
+    it('reads Gemini / Antigravity skills under ~/.gemini and respects skillFolders.gemini=false', async () => {
+        disabled = [];
+        writeSkill('.gemini/antigravity-cli/builtin/skills', 'from-gemini-builtin');
+        writeSkill('.gemini/config/plugins/demo/skills', 'from-gemini-plugin');
+        writeSkill('.gemini/config/skills', 'from-gemini-config');
+        writeSkill('.gemini/skills', 'from-gemini-cli');
+        skillsManager.invalidateCache();
+        expect(await sources()).toMatchObject({
+            'from-gemini-builtin': 'gemini',
+            'from-gemini-plugin': 'gemini',
+            'from-gemini-config': 'gemini',
+            'from-gemini-cli': 'gemini',
+        });
+        disabled = ['gemini'];
+        const offLoaded = await sources();
+        expect(offLoaded).not.toHaveProperty('from-gemini-builtin');
+        expect(offLoaded).not.toHaveProperty('from-gemini-plugin');
+        expect(offLoaded).not.toHaveProperty('from-gemini-config');
+        expect(offLoaded).not.toHaveProperty('from-gemini-cli');
+        disabled = [];
+    });
 });
 
 describe('offer gates', () => {

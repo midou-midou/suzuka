@@ -50,7 +50,7 @@ async function run(env: Record<string, string | undefined>) {
 describe('alma swarm in a herdr chat', () => {
     it('takes a Herdr.app terminal (HC_TERMINAL_ID) as pane hc:<id>', async () => {
         const alma = await fakeAlma();
-        const r = await run({ ALMA_API_URL: alma.url, HC_TERMINAL_ID: 't7' });
+        const r = await run({ SUZUKA_API_URL: alma.url, HC_TERMINAL_ID: 't7' });
         expect(r.stderr).not.toContain('runs inside a herdr chat');
         expect(r.code).toBe(0);
         expect(alma.panes).toEqual(['hc:t7']);
@@ -58,14 +58,14 @@ describe('alma swarm in a herdr chat', () => {
 
     it('keeps the old herdr pane first', async () => {
         const alma = await fakeAlma();
-        const r = await run({ ALMA_API_URL: alma.url, HERDR_PANE_ID: 'w1:p3', HC_TERMINAL_ID: 't7' });
+        const r = await run({ SUZUKA_API_URL: alma.url, HERDR_PANE_ID: 'w1:p3', HC_TERMINAL_ID: 't7' });
         expect(r.code).toBe(0);
         expect(alma.panes).toEqual(['w1:p3']);
     });
 
     it('still refuses outside any herdr chat', async () => {
         const alma = await fakeAlma();
-        const r = await run({ ALMA_API_URL: alma.url });
+        const r = await run({ SUZUKA_API_URL: alma.url });
         expect(r.code).toBe(1);
         expect(r.stderr).toContain('HC_TERMINAL_ID');
         expect(alma.panes).toEqual([]);

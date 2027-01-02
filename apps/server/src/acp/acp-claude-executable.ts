@@ -200,7 +200,7 @@ function isNotUsersClaude(file: string): boolean {
     }
     const norm = (p: string) => path.resolve(p).toLowerCase() + path.sep;
     const r = norm(real);
-    const owned = [path.join(os.homedir(), '.alma')];
+    const owned = [path.join(os.homedir(), '.suzuka')];
     const resourcesPath = (process as NodeJS.Process & { resourcesPath?: string }).resourcesPath;
     if (resourcesPath) owned.push(resourcesPath);
     // Both sides resolved: a home under a symlink (macOS /var is /private/var) still owns its ~/.alma.

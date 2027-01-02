@@ -30,7 +30,7 @@ describe('real thread list CLI bounded metadata contract', () => {
     afterAll(async () => {
         await new Promise<void>(done => server.close(() => done()));
     });
-    const cli = (...args: string[]) => run(process.execPath, [resolve('bin/alma'), ...args], { env: { ...process.env, ALMA_API_URL: base } });
+    const cli = (...args: string[]) => run(process.execPath, [resolve('bin/alma'), ...args], { env: { ...process.env, SUZUKA_API_URL: base } });
     it('JSON is valid metadata, not plaintext or message bodies', async () => {
         const { stdout } = await cli('threads', '--json');
         expect(JSON.parse(stdout)).toHaveLength(10);

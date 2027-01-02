@@ -42,7 +42,7 @@ export function acpTurnFilePath(sessionKey: string, dir: string = defaultAcpTurn
 /** The env a session's agent is spawned with, on top of buildAcpEnv's. */
 export function acpThreadEnv(threadId: string, turnFile: string, apiPort: string | undefined = process.env.API_SERVER_PORT): Record<string, string> {
     const env: Record<string, string> = { ALMA_THREAD_ID: threadId, [ACP_TURN_FILE_ENV]: turnFile };
-    if (apiPort) env.ALMA_API_URL = `http://localhost:${apiPort}`;
+    if (apiPort) env.SUZUKA_API_URL = `http://localhost:${apiPort}`;
     return env;
 }
 

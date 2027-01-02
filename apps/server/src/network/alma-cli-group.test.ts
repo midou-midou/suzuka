@@ -130,7 +130,7 @@ describe('alma thread group & herdr group CLI', () => {
 
     const cli = (args: string[], extraEnv: Record<string, string> = {}) =>
         run(process.execPath, [almaBin, ...args], {
-            env: { ...process.env, ALMA_API_URL: base, ALMA_THREAD_ID: '', HERDR_PANE_ID: '', HC_TERMINAL_ID: '', ...extraEnv },
+            env: { ...process.env, SUZUKA_API_URL: base, ALMA_THREAD_ID: '', HERDR_PANE_ID: '', HC_TERMINAL_ID: '', ...extraEnv },
         });
 
     it('lists, sets, renames, ungroups, and dissolves Alma thread groups', async () => {

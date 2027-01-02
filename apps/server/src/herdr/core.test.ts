@@ -1952,7 +1952,7 @@ describe('HerdrCoreSource', () => {
         });
 
         it('trusts alma-live.ts pi-sessions/<pid>.json for multiple pis in one folder, even woken on old sessions with plain argv', async () => {
-            const sessDir = path.join(dir, '.cache', 'alma', 'pi-sessions');
+            const sessDir = path.join(dir, '.cache', 'suzuka', 'pi-sessions');
             fs.mkdirSync(sessDir, { recursive: true });
             const now = Date.now();
             write(now - 86_400_000, 'ui-ux-old', now - 3_600_000);
@@ -2138,7 +2138,7 @@ describe('HerdrCoreSource', () => {
         });
 
         it('trusts alma-live.ts pi-sessions/<pid>.json for multiple omp panes in one folder and labels omp:id:<id>', async () => {
-            const sessDir = path.join(dir, '.cache', 'alma', 'pi-sessions');
+            const sessDir = path.join(dir, '.cache', 'suzuka', 'pi-sessions');
             fs.mkdirSync(sessDir, { recursive: true });
             const now = Date.now();
             const s1 = '01a27e98-6d87-749b-9a58-9504e59cdd91';

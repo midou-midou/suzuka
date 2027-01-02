@@ -1004,7 +1004,7 @@ describe('lead mode hook', () => {
             const svc = new LeadService({
                 file: path.join(root, 'leads2.json'),
                 host: f.host,
-                apiUrl: () => 'http://127.0.0.1:23001',
+                apiUrl: () => 'http://127.0.0.1:23015',
                 hookDir: hookDir2,
                 hookHome: home2,
                 hookEnv,
@@ -1058,7 +1058,7 @@ describe('lead mode hook', () => {
             const svc = new LeadService({
                 file: path.join(root, 'leads.json'),
                 host: f.host,
-                apiUrl: () => 'http://127.0.0.1:23001',
+                apiUrl: () => 'http://127.0.0.1:23015',
                 hookDir,
                 hookHome: home,
                 hookEnv,

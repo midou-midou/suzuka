@@ -86,7 +86,7 @@ async function fakeAlma(opts: { buildBoxUp?: boolean; buildBoxGame?: boolean } =
 async function alma(url: string, args: string[], env: Record<string, string> = {}) {
     try {
         const { stdout, stderr } = await execFileAsync(process.execPath, [cliPath, ...args], {
-            env: { ...process.env, ALMA_API_URL: url, HOME: home, ALMA_THREAD_ID: '', ALMA_MESSAGE_ID: '', HERDR_PANE_ID: '', HC_TERMINAL_ID: '', ALMA_HERDR_FLEET_TIMEOUT_MS: '3000', ...env },
+            env: { ...process.env, SUZUKA_API_URL: url, HOME: home, ALMA_THREAD_ID: '', ALMA_MESSAGE_ID: '', HERDR_PANE_ID: '', HC_TERMINAL_ID: '', ALMA_HERDR_FLEET_TIMEOUT_MS: '3000', ...env },
             cwd: home,
         });
         return { code: 0, stdout, stderr };

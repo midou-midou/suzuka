@@ -20,15 +20,15 @@ import { hardExit } from './hard-exit';
 // ---------------------------------------------------------------------------
 
 function getDefaultUserDataPath(): string {
-    if (process.env.ALMA_DATA_DIR) return process.env.ALMA_DATA_DIR;
+    if (process.env.SUZUKA_DATA_DIR) return process.env.SUZUKA_DATA_DIR;
     switch (process.platform) {
         case 'darwin':
-            return path.join(os.homedir(), 'Library', 'Application Support', 'alma');
+            return path.join(os.homedir(), 'Library', 'Application Support', 'SuzukaData');
         case 'win32':
-            return path.join(process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'), 'alma');
+            return path.join(process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'), 'suzuka');
         default:
             // Linux / FreeBSD — follow XDG
-            return path.join(process.env.XDG_DATA_HOME || path.join(os.homedir(), '.local', 'share'), 'alma');
+            return path.join(process.env.XDG_DATA_HOME || path.join(os.homedir(), '.local', 'share'), 'suzuka');
     }
 }
 

@@ -43,7 +43,7 @@ afterEach(() => {
     reply = {};
 });
 
-const env = (extra: Record<string, string>) => ({ ...process.env, ALMA_API_URL: base, ALMA_THREAD_ID: '', ALMA_MESSAGE_ID: '', ALMA_TURN_FILE: '', ...extra });
+const env = (extra: Record<string, string>) => ({ ...process.env, SUZUKA_API_URL: base, ALMA_THREAD_ID: '', ALMA_MESSAGE_ID: '', ALMA_TURN_FILE: '', ...extra });
 
 const taskReply = (extra: Record<string, unknown> = {}) => ({
     result: { pane_id: 'w2:p22', agent: 'codex', workspace: 'alma', reused: false, cwd: '/tmp/alma' },

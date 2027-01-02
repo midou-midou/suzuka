@@ -432,7 +432,7 @@ describe('subagent control', () => {
         const addr = server.address() as { port: number };
         try {
             const almaBin = path.resolve(process.cwd(), 'bin/alma');
-            const env = { ...process.env, ALMA_API_URL: `http://127.0.0.1:${addr.port}`, ALMA_THREAD_ID: 'th-cli' };
+            const env = { ...process.env, SUZUKA_API_URL: `http://127.0.0.1:${addr.port}`, ALMA_THREAD_ID: 'th-cli' };
             const { stdout: textOut } = await execFileAsync(process.execPath, [almaBin, 'subagent', 'list'], { env, encoding: 'utf-8' });
             expect(textOut).toContain('sub-run-1  running');
             expect(textOut).toContain('started 2026-12-15 02:00:00Z');

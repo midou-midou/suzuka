@@ -121,7 +121,7 @@ export function getEnhancedEnv(extra?: Record<string, string>): NodeJS.ProcessEn
 
     // Directories where alma CLI might live
     const almaDirs = isWin
-        ? [path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local'), 'Alma', 'bin')]
+        ? [path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local'), 'suzuka', 'bin')]
         : [
               path.join(os.homedir(), '.local', 'bin'), // installed wrapper
               '/usr/local/bin', // symlink (common on macOS)
@@ -159,7 +159,7 @@ export function getEnhancedEnv(extra?: Record<string, string>): NodeJS.ProcessEn
         TMP: scratch,
         TEMP: scratch,
         // Pass API port to alma CLI so it can find the server
-        ...(process.env.API_SERVER_PORT ? { ALMA_API_URL: `http://localhost:${process.env.API_SERVER_PORT}` } : {}),
+        ...(process.env.API_SERVER_PORT ? { SUZUKA_API_URL: `http://localhost:${process.env.API_SERVER_PORT}` } : {}),
         ...extra,
     };
 }
@@ -173,7 +173,7 @@ export function getEnhancedEnv(extra?: Record<string, string>): NodeJS.ProcessEn
  * directory and their workspace.
  */
 export function almaScratchDir(): string {
-    const base = process.env.ALMA_USER_DATA_DIR || path.join(os.homedir(), '.config', 'alma');
+    const base = process.env.SUZUKA_USER_DATA_DIR || path.join(os.homedir(), '.config', 'suzuka');
     const dir = path.join(base, 'scratch');
     try {
         fs.mkdirSync(dir, { recursive: true });

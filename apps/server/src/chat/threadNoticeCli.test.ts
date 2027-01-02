@@ -28,7 +28,7 @@ describe('alma thread notify', () => {
         await new Promise<void>(resolve => server.close(() => resolve()));
     });
     const cli = (...args: string[]) =>
-        run(process.execPath, [path.resolve('bin/alma'), 'thread', 'notify', ...args], { env: { ...process.env, ALMA_API_URL: base } });
+        run(process.execPath, [path.resolve('bin/alma'), 'thread', 'notify', ...args], { env: { ...process.env, SUZUKA_API_URL: base } });
 
     it('posts the text to the thread', async () => {
         requests.length = 0;

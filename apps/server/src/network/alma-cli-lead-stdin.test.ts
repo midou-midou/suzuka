@@ -54,7 +54,7 @@ function run(cmd: string, args: string[], env: NodeJS.ProcessEnv, stdin?: Buffer
 describe('alma lead spawn --file -', () => {
     it('sends a UTF-8 brief as it is, a BOM dropped', async () => {
         const alma = await fakeAlma();
-        const env = { ...process.env, ALMA_API_URL: alma.url };
+        const env = { ...process.env, SUZUKA_API_URL: alma.url };
         const r = await run(process.execPath, [cliPath, 'lead', 'spawn', '--lead', 'alma:lead', '复核', '--file', '-'], env, Buffer.from('﻿' + BRIEF, 'utf8'));
         expect(r.code).toBe(0);
         expect(alma.spawns).toEqual([expect.objectContaining({ title: '复核', brief: BRIEF })]);
@@ -62,7 +62,7 @@ describe('alma lead spawn --file -', () => {
 
     it.runIf(process.platform === 'win32')('keeps CJK through a Windows PowerShell pipe with a UTF-8 $OutputEncoding, and refuses an ASCII one', async () => {
         const alma = await fakeAlma();
-        const env = { ...process.env, ALMA_API_URL: alma.url };
+        const env = { ...process.env, SUZUKA_API_URL: alma.url };
         // The command a lead runs, here-string and all; the brief is in the
         // script itself (as the lead's tool call has it), not on our stdin.
         const script = (utf8: boolean) =>

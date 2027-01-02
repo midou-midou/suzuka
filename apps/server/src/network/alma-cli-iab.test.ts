@@ -35,7 +35,7 @@ describe('alma iab screenshot CLI', () => {
     it('writes a PNG to OS temp and prints only its path by default', async () => {
         await withScreenshotServer(async baseUrl => {
             const { stdout } = await execFileAsync(process.execPath, [cliPath, 'iab', 'screenshot'], {
-                env: { ...process.env, ALMA_API_URL: baseUrl },
+                env: { ...process.env, SUZUKA_API_URL: baseUrl },
             });
             const outputPath = stdout.trim();
             generatedPaths.push(outputPath);
@@ -49,7 +49,7 @@ describe('alma iab screenshot CLI', () => {
     it('only prints base64 when explicitly requested', async () => {
         await withScreenshotServer(async baseUrl => {
             const { stdout } = await execFileAsync(process.execPath, [cliPath, 'iab', 'screenshot', '--base64'], {
-                env: { ...process.env, ALMA_API_URL: baseUrl },
+                env: { ...process.env, SUZUKA_API_URL: baseUrl },
             });
             expect(stdout.trim()).toBe(pngBytes.toString('base64'));
         });

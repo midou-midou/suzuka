@@ -248,7 +248,7 @@ export function isTempOrWorktreeDir(cwd: string, isWorktree = false): boolean {
     if (home && home !== '~') {
         const h = trimSlash(home);
         addBase(`${h}/alma/worktrees`);
-        addBase(`${h}/.alma/worktrees`);
+        addBase(`${h}/.suzuka/worktrees`);
     }
     const envDir = process.env.ALMA_WORKTREES_DIR?.trim();
     if (envDir) {

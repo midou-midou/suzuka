@@ -32,7 +32,7 @@ const POLL_MS = 150;
 const SETTLE_MS = 1_500;
 
 /** Alma's own windows are never the browser. */
-const OWN_BUNDLES = /^com\.yetone\.alma/i;
+const OWN_BUNDLES = /^com\.midou\.suzuka/i;
 
 /** An http(s) URL, normalised, or null: nothing else is handed to the system opener. */
 export function openableUrl(raw: unknown): string | null {

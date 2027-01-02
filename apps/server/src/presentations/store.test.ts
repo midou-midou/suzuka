@@ -75,11 +75,11 @@ describe('presentation asset store', () => {
         const partial = await createPresentationState(common);
         const complete = await createPresentationState(common);
         await fs.writeFile(
-            path.join(workspaceRoot, '.alma', 'presentations', partial.id, 'presentation.json'),
+            path.join(workspaceRoot, '.suzuka', 'presentations', partial.id, 'presentation.json'),
             JSON.stringify({ ...partial, revision: 1, updatedAt: '2026-09-10T17:59:34.505Z' })
         );
         await fs.writeFile(
-            path.join(workspaceRoot, '.alma', 'presentations', complete.id, 'presentation.json'),
+            path.join(workspaceRoot, '.suzuka', 'presentations', complete.id, 'presentation.json'),
             JSON.stringify({ ...complete, revision: 30, updatedAt: '2026-09-10T18:12:41.815Z' })
         );
 

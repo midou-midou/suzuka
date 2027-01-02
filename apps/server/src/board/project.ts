@@ -1,7 +1,7 @@
 /**
  * Boards kept in their project (docs/board.md, "Boards in a project").
  *
- * A board with `projectDir` lives in `<projectDir>/.alma/boards.json` as well as
+ * A board with `projectDir` lives in `<projectDir>/.suzuka/boards.json` as well as
  * in Alma's own boards.json. The project file holds what a team shares through
  * git — the board's name and settings (with its issue sync), its cards' ids,
  * titles, bodies, columns, order, agent/model, issues and times — written with sorted keys, boards and cards
@@ -14,7 +14,7 @@ import os from 'os';
 import path from 'path';
 
 /** Where a project keeps its boards, under its folder. */
-export const PROJECT_BOARDS_FILE = path.join('.alma', 'boards.json');
+export const PROJECT_BOARDS_FILE = path.join('.suzuka', 'boards.json');
 export const PROJECT_FILE_VERSION = 1;
 
 /** The board fields the project file shares (besides `id` and `cards`). */

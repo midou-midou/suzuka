@@ -58,7 +58,7 @@ async function fakeAlma(): Promise<{ url: string; paths: string[]; bodies: Recor
 }
 
 async function run(url: string, ...args: string[]) {
-    const env = { ...process.env, ALMA_API_URL: url };
+    const env = { ...process.env, SUZUKA_API_URL: url };
     delete env.HERDR_PANE_ID;
     delete env.HC_TERMINAL_ID;
     try {

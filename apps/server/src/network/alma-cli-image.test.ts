@@ -57,7 +57,7 @@ describe('alma image CLI', () => {
             const address = server.address();
             if (!address || typeof address === 'string') throw new Error('Test server did not bind to TCP');
             const { stdout } = await execFileAsync(process.execPath, [cliPath, 'image', 'models'], {
-                env: { ...process.env, ALMA_API_URL: `http://127.0.0.1:${address.port}` },
+                env: { ...process.env, SUZUKA_API_URL: `http://127.0.0.1:${address.port}` },
             });
             expect(seen).toEqual(['/api/image/models', '/api/settings']);
             expect(stdout).toContain('microsoft/mai-image-2.6-flash · OpenRouter');
@@ -114,7 +114,7 @@ describe('alma image CLI', () => {
             const { stdout } = await execFileAsync(
                 process.execPath,
                 [cliPath, 'image', 'generate', '--model', 'openrouter:microsoft/mai-image-2.6-flash', '--reference', referencePath, 'keep this face'],
-                { env: { ...process.env, ALMA_API_URL: `http://127.0.0.1:${address.port}` } }
+                { env: { ...process.env, SUZUKA_API_URL: `http://127.0.0.1:${address.port}` } }
             );
             const outputPath = stdout.trim();
             generatedPaths.push(outputPath);
@@ -191,7 +191,7 @@ describe('alma image CLI', () => {
             const { stdout, stderr } = await execFileAsync(
                 process.execPath,
                 [cliPath, 'image', 'generate', '--model', 'openrouter:google/gemini-3.1-flash-image', 'a cat'],
-                { env: { ...process.env, ALMA_API_URL: `http://127.0.0.1:${address.port}`, ALMA_THREAD_ID: 'thread-1' } }
+                { env: { ...process.env, SUZUKA_API_URL: `http://127.0.0.1:${address.port}`, ALMA_THREAD_ID: 'thread-1' } }
             );
             generatedPaths.push(stdout.trim());
             expect(stderr).toContain('Ignoring --model openrouter:google/gemini-3.1-flash-image');
@@ -212,7 +212,7 @@ describe('alma image CLI', () => {
             const { stdout, stderr } = await execFileAsync(
                 process.execPath,
                 [cliPath, 'image', 'generate', '--model', 'openrouter:google/gemini-3.1-flash-image', 'a cat'],
-                { env: { ...process.env, ALMA_API_URL: `http://127.0.0.1:${address.port}`, ALMA_THREAD_ID: 'thread-1' } }
+                { env: { ...process.env, SUZUKA_API_URL: `http://127.0.0.1:${address.port}`, ALMA_THREAD_ID: 'thread-1' } }
             );
             generatedPaths.push(stdout.trim());
             expect(stderr).not.toContain('Ignoring --model');
@@ -254,7 +254,7 @@ describe('alma image CLI', () => {
             const { stdout, stderr } = await execFileAsync(
                 process.execPath,
                 [cliPath, 'image', 'generate', '--model', 'openrouter:google/gemini-3.1-flash-image', 'a cat'],
-                { env: { ...process.env, ALMA_API_URL: `http://127.0.0.1:${address.port}` } }
+                { env: { ...process.env, SUZUKA_API_URL: `http://127.0.0.1:${address.port}` } }
             );
             generatedPaths.push(stdout.trim());
             expect(stderr).toContain('overrides the configured image model (openrouter:microsoft/mai-image-2.6)');

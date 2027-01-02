@@ -32,7 +32,7 @@ describe('moveChatFolder', () => {
         write(src, 'outputs/report.md', 'new report');
         write(src, 'work/app/index.html', '<h1>hi</h1>');
         write(src, 'notes.txt', 'root file');
-        write(src, '.alma/todos-t1.md', '- [ ] x');
+        write(src, '.suzuka/todos-t1.md', '- [ ] x');
         fs.mkdirSync(path.join(src, 'tmp'), { recursive: true }); // empty scaffold
         write(dst, 'outputs/report.md', 'the user’s report');
         write(dst, 'README.md', 'mine');
@@ -44,7 +44,7 @@ describe('moveChatFolder', () => {
         expect(read(dst, 'outputs/report 2.md')).toBe('new report');
         expect(read(dst, 'work/app/index.html')).toBe('<h1>hi</h1>');
         expect(read(dst, 'notes.txt')).toBe('root file');
-        expect(read(dst, '.alma/todos-t1.md')).toBe('- [ ] x');
+        expect(read(dst, '.suzuka/todos-t1.md')).toBe('- [ ] x');
         expect(read(dst, 'README.md')).toBe('mine');
         expect(fs.existsSync(path.join(dst, 'tmp'))).toBe(false);
         // The old folder is a link to the new one, so old paths still open.

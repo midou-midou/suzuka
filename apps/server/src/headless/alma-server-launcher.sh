@@ -56,7 +56,7 @@ for a in "$@"; do
             ;;
     esac
 done
-[ -n "$data" ] || data=${ALMA_DATA_DIR:-}
+[ -n "$data" ] || data=${SUZUKA_DATA_DIR:-}
 [ -n "$data" ] || data="${XDG_DATA_HOME:-$HOME/.local/share}/alma"
 case $data in /*) ;; *) data="$PWD/$data" ;; esac
 versions="$data/server/versions"

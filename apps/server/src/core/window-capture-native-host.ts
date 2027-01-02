@@ -17,7 +17,6 @@
 
 import { sessionEnvFrom } from '../browser/screen-linux-session';
 import { parsePrivacyReply, type PrivacyReply } from '../browser/screen-privacy';
-import type { HeadlessCaptureOptions } from '../services/windowCaptureService';
 
 interface CaptureNativeHost {
     url: string;
@@ -27,9 +26,6 @@ interface CaptureNativeHost {
 }
 
 let host: CaptureNativeHost | null = null;
-
-// The renderer bridge's own timeout (HEADLESS_CAPTURE_TIMEOUT_MS) plus slack.
-const TIMEOUT_MS = 25_000;
 
 /**
  * Registers the native app's endpoint; returns an error message or null.
@@ -82,36 +78,6 @@ function postKeepAwake(): void {
         body: JSON.stringify({ blockers: keepAwake }),
         signal: AbortSignal.timeout(5_000),
     }).catch(() => {});
-}
-
-/**
- * Asks the native app for the composed PNG. Null when there is no host or
- * it did not answer (it is then dropped), so the caller falls back to the
- * renderer bridge; an Error carries the app's own message.
- */
-export async function captureViaNativeHost(options: HeadlessCaptureOptions): Promise<Buffer | Error | null> {
-    const h = host;
-    if (!h) return null;
-    let res: Response;
-    try {
-        res = await fetch(`${h.url}/capture`, {
-            method: 'POST',
-            headers: { 'X-Alma-Capture-Token': h.token, 'Content-Type': 'application/json' },
-            body: JSON.stringify(options),
-            signal: AbortSignal.timeout(TIMEOUT_MS),
-        });
-    } catch (error) {
-        if ((error as Error | undefined)?.name === 'TimeoutError') {
-            return new Error('Timed out waiting for the window capture to complete');
-        }
-        if (host === h) host = null;
-        return null;
-    }
-    if (!res.ok) {
-        const body = (await res.json().catch(() => null)) as { error?: string } | null;
-        return new Error(body?.error || `Window capture failed (${res.status})`);
-    }
-    return Buffer.from(await res.arrayBuffer());
 }
 
 /** One desktopCapturer source as the native app lists it (no thumbnails). */

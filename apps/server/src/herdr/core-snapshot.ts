@@ -273,7 +273,7 @@ function isHomeOrRoot(dir: string, home: string): boolean {
  */
 export function isManagedWorktreeDir(dir: string): boolean {
     const d = normPath(dir).toLowerCase();
-    if (d.includes('/alma/worktrees/') || d.includes('/.alma/worktrees/')) return true;
+    if (d.includes('/alma/worktrees/') || d.includes('/.suzuka/worktrees/')) return true;
     return managedWorktreesDirs().some(b => {
         const nb = normPath(b).toLowerCase();
         return !nb.endsWith('/') && d.startsWith(nb + '/');

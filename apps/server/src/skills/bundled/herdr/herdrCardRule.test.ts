@@ -5,7 +5,7 @@ import { parseHerdrChats } from '../../../../../../packages/shared/src/lib/herdr
 // 2026-12-06: the agent named herdr chats by pane id only (`w2:p7`), which tells
 // the user nothing and can't be tapped. The rule that every chat a reply mentions
 // gets its card ships in the bundled skills, for every user, not only in one
-// person's ~/.config/alma/SYSTEM.md.
+// person's ~/.config/suzuka/SYSTEM.md.
 const read = (skill: string) => readFileSync(new URL(`../${skill}/SKILL.md`, import.meta.url), 'utf8');
 
 describe('herdr card rule in the bundled skills', () => {

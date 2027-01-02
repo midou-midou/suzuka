@@ -15,7 +15,7 @@
  * what their Swift counterparts already produce.
  *
  * Transport: MCP stdio. Spawned by Alma's mcp-client.ts via the config in
- * ~/.config/alma/mcp.json.
+ * ~/.config/suzuka/mcp.json.
  *
  * Runtime: bundled to bin/alma-computer-use-mcp.mjs by
  * scripts/build-computer-use-mcp.ts. External deps (Node stdlib,
@@ -75,7 +75,7 @@ function playbookFor(bundle: string | undefined): string | null {
 // Approval gate (P10) + action log (P11)
 // --------------------------------------------------------------------------
 
-const ALMA_API = process.env.ALMA_API_URL || 'http://localhost:23001';
+const ALMA_API = process.env.SUZUKA_API_URL || 'http://localhost:23015';
 
 interface ApprovalResult {
     approved: boolean;

@@ -209,13 +209,13 @@ class PluginManager {
     private activeThreadId: string | null = null;
 
     constructor() {
-        // Local plugins: .alma/plugins/ in workspace
-        this.localPluginsPath = '.alma/plugins';
-        // Global plugins: ~/.config/alma/plugins/ (ALMA_PLUGINS_DIR overrides it so an
+        // Local plugins: .suzuka/plugins/ in workspace
+        this.localPluginsPath = '.suzuka/plugins';
+        // Global plugins: ~/.config/suzuka/plugins/ (SUZUKA_PLUGINS_DIR overrides it so an
         // isolated test instance can load its own plugins without touching the user's).
-        this.globalPluginsPath = process.env.ALMA_PLUGINS_DIR || path.join(app.getPath('home'), '.config', 'alma', 'plugins');
-        // NPM cache: ~/.cache/alma/plugins/
-        this.npmCachePath = path.join(app.getPath('home'), '.cache', 'alma', 'plugins');
+        this.globalPluginsPath = process.env.SUZUKA_PLUGINS_DIR || path.join(app.getPath('home'), '.config', 'suzuka', 'plugins');
+        // NPM cache: ~/.cache/suzuka/plugins/
+        this.npmCachePath = path.join(app.getPath('home'), '.cache', 'suzuka', 'plugins');
     }
 
     /**

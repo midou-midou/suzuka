@@ -110,7 +110,7 @@ function resolveHelperBinary(): string | null {
 }
 
 function defaultSocketPath(): string {
-    // userData == ~/Library/Application Support/Alma on macOS. Elsewhere there
+    // userData == ~/Library/Application Support/SuzukaData on macOS. Elsewhere there
     // is no helper; the path just must not be a macOS folder in $HOME
     // (alma-releases#122). No mkdir here: constructing the manager must not
     // touch the disk — spawnDaemon creates the folder.
@@ -122,7 +122,7 @@ function defaultSocketPath(): string {
     // daemon got there first answered for all of them. On a developer's machine
     // that means the installed app can end up talking to a dev-built helper —
     // which is ad-hoc signed while the shipped one carries a Developer ID, even
-    // though both declare the identifier com.yetone.alma.computer-use. TCC keys
+    // though both declare the identifier com.midou.suzuka.computer-use. TCC keys
     // a grant to the signature, so the installed app's permission checks were
     // answered by a helper that can never hold one: no dialog, nothing in
     // System Settings, two permanent red crosses. Namespacing by binary path

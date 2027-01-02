@@ -9,8 +9,8 @@ describe('alma-server parseArgs', () => {
     });
 
     it('takes the port and data dir from the environment, flags winning', () => {
-        expect(parseArgs([], { ALMA_PORT: '24000', ALMA_DATA_DIR: '/srv/alma' })).toMatchObject({ port: 24000, dataDir: '/srv/alma' });
-        expect(parseArgs(['--port', '25000'], { ALMA_PORT: '24000' }).port).toBe(25000);
+        expect(parseArgs([], { SUZUKA_PORT: '24000', SUZUKA_DATA_DIR: '/srv/alma' })).toMatchObject({ port: 24000, dataDir: '/srv/alma' });
+        expect(parseArgs(['--port', '25000'], { SUZUKA_PORT: '24000' }).port).toBe(25000);
         expect(parseArgs(['--port=25001'], {}).port).toBe(25001);
     });
 

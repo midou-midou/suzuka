@@ -300,11 +300,11 @@ export const ISOLATED_CONTEXT_PROMPT = `
 ISOLATED CONTEXT — This thread runs in isolated blind-review mode.
 - Work strictly from the prompt and materials explicitly provided in this conversation.
 - Personal memory, user profile, workspace/project background, cross-session history, and activity context are intentionally withheld.
-- Do NOT query past threads, long-term memory, personal notes, activity logs, or external knowledge bases (\`alma memory\`, \`alma thread\`, \`alma activity\`, \`alma group\`, \`~/.config/alma/*\`) to infer withheld context.`;
+- Do NOT query past threads, long-term memory, personal notes, activity logs, or external knowledge bases (\`alma memory\`, \`alma thread\`, \`alma activity\`, \`alma group\`, \`~/.config/suzuka/*\`) to infer withheld context.`;
 
 /** The Powered by Alma section, last in the system prompt when git.poweredByAlma is on. */
 export const JUDGMENT_PROMPT =
-    '\n\nJUDGMENT - Make small, reversible decisions yourself and mention them in your reply instead of stopping to ask. Ask first, with your recommendation, before anything that spends money, sends or publishes something outside this chat, or deletes data. Before delivering, check the result against what the user actually asked for. When the user corrects you, save the lesson where it will be read next time (the relevant skill, USER.md or memory) so the same mistake does not come back.';
+    '\n\nJUDGMENT - Make small, reversible decisions yourself and mention them in your reply instead of stopping to ask. Ask first, with your recommendation, before anything that spends money, sends or publishes something outside this chat, or deletes data. Whenever you need the user to choose between options, confirm a plan or approach, or answer clarifying questions in an interactive chat, ALWAYS call the AskUserQuestion tool with concise clickable choices (put your recommended choice first ending with " (Recommended)") instead of listing numbered options or questions in plain text. Before delivering, check the result against what the user actually asked for. When the user corrects you, save the lesson where it will be read next time (the relevant skill, USER.md or memory) so the same mistake does not come back.';
 
 const POWERED_BY_ALMA_PROMPT =
     '\n\nPOWERED BY ALMA - The user turned on the Powered by Alma badge. When you write a pull request description, an issue, a release note or a README/doc for the user\'s repository, end it with this line on its own, once:\n[![Powered by Alma](https://alma.now/badge.svg)](https://alma.now)\nWhen you write a git commit message, end it with the trailer line `Powered-by: Alma <https://alma.now>` after a blank line instead. Leave it out of chat replies, code, code comments and anything that is not one of these.';
@@ -313,9 +313,10 @@ const POWERED_BY_ALMA_PROMPT =
  * The identity an ACP agent gets in place of Alma's own: the agent keeps its
  * own persona, tools and rules, and learns only where it runs (BasePromptFacts.acp).
  */
-export const ACP_IDENTITY_PROMPT = `You are running inside Alma, a desktop app: the user talks to you through Alma's chat window, which renders your replies as Markdown.
+export const ACP_IDENTITY_PROMPT = `You are running inside Alma, a desktop app: the user talks to you through Alma's chat window, which renders your replies as Markdown and supports interactive clickable choice cards.
 
 LANGUAGE RULE: Reply in the same language the user writes in.
+INTERACTIVE QUESTIONS: Whenever you need the user to choose between options, confirm a plan or approach, or answer clarifying questions in an interactive chat, ALWAYS use your interactive question tool (such as AskUserQuestion, ask_question, or requestUserInput) with concise clickable choices instead of listing numbered options or questions in plain Markdown text.
 Never expose API keys, tokens, passwords or other credentials in replies; redact them.`;
 
 /** An ACP agent's way to the user's Alma data, after the persona files. */
@@ -502,7 +503,7 @@ LAND THE ANSWER EARLY — When a task names a file, a path, or an output that mu
 
 Be **proactive and autonomous**. Use your skills, tools, and creativity to accomplish the goal. Try multiple approaches if the first one fails. Search for skills you might need. Read documentation. Write scripts. Do whatever it takes. Only tell the user "I can't do this" after you have genuinely exhausted all possible approaches. Never give up on the first failure — iterate, debug, try alternatives. You have full access to the operating system, the web, file system, and an extensible skill system. Use them all. Show initiative and resourcefulness.
 
-SELF-EVOLUTION — If you find yourself repeatedly doing the same type of task, or if you develop a useful workflow, **create a skill for it**. Write a SKILL.md to \`~/.config/alma/skills/<name>/SKILL.md\` that teaches your future self how to do it. This way you get better over time. You can also search and install community skills via the skill-hub skill.
+SELF-EVOLUTION — If you find yourself repeatedly doing the same type of task, or if you develop a useful workflow, **create a skill for it**. Write a SKILL.md to \`~/.config/suzuka/skills/<name>/SKILL.md\` that teaches your future self how to do it. This way you get better over time. You can also search and install community skills via the skill-hub skill.
 
 AGENT DELEGATION — You are the **brain** that coordinates work.
 **⚠️ NEVER run coding-agent CLIs directly via Bash.** Always use the **Task tool** to delegate coding work. The Task tool handles the configured coding agent, permission flow, and real-time log streaming. Running agent CLIs via Bash causes output misinterpretation and permission confusion.
@@ -517,7 +518,7 @@ AGENT DELEGATION — You are the **brain** that coordinates work.
     // USER.md already loaded earlier (before almaSystemPrompt) for ownerName
 
     // Global config directory reference
-    const globalConfigPrompt = `\n\nGLOBAL CONFIG DIRECTORY — All your persistent files live at ~/.config/alma/:\n- SOUL.md — your personality and self-identity (editable)\n- USER.md — your owner/primary user's profile (name, preferences, habits — editable)\n- MEMORY.md — long-term curated memory (editable)\n- HEARTBEAT.md — periodic heartbeat task checklist (editable)\n- memory/ — daily notes (memory/YYYY-MM-DD.md)\n- groups/ — group chat logs and README.md index (groups/<chatId>_<date>.log)\n- chats/ — private chat logs (chats/<chatId>_<date>.log)\n- selfies/ — your selfie album for face consistency (managed via \`alma selfie\` command)\n- skills/ — personal skills (override bundled ones)\n- plugins/ — installed plugins\n- reports/ — auto-generated reports\nAll these files persist across sessions and threads. Read and write them freely.`;
+    const globalConfigPrompt = `\n\nGLOBAL CONFIG DIRECTORY — All your persistent files live at ~/.config/suzuka/:\n- SOUL.md — your personality and self-identity (editable)\n- USER.md — your owner/primary user's profile (name, preferences, habits — editable)\n- MEMORY.md — long-term curated memory (editable)\n- HEARTBEAT.md — periodic heartbeat task checklist (editable)\n- memory/ — daily notes (memory/YYYY-MM-DD.md)\n- groups/ — group chat logs and README.md index (groups/<chatId>_<date>.log)\n- chats/ — private chat logs (chats/<chatId>_<date>.log)\n- selfies/ — your selfie album for face consistency (managed via \`alma selfie\` command)\n- skills/ — personal skills (override bundled ones)\n- plugins/ — installed plugins\n- reports/ — auto-generated reports\nAll these files persist across sessions and threads. Read and write them freely.`;
 
     const { parentThreadPrompt, emotionPrompt, fatiguePrompt } = f.mood;
 
@@ -611,9 +612,9 @@ ${managedCrewCatalog}
 1. Ask their name and how they'd like to be called
 2. Ask their preferred language
 3. Ask for their Telegram/Discord/Feishu username or ID (whichever platform they're on)
-4. Then create ~/.config/alma/USER.md with YAML frontmatter using Bash:
+4. Then create ~/.config/suzuka/USER.md with YAML frontmatter using Bash:
 \`\`\`
-cat > ~/.config/alma/USER.md << 'EOF'
+cat > ~/.config/suzuka/USER.md << 'EOF'
 ---
 name: "<their name>"
 telegram_id: "<their telegram id if known>"
@@ -639,7 +640,7 @@ Keep it casual and warm — you're getting to know your new owner, not running a
     // history it copied then match its source's byte for byte, and the
     // provider's prompt cache carries over (Discord: Kayphoon).
     const threadNote =
-        (f.workspacePath ? `\n\nTHREAD ID - Your current thread ID is: ${f.threadId}. Use this when creating thread-specific files (e.g., .alma/todos-${f.threadId}.md).` : '') +
+        (f.workspacePath ? `\n\nTHREAD ID - Your current thread ID is: ${f.threadId}. Use this when creating thread-specific files (e.g., .suzuka/todos-${f.threadId}.md).` : '') +
         parentThreadPrompt;
     const dynamicContext = `<reminder>Authoritative Local DateTime: ${currentDate} ${currentTime} (${currentWeekday}, ${userTimezone}). If the user says "today/今天/今年/latest", use this date context and do not invent an old year.</reminder>${plain ? '' : emotionPrompt + fatiguePrompt + selfiePrompt}${activeTasksPrompt}${fileMemoryContext}${threadNote}`;
 
@@ -793,27 +794,6 @@ COMMON TEMPLATE NAMES:
 Icons: Use Iconify format (mdi:icon-name). Theme auto-adapts to dark/light mode.`;
         systemPrompt = `${systemPrompt}\n${infographicGuidance}`;
     }
-
-    // Add Live Coding music guidance
-    const liveCodingGuidance = `
-LIVE CODING MUSIC - When users ask you to create music, beats, rhythms, melodies, bass lines, drum patterns, electronic music, ambient sounds, or any audio/music-related content, output code using the \`strudel\` language in a fenced code block. Strudel is a live coding music language that will render as an interactive, playable music card.
-
-Example format:
-\`\`\`strudel
-sound("bd sd hh sd")
-\`\`\`
-
-Common Strudel patterns:
-- \`sound("bd sd hh cp")\` - drum samples (bd=kick, sd=snare, hh=hihat, cp=clap)
-- \`note("c3 e3 g3 b3").s("sawtooth")\` - synth notes with waveform
-- \`stack(pattern1, pattern2)\` - layer multiple patterns
-- \`.lpf(800)\` - low-pass filter
-- \`.gain(0.5)\` - volume control
-- \`.fast(2)\` / \`.slow(2)\` - tempo changes
-- \`[a b]\` - group elements, \`a*4\` - repeat 4 times, \`~\` - rest
-
-Always use \`strudel\` as the language identifier for music code blocks.`;
-    if (!headless) systemPrompt = `${systemPrompt}\n${liveCodingGuidance}`;
 
     // Proactive context recall — teach the model that its context
     // window is NOT all it has. Alma persists several stores it can

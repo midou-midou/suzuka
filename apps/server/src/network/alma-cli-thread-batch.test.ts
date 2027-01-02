@@ -47,7 +47,7 @@ async function fakeAlma(threads: Thread[]) {
 
 async function run(url: string, ...args: string[]) {
     try {
-        const { stdout, stderr } = await execFileAsync(process.execPath, [cliPath, 'thread', ...args], { env: { ...process.env, ALMA_API_URL: url } });
+        const { stdout, stderr } = await execFileAsync(process.execPath, [cliPath, 'thread', ...args], { env: { ...process.env, SUZUKA_API_URL: url } });
         return { code: 0, stdout, stderr };
     } catch (err) {
         const e = err as { code?: number; stderr?: string; stdout?: string };
@@ -123,7 +123,7 @@ describe('alma herdr archive/delete', () => {
         return { url: `http://127.0.0.1:${a.port}`, calls };
     }
     async function herdr(url: string, env: Record<string, string>, ...args: string[]) {
-        const e: Record<string, string | undefined> = { ...process.env, ALMA_API_URL: url, ...env };
+        const e: Record<string, string | undefined> = { ...process.env, SUZUKA_API_URL: url, ...env };
         if (!env.HERDR_PANE_ID) delete e.HERDR_PANE_ID;
         delete e.HC_TERMINAL_ID;
         try {

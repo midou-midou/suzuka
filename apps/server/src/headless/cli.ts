@@ -6,7 +6,7 @@
  * start instantly and never open the database a running server owns.
  */
 
-export const DEFAULT_PORT = 23001;
+export const DEFAULT_PORT = 23015;
 export const DEFAULT_RELAY_URL = 'https://relay.alma.now';
 export const RELAY_TOKEN_PAGE = 'https://community.alma.now/connect-desktop';
 
@@ -30,12 +30,12 @@ export interface CliOptions {
 const COMMANDS = new Set<CliCommand>(['serve', 'pair', 'unpair', 'status', 'chat', 'update', 'help', 'version']);
 
 export function parseArgs(argv: string[], env: Record<string, string | undefined> = process.env): CliOptions {
-    const envPort = Number.parseInt(env.ALMA_PORT || '', 10);
+    const envPort = Number.parseInt(env.SUZUKA_PORT || '', 10);
     const daemonEnv = (env.ALMA_DAEMON || '').trim().toLowerCase();
     const options: CliOptions = {
         command: 'serve',
         port: Number.isFinite(envPort) && envPort > 0 ? envPort : DEFAULT_PORT,
-        dataDir: env.ALMA_DATA_DIR || undefined,
+        dataDir: env.SUZUKA_DATA_DIR || undefined,
         e2e: true,
         newCode: false,
         checkOnly: false,
@@ -124,9 +124,9 @@ Usage:
                                  release now and restart it into it
 
 Options:
-  -p, --port <port>      Loopback port of the API and web UI (default ${DEFAULT_PORT}, env ALMA_PORT)
-      --data-dir <dir>   Where threads and settings live (env ALMA_DATA_DIR,
-                         default ~/.local/share/alma)
+  -p, --port <port>      Loopback port of the API and web UI (default ${DEFAULT_PORT}, env SUZUKA_PORT)
+      --data-dir <dir>   Where threads and settings live (env SUZUKA_DATA_DIR,
+                         default ~/.local/share/suzuka)
       --daemon           serve: run as a background OS daemon (env ALMA_DAEMON=1)
       --token <token>    pair: relay token from ${RELAY_TOKEN_PAGE}
       --relay <url>      pair: a self-hosted relay instead of ${DEFAULT_RELAY_URL}

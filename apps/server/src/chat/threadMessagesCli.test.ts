@@ -37,7 +37,7 @@ describe('real alma CLI original message retrieval', () => {
         await new Promise<void>(resolve => server.close(() => resolve()));
     });
     const cli = (...args: string[]) =>
-        run(process.execPath, [resolve('bin/alma'), 'thread', 'messages', 'test-thread', ...args], { env: { ...process.env, ALMA_API_URL: base } });
+        run(process.execPath, [resolve('bin/alma'), 'thread', 'messages', 'test-thread', ...args], { env: { ...process.env, SUZUKA_API_URL: base } });
     it('clearly marks previews, truncation and unread pages', async () => {
         const { stdout } = await cli('1');
         expect(stdout).toContain('PREVIEW ONLY');

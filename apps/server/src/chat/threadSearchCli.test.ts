@@ -26,7 +26,7 @@ describe('real thread search CLI source membership', () => {
         await new Promise<void>(done => server.close(() => done()));
     });
     const cli = (...args: string[]) =>
-        run(process.execPath, [resolve('bin/alma'), 'thread', 'search', ...args], { env: { ...process.env, ALMA_API_URL: base } });
+        run(process.execPath, [resolve('bin/alma'), 'thread', 'search', ...args], { env: { ...process.env, SUZUKA_API_URL: base } });
     it('distinguishes actual project metadata from a similarly named thread', async () => {
         const { stdout } = await cli('Record');
         expect(stdout).toContain('SOURCE DISCOVERY ONLY');

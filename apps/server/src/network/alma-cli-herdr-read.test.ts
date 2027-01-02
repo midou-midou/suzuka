@@ -44,7 +44,7 @@ async function fakeAlma(): Promise<{ url: string; calls: { method: string; param
 
 async function read(url: string, ...args: string[]) {
     const { stdout } = await execFileAsync(process.execPath, [cliPath, 'herdr', 'read', '--pane', 'hc:t3', ...args], {
-        env: { ...process.env, ALMA_API_URL: url },
+        env: { ...process.env, SUZUKA_API_URL: url },
     });
     return stdout.replace(/\n$/, '').split('\n');
 }

@@ -40,6 +40,7 @@ import { isMCPStdioConfig } from '../db/database-schema';
 import { requestToolApproval } from '../agents/tool-approval';
 import { toolHooksContext } from '../tools/toolHooks';
 import { cancelPendingQuestionsForThread, requestUserQuestion } from '../core/user-question';
+import { app } from '../headless/electron-shim';
 
 export interface PersistedApprovalDecision {
     action: 'allow_once' | 'allow_always' | 'deny' | 'deny_with_reason';
@@ -450,6 +451,9 @@ export class AcpAgentStartError extends Error {
 class ACPSessionManager {
     private sessions: Map<string, ACPSession> = new Map();
     private commandUpdateListeners: Map<string, Set<(commands: ACPAvailableCommand[]) => void>> = new Map();
+    private providerCommandCache: Map<string, { command: string; commands: ACPAvailableCommand[]; updatedAt: number }> = new Map();
+    private providerCommandCacheLoaded = false;
+    private providerCommandProbes: Map<string, Promise<ACPAvailableCommand[]>> = new Map();
     // Maps an ACP tool call id → its parent Task's tool call id, captured from
     // `_meta.claudeCode.parentToolUseId` on subagent tool_call / tool_call_update
     // notifications (forwarded by acp-extension-claude; Zed's claude-code-acp drops it).
@@ -740,6 +744,9 @@ class ACPSessionManager {
 
                             // Update the session's available commands
                             session.availableCommands = commands;
+                            if (commands.length > 0) {
+                                this.recordProviderCommands(session.providerId, session.config.command, commands);
+                            }
 
                             // Notify listeners
                             const listeners = commandUpdateListeners.get(sessionKey);
@@ -1632,6 +1639,150 @@ class ACPSessionManager {
         const sessionKey = this.getSessionKey(threadId, providerId);
         const session = this.sessions.get(sessionKey);
         return session?.availableCommands || [];
+    }
+
+    private providerCommandCachePath(): string | null {
+        try {
+            const dir = app?.getPath ? app.getPath('userData') : '';
+            return dir ? path.join(dir, 'acp-commands-cache.json') : null;
+        } catch {
+            return null;
+        }
+    }
+
+    private loadProviderCommandCache(): void {
+        if (this.providerCommandCacheLoaded) return;
+        this.providerCommandCacheLoaded = true;
+        const p = this.providerCommandCachePath();
+        if (!p) return;
+        try {
+            const raw = fs.readFileSync(p, 'utf-8');
+            const parsed = JSON.parse(raw) as Record<string, { command?: string; commands?: ACPAvailableCommand[]; updatedAt?: number }>;
+            if (parsed && typeof parsed === 'object') {
+                for (const [id, entry] of Object.entries(parsed)) {
+                    if (Array.isArray(entry?.commands) && entry.commands.length > 0) {
+                        this.providerCommandCache.set(id, {
+                            command: typeof entry.command === 'string' ? entry.command : '',
+                            commands: entry.commands,
+                            updatedAt: typeof entry.updatedAt === 'number' ? entry.updatedAt : Date.now(),
+                        });
+                    }
+                }
+            }
+        } catch {
+            // missing or unreadable cache file
+        }
+    }
+
+    recordProviderCommands(providerId: string, command: string, commands: ACPAvailableCommand[]): void {
+        if (!providerId || !commands.length) return;
+        this.loadProviderCommandCache();
+        this.providerCommandCache.set(providerId, {
+            command: command || '',
+            commands: [...commands],
+            updatedAt: Date.now(),
+        });
+        const p = this.providerCommandCachePath();
+        if (!p) return;
+        try {
+            fs.mkdirSync(path.dirname(p), { recursive: true });
+            const out: Record<string, { command: string; commands: ACPAvailableCommand[]; updatedAt: number }> = {};
+            for (const [k, v] of this.providerCommandCache.entries()) out[k] = v;
+            const tmp = `${p}.tmp`;
+            fs.writeFileSync(tmp, JSON.stringify(out, null, 2), { mode: 0o600 });
+            fs.renameSync(tmp, p);
+        } catch {
+            // non-fatal persistence failure
+        }
+    }
+
+    getCachedProviderCommands(providerId: string, command?: string): ACPAvailableCommand[] {
+        if (!providerId) return [];
+        this.loadProviderCommandCache();
+        const entry = this.providerCommandCache.get(providerId);
+        if (entry && entry.commands.length > 0 && (!command || !entry.command || entry.command === command)) {
+            return [...entry.commands];
+        }
+        for (const session of this.sessions.values()) {
+            if (session.providerId !== providerId) continue;
+            if (command && session.config.command && session.config.command !== command) continue;
+            if (session.availableCommands.length > 0) {
+                this.recordProviderCommands(providerId, session.config.command, session.availableCommands);
+                return [...session.availableCommands];
+            }
+        }
+        return [];
+    }
+
+    async probeProviderCommands(providerId: string, config: ACPSessionConfig): Promise<ACPAvailableCommand[]> {
+        const cached = this.getCachedProviderCommands(providerId, config.command);
+        if (cached.length > 0) return cached;
+        const probeKey = `${providerId}\0${config.command}`;
+        const existing = this.providerCommandProbes.get(probeKey);
+        if (existing) return existing;
+
+        const run = (async (): Promise<ACPAvailableCommand[]> => {
+            const tempThreadId = `__probe__${providerId}__${Date.now()}`;
+            try {
+                await this.getOrCreateSession(tempThreadId, providerId, config);
+                const session = await this.startSession(tempThreadId, providerId);
+                const sessionAny = session as { availableCommands?: ACPAvailableCommand[] } | undefined;
+                if (sessionAny?.availableCommands?.length) {
+                    this.recordProviderCommands(providerId, config.command, sessionAny.availableCommands);
+                    return [...sessionAny.availableCommands];
+                }
+                this.setupSessionUpdateHandler(tempThreadId, providerId);
+                const immediate = this.getAvailableCommands(tempThreadId, providerId);
+                if (immediate.length > 0) {
+                    this.recordProviderCommands(providerId, config.command, immediate);
+                    return [...immediate];
+                }
+                const waited = await new Promise<ACPAvailableCommand[]>(resolve => {
+                    let done = false;
+                    let elapsed = 0;
+                    const unsub = this.subscribeToCommandUpdates(tempThreadId, providerId, cmds => {
+                        if (!done && cmds.length > 0) {
+                            done = true;
+                            clearInterval(iv);
+                            unsub();
+                            resolve([...cmds]);
+                        }
+                    });
+                    const iv = setInterval(() => {
+                        if (done) return;
+                        elapsed += 100;
+                        const cur = this.getAvailableCommands(tempThreadId, providerId);
+                        if (cur.length > 0) {
+                            done = true;
+                            clearInterval(iv);
+                            unsub();
+                            resolve([...cur]);
+                        } else if (elapsed >= 5000) {
+                            done = true;
+                            clearInterval(iv);
+                            unsub();
+                            resolve([]);
+                        }
+                    }, 100);
+                });
+                if (waited.length > 0) {
+                    this.recordProviderCommands(providerId, config.command, waited);
+                }
+                return waited;
+            } catch (err) {
+                console.error(`[ACP] Error probing commands for provider ${providerId}:`, err);
+                return [];
+            } finally {
+                await this.cleanupSession(tempThreadId).catch(() => {});
+            }
+        })();
+
+        this.providerCommandProbes.set(probeKey, run);
+        try {
+            return await run;
+        } finally {
+            this.providerCommandProbes.delete(probeKey);
+        }
     }
 
     /**

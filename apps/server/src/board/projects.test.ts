@@ -271,7 +271,7 @@ describe('a board synced with a GitHub project', () => {
     let proj: string;
     let file: string;
     let gh: ReturnType<typeof fakeGitHub>;
-    const projFile = () => path.join(proj, '.alma', 'boards.json');
+    const projFile = () => path.join(proj, '.suzuka', 'boards.json');
     const read = () => JSON.parse(fs.readFileSync(projFile(), 'utf8'));
     const service = (global = file, herdr: BoardHerdrHost | null = null) => new BoardService({ file: global, herdr: () => herdr, changed: () => {}, runCli: gh.run });
     /** herdr with one workspace in the project's folder: how another computer finds the project file. */

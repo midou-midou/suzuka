@@ -3856,7 +3856,7 @@ export class HerdrService {
      */
     private maySweep(): boolean {
         if (!this.sharedDir) return true;
-        return claimSweep(path.join(this.sharedDir, 'sweep.json'), { pid: process.pid, primary: !process.env.ALMA_DATA_DIR }, Date.now(), pidAlive);
+        return claimSweep(path.join(this.sharedDir, 'sweep.json'), { pid: process.pid, primary: !process.env.SUZUKA_DATA_DIR }, Date.now(), pidAlive);
     }
 
     /** The conversation a pane's agy holds now, from its lock (see agy-session.ts). */
@@ -5528,51 +5528,18 @@ export function registerHerdrRoutes(app: Application, options: HerdrOptions): vo
 
     // Herdr Core: where setting it up stands, installing it (the user's
     // click), and starting it.
-    app.get('/api/herdr/setup', (_req: Request, res: Response) => {
-        res.json({ online: svc.hub.isOnline(), ...(svc.setup?.state() ?? { phase: 'unsupported' }) });
-    });
 
-    app.post('/api/herdr/setup/install', async (_req: Request, res: Response) => {
-        if (!svc.setup) return res.status(400).json({ error: { code: 'unsupported', message: 'not available in this session' } });
-        const ok = (await svc.setup.install()) && (await svc.waitOnline());
-        res.status(ok ? 200 : 502).json({ online: svc.hub.isOnline(), ...svc.setup.state() });
-    });
 
-    app.post('/api/herdr/setup/start', async (_req: Request, res: Response) => {
-        if (!svc.setup) return res.status(400).json({ error: { code: 'unsupported', message: 'not available in this session' } });
-        const ok = await svc.ensureOnline();
-        res.status(ok ? 200 : 502).json({ online: svc.hub.isOnline(), ...svc.setup.state() });
-    });
 
     // A first look at the agents on a computer with nothing set up:
     // Herdr Core and a coding agent, installed and started in one go
     // (onboard). Progress and failures go out on /ws/herdr as `setup`.
     // {agents?: [kind…]}: the agents to install; by default Claude Code
     // when the computer has none.
-    app.post('/api/herdr/setup/onboard', async (req: Request, res: Response) => {
-        if (!svc.setup || !svc.agentSetup) return res.status(400).json({ error: { code: 'unsupported', message: 'not available in this session' } });
-        const raw = (req.body as { agents?: unknown } | undefined)?.agents;
-        const agents = Array.isArray(raw) ? raw.filter((k): k is string => typeof k === 'string') : undefined;
-        const ok = await svc.onboard(agents);
-        res.status(ok ? 200 : 502).json({ online: svc.hub.isOnline(), ...svc.setupState() });
-    });
 
     // One coding agent installed with its vendor's installer (agent-setup.ts),
     // or a finished/failed one taken off the list (dismiss).
-    app.post('/api/herdr/agents/install', async (req: Request, res: Response) => {
-        if (!svc.agentSetup) return res.status(400).json({ error: { code: 'unsupported', message: 'not available in this session' } });
-        const kind = String((req.body as { kind?: unknown } | undefined)?.kind ?? '');
-        if (!svc.agentSetup.recipe(kind)) return res.status(400).json({ error: { code: 'unsupported', message: `Alma can't install "${kind}" on this computer` } });
-        const ok = await svc.agentSetup.install(kind);
-        const state = svc.agentSetup.states().find(s => s.kind === kind);
-        res.status(ok ? 200 : 502).json({ ok, agent: state });
-    });
 
-    app.post('/api/herdr/agents/dismiss', (req: Request, res: Response) => {
-        if (!svc.agentSetup) return res.status(400).json({ error: { code: 'unsupported', message: 'not available in this session' } });
-        svc.agentSetup.dismiss(String((req.body as { kind?: unknown } | undefined)?.kind ?? ''));
-        res.json({ ok: true });
-    });
 
     // Archived chats (archive.ts): tabs the user archived, kept to open
     // again. The count goes out on /ws/herdr as `archived`.
@@ -5764,44 +5731,13 @@ export function registerHerdrRoutes(app: Application, options: HerdrOptions): vo
 
     // Moving the old herdr's chats into Herdr Core (migrate.ts): where it
     // stands, and starting it. The move runs on; /ws/herdr says how it goes.
-    app.get('/api/herdr/migrate', (_req: Request, res: Response) => {
-        res.json(svc.migrateMessage());
-    });
 
-    app.post('/api/herdr/migrate', (_req: Request, res: Response) => {
-        if (svc.coreStatus() === 'unsupported') return res.status(400).json({ error: { code: 'unsupported', message: 'Herdr Core is not available here' } });
-        if (!svc.hub.isOnline()) return res.status(502).json({ error: { code: 'herdr_unavailable', message: svc.hub.whyOffline() || 'herdr is not running' } });
-        svc.migrateToCore().catch(err => console.warn(`[herdr] moving into Herdr Core failed: ${err instanceof Error ? err.message : err}`));
-        res.json(svc.migrateMessage());
-    });
 
     // Herdr Core chats back into the herdr TUI, by pane: { pane_ids }.
     // Answers once they moved, with the panes that stayed and why.
-    app.post('/api/herdr/move-to-tui', async (req: Request, res: Response) => {
-        const ids = Array.isArray(req.body?.pane_ids) ? req.body.pane_ids.filter((x: unknown): x is string => typeof x === 'string' && !!x) : [];
-        if (!ids.length) return res.status(400).json({ error: { code: 'bad_request', message: 'pane_ids is required' } });
-        try {
-            const done = await svc.moveToTui(ids);
-            res.json({ moved: done.moved, skipped: done.skipped });
-        } catch (err) {
-            const code = err instanceof HerdrRpcError ? err.code : 'failed';
-            const status = code === 'not_found' ? 404 : code === 'busy' ? 409 : code === 'herdr_unavailable' ? 502 : 500;
-            res.status(status).json({ error: { code, message: err instanceof Error ? err.message : String(err) } });
-        }
-    });
 
     // Workspaces and tabs whose agents don't buzz the phone.
-    app.get('/api/herdr/mutes', (_req: Request, res: Response) => {
-        res.json(svc.mutes.list());
-    });
 
-    app.put('/api/herdr/mutes', (req: Request, res: Response) => {
-        const muted = req.body?.muted !== false;
-        const { workspace, tab } = req.body ?? {};
-        if (typeof tab === 'string' && tab) return res.json(svc.mutes.setTab(tab, muted));
-        if (typeof workspace === 'string' && workspace) return res.json(svc.mutes.set(workspace, muted));
-        res.status(400).json({ error: { code: 'bad_request', message: 'workspace or tab is required' } });
-    });
 
     // The more folders a workspace spans, handed to every agent started in
     // it (--add-dir); the snapshot's workspaces carry them as extra_dirs.
@@ -5850,35 +5786,7 @@ export function registerHerdrRoutes(app: Application, options: HerdrOptions): vo
 
     // The chats and workspaces pinned to the top of the agents list, shared by
     // every client of this computer; each change goes out on /ws/herdr.
-    app.get('/api/herdr/pins', (_req: Request, res: Response) => {
-        res.json({ tabs: svc.pins.list(), workspaces: svc.pins.listWorkspaces() });
-    });
 
-    app.put('/api/herdr/pins', (req: Request, res: Response) => {
-        const { tab, tabs, workspace, workspaces } = req.body ?? {};
-        const pinned = req.body?.pinned !== false;
-        let touched = false;
-        if (typeof tab === 'string' && tab) {
-            svc.pins.set(tab, pinned);
-            touched = true;
-        } else if (Array.isArray(tabs)) {
-            svc.pins.setAll(tabs);
-            touched = true;
-        }
-        if (typeof workspace === 'string' && workspace) {
-            svc.pins.setWorkspace(workspace, pinned);
-            touched = true;
-        } else if (Array.isArray(workspaces)) {
-            svc.pins.setAllWorkspaces(workspaces);
-            touched = true;
-        }
-        if (!touched) {
-            return res.status(400).json({ error: { code: 'bad_request', message: 'tab, tabs, workspace, or workspaces is required' } });
-        }
-        const out = { tabs: svc.pins.list(), workspaces: svc.pins.listWorkspaces() };
-        svc.hub.notify({ type: 'pins', ...out });
-        res.json(out);
-    });
 
     // User- or agent-defined thread groups on this computer, shared by every
     // client; each change goes out on /ws/herdr.
@@ -5942,47 +5850,10 @@ export function registerHerdrRoutes(app: Application, options: HerdrOptions): vo
 
     // Chats put off until later on this computer, shared across desktop, iOS,
     // and Android; each change (and expiry) goes out on /ws/herdr.
-    app.get('/api/herdr/later', (_req: Request, res: Response) => {
-        res.json({ tabs: svc.later.list() });
-    });
 
-    app.put('/api/herdr/later', (req: Request, res: Response) => {
-        const b = (req.body ?? {}) as Record<string, unknown>;
-        if ('tabs' in b) {
-            if (!b.tabs || typeof b.tabs !== 'object' || Array.isArray(b.tabs)) {
-                return res.status(400).json({ error: { code: 'bad_request', message: 'tabs must be an object' } });
-            }
-            const tabs = svc.later.setAll(b.tabs);
-            svc.hub.notify({ type: 'later', tabs });
-            return res.json({ tabs });
-        }
-        const tab = typeof b.tab === 'string' ? b.tab.trim() : '';
-        if (!tab) {
-            return res.status(400).json({ error: { code: 'bad_request', message: 'tab or tabs is required' } });
-        }
-        const until = b.until;
-        if (until !== undefined && until !== null && until !== false && (typeof until !== 'number' || !Number.isFinite(until))) {
-            return res.status(400).json({ error: { code: 'bad_request', message: 'until must be a unix ms number or null' } });
-        }
-        const tabs = svc.later.set(tab, until as number | null | false | undefined);
-        svc.hub.notify({ type: 'later', tabs });
-        res.json({ tabs });
-    });
 
     // The phone's Live Activity: its push token, while the activity lasts.
-    app.put('/api/herdr/live-activity', (req: Request, res: Response) => {
-        const token = typeof req.body?.token === 'string' ? req.body.token.toLowerCase() : '';
-        if (!/^[0-9a-f]{64,200}$/.test(token)) return res.status(400).json({ error: { code: 'bad_request', message: 'token is required' } });
-        const environment = req.body?.environment === 'development' ? 'development' : 'production';
-        svc.activity.register({ token, environment }, svc.hub.currentSnapshot());
-        svc.nameActivityTurns(svc.hub.currentSnapshot());
-        res.json({ ok: true });
-    });
 
-    app.delete('/api/herdr/live-activity', (req: Request, res: Response) => {
-        svc.activity.unregister(typeof req.query.token === 'string' ? req.query.token.toLowerCase() : undefined);
-        res.json({ ok: true });
-    });
 
     app.post('/api/herdr/rpc', async (req: Request, res: Response) => {
         const method = typeof req.body?.method === 'string' ? req.body.method : '';
@@ -6022,40 +5893,6 @@ export function registerHerdrRoutes(app: Application, options: HerdrOptions): vo
 
     // A link from a conversation on this computer, opened here for someone
     // watching from another one (their Remote Screen then shows the window).
-    app.post('/api/herdr/open-url', async (req: Request, res: Response) => {
-        const url = openableUrl(req.body?.url);
-        if (!url) return res.status(400).json({ error: { code: 'bad_request', message: 'expected {url} with an http(s) link' } });
-        // A viewer that shows Chrome tabs (/ws/chrome) gets the page in this
-        // computer's Chrome through the Chrome Relay extension when it is
-        // connected: no screen permission, only the page, on any OS.
-        if (req.body?.chrome === true) {
-            try {
-                const { chromeRelayManager } = await import('../tools/chromeRelayManager');
-                if (chromeRelayManager.isConnected()) {
-                    const { openChromeTab } = await import('../browser/chrome-live');
-                    return res.json({ ok: true, chrome: { tabId: await openChromeTab(chromeRelayManager, url) } });
-                }
-            } catch (err) {
-                console.warn('[herdr] open-url in Chrome failed, opening it the usual way:', err instanceof Error ? err.message : err);
-            }
-        }
-        try {
-            const opened = await openUrlHere(url, {
-                platform: process.platform,
-                launch: u => launchUrl(u),
-                windows: async () => {
-                    // Loaded here: the helper's module pulls in Electron, which herdr's tests do without.
-                    const { computerUseManager } = await import('../tools/computerUseManager');
-                    return computerUseManager.isAvailable() ? (await computerUseManager.screenWindows({ icons: false, thumb_width: 0 })).windows : null;
-                },
-                sleep: ms => new Promise(r => setTimeout(r, ms)),
-                now: () => Date.now(),
-            });
-            res.json({ ok: true, ...opened });
-        } catch (err) {
-            res.status(500).json({ error: { code: 'open_failed', message: err instanceof Error ? err.message : String(err) } });
-        }
-    });
 
     // Coding work from Alma's own conversations (`alma herdr`): the
     // workspaces and their chats, and a task sent to one.
@@ -6291,18 +6128,6 @@ export function registerHerdrRoutes(app: Application, options: HerdrOptions): vo
             res.status(e.code === 'herdr_unavailable' ? 502 : 200).json({ error: { code: e.code, message: e.message } });
         }
     });
-    app.post('/api/herdr/schedule-resume', (req: Request, res: Response) => {
-        const pane = typeof req.body?.pane_id === 'string' ? req.body.pane_id : '';
-        const sendAt = typeof req.body?.send_at === 'number' ? req.body.send_at : 0;
-        const reason: 'usage_limit' | 'manual' = req.body?.reason === 'manual' ? 'manual' : 'usage_limit';
-        const rawText = typeof req.body?.text === 'string' ? req.body.text.trim() : '';
-        const text = rawText || (reason === 'manual' ? '' : 'Continue');
-        if (!pane || !Number.isFinite(sendAt) || sendAt <= 0) {
-            return res.status(400).json({ error: { code: 'bad_request', message: 'expected {pane_id, send_at, text?, reason?}' } });
-        }
-        const result = svc.scheduleResume(pane, sendAt, text, { reason });
-        res.json({ result });
-    });
 
     const cancelResumeHandler = (req: Request, res: Response) => {
         const pane =
@@ -6313,8 +6138,6 @@ export function registerHerdrRoutes(app: Application, options: HerdrOptions): vo
         if (!pane) return res.status(400).json({ error: { code: 'bad_request', message: 'expected ?pane_id= or {pane_id}' } });
         res.json({ cancelled: svc.cancelScheduledResume(pane) });
     };
-    app.delete('/api/herdr/schedule-resume', cancelResumeHandler);
-    app.post('/api/herdr/cancel-resume', cancelResumeHandler);
 
     // A chat's scheduled send (sched-send.ts), as /api/threads/:id/scheduled-send.
     // An `at` already past goes out as soon as the agent is idle: Send Now.
@@ -6323,100 +6146,11 @@ export function registerHerdrRoutes(app: Application, options: HerdrOptions): vo
         (typeof req.query.pane_id === 'string' && req.query.pane_id) ||
         (typeof req.query.pane === 'string' && req.query.pane) ||
         '';
-    app.get('/api/herdr/scheduled-send', (req: Request, res: Response) => {
-        const pane = schedSendPane(req);
-        if (!pane) return res.status(400).json({ error: { code: 'bad_request', message: 'expected ?pane_id=' } });
-        res.json({ result: svc.schedSends.get(pane) });
-    });
-    app.put('/api/herdr/scheduled-send', (req: Request, res: Response) => {
-        const pane = schedSendPane(req);
-        if (!pane) return res.status(400).json({ error: { code: 'bad_request', message: 'expected {pane_id, text, at}' } });
-        const at = parseSchedSendAt(req.body?.at);
-        if (at === null) return res.status(400).json({ error: { code: 'bad_request', message: 'at must be a time (ms epoch or ISO 8601)' } });
-        const r = svc.schedSends.set(pane, req.body?.text, at);
-        if ('error' in r) return res.status(400).json({ error: { code: 'bad_request', message: r.error } });
-        res.json({ result: r.send });
-    });
-    app.delete('/api/herdr/scheduled-send', (req: Request, res: Response) => {
-        const pane = schedSendPane(req);
-        if (!pane) return res.status(400).json({ error: { code: 'bad_request', message: 'expected ?pane_id= or {pane_id}' } });
-        res.json({ cancelled: svc.schedSends.cancel(pane) });
-    });
 
-    app.post('/api/herdr/resume-now', async (req: Request, res: Response) => {
-        const pane = typeof req.body?.pane_id === 'string' ? req.body.pane_id : '';
-        if (!pane) return res.status(400).json({ error: { code: 'bad_request', message: 'expected {pane_id, text?, send?}' } });
-        const text = typeof req.body?.text === 'string' ? req.body.text.trim() : undefined;
-        const sendPrompt = req.body?.send !== false;
-        try {
-            const { hadSchedule } = await svc.resumeNow(pane, text, sendPrompt);
-            res.json({ resumed: true, had_schedule: hadSchedule });
-        } catch (err) {
-            const e = err instanceof HerdrRpcError ? err : new HerdrRpcError('herdr_unavailable', String(err));
-            res.status(e.code === 'herdr_unavailable' ? 502 : 200).json({ error: { code: e.code, message: e.message } });
-        }
-    });
 
     // Rewinding a chat to before one of the user's messages, as Claude Code's /rewind (rewind.ts).
-    app.get('/api/herdr/rewind/points', async (req: Request, res: Response) => {
-        const pane = String(req.query.pane ?? '');
-        if (!pane) return res.status(400).json({ error: { code: 'bad_request', message: 'expected ?pane=' } });
-        try {
-            await svc.prepareTranscript(pane);
-            res.json(await svc.rewindInfo(pane));
-        } catch (err) {
-            res.json({ supported: false, reason: 'failed', conversation: false, code: false, points: [], error: { code: 'failed', message: String(err) } });
-        }
-    });
-    app.get('/api/herdr/rewind/preview', async (req: Request, res: Response) => {
-        const pane = String(req.query.pane ?? '');
-        const message = String(req.query.message ?? '');
-        if (!pane || !message) return res.status(400).json({ error: { code: 'bad_request', message: 'expected ?pane=&message=' } });
-        try {
-            res.json({ changes: await svc.rewindPreview(pane, message) });
-        } catch (err) {
-            const e = err instanceof HerdrRpcError ? err : new HerdrRpcError('failed', String(err));
-            res.json({ changes: null, error: { code: e.code, message: e.message } });
-        }
-    });
-    app.post('/api/herdr/rewind', async (req: Request, res: Response) => {
-        const pane = typeof req.body?.pane_id === 'string' ? req.body.pane_id : '';
-        const message = typeof req.body?.message_id === 'string' ? req.body.message_id : '';
-        const mode = req.body?.mode === 'conversation' || req.body?.mode === 'code' ? req.body.mode : 'both';
-        if (!pane || !message) return res.status(400).json({ error: { code: 'bad_request', message: 'expected {pane_id, message_id, mode?}' } });
-        try {
-            res.json(await svc.rewind(pane, message, mode));
-        } catch (err) {
-            const e = err instanceof HerdrRpcError ? err : new HerdrRpcError('rewind_failed', err instanceof Error ? err.message : String(err));
-            console.warn(`[herdr] rewind ${pane} failed: ${e.code} ${e.message}`);
-            res.status(e.code === 'herdr_unavailable' ? 502 : 200).json({ error: { code: e.code, message: e.message } });
-        }
-    });
-    app.post('/api/herdr/branch', async (req: Request, res: Response) => {
-        const pane = typeof req.body?.pane_id === 'string' ? req.body.pane_id : '';
-        const message = typeof req.body?.message_id === 'string' ? req.body.message_id : '';
-        const mode = req.body?.mode === 'before' ? 'before' : 'after';
-        if (!pane) return res.status(400).json({ error: { code: 'bad_request', message: 'expected {pane_id, message_id?, mode?}' } });
-        try {
-            await svc.prepareTranscript(pane);
-            res.json(await svc.branch(pane, message, mode));
-        } catch (err) {
-            const e = err instanceof HerdrRpcError ? err : new HerdrRpcError('branch_failed', err instanceof Error ? err.message : String(err));
-            console.warn(`[herdr] branch ${pane} failed: ${e.code} ${e.message}`);
-            res.status(e.code === 'herdr_unavailable' ? 502 : 200).json({ error: { code: e.code, message: e.message } });
-        }
-    });
 
     // The chats whose messages hold every word of `q` (searchChats).
-    app.get('/api/herdr/search', async (req: Request, res: Response) => {
-        const q = String(req.query.q ?? '').trim();
-        if (q.length < 2) return res.json({ hits: [] });
-        try {
-            res.json({ hits: await svc.searchChats(q.slice(0, 200)) });
-        } catch (err) {
-            res.json({ hits: [], error: { code: 'search_failed', message: err instanceof Error ? err.message : String(err) } });
-        }
-    });
 
     app.get('/api/herdr/chat', async (req: Request, res: Response) => {
         const pane = String(req.query.pane ?? '');
@@ -6463,18 +6197,6 @@ export function registerHerdrRoutes(app: Application, options: HerdrOptions): vo
 
     // Every message the user sent in a pane's session, for the chat's
     // message rail: the chat page holds only what was read so far.
-    app.get('/api/herdr/chat/turns', async (req: Request, res: Response) => {
-        const pane = String(req.query.pane ?? '');
-        await svc.prepareTranscript(pane);
-        const found = svc.transcriptFor(pane);
-        if ('error' in found) return res.json({ error: { code: found.error, message: 'no chat transcript for this pane' } });
-        try {
-            const branch = found.transcript.agyBranch();
-            res.json({ session_id: branch ? `${found.sessionId}~${branch}` : found.sessionId, turns: chatTurns(found.transcript) });
-        } catch (err) {
-            res.json({ error: { code: 'read_failed', message: err instanceof Error ? err.message : String(err) } });
-        }
-    });
 
     // This computer as a Legion base: size, load, toolchains (electron/legion/sysinfo).
     app.get('/api/herdr/sysinfo', async (_req: Request, res: Response) => {
@@ -6509,13 +6231,6 @@ export function registerHerdrRoutes(app: Application, options: HerdrOptions): vo
         }
     });
 
-    app.get('/api/herdr/image/:name', (req: Request, res: Response) => {
-        const file = svc.images.file(String(req.params.name));
-        if (!file || !fs.existsSync(file)) return res.status(404).end();
-        res.setHeader('Cache-Control', 'private, max-age=31536000, immutable');
-        // The data folder may be below a dot folder (~/.local/share/alma).
-        res.sendFile(file, { dotfiles: 'allow' });
-    });
 
     // The subfolders of a folder on this computer, for choosing where a new
     // workspace opens from another device (`?path=`, empty for home).
@@ -6524,50 +6239,11 @@ export function registerHerdrRoutes(app: Application, options: HerdrOptions): vo
         const byCode: Record<string, number> = { ENOENT: 404, ENOTDIR: 404, EACCES: 403, EPERM: 403, EEXIST: 409 };
         res.status(e.status ?? byCode[e.code ?? ''] ?? 500).json({ error: e.message, code: e.code });
     };
-    app.get('/api/herdr/dirs', async (req: Request, res: Response) => {
-        try {
-            res.json(await listFolders(String(req.query.path ?? ''), { hidden: req.query.hidden === 'true' }));
-        } catch (err) {
-            dirsError(res, err);
-        }
-    });
 
     // A new folder there ({path, name}), as a file dialog's New Folder.
-    app.post('/api/herdr/dirs', async (req: Request, res: Response) => {
-        try {
-            res.json({ path: await makeFolder(String(req.body?.path ?? ''), String(req.body?.name ?? '')) });
-        } catch (err) {
-            dirsError(res, err);
-        }
-    });
 
     // An image the agent mentions by absolute path, so the chat can show
     // screenshots it saved. Only image types are served.
-    app.get('/api/herdr/file', (req: Request, res: Response) => {
-        let p = String(req.query.path ?? '');
-        if (p.startsWith('~/')) p = path.join(os.homedir(), p.slice(2));
-        if (!path.isAbsolute(p)) return res.status(400).send('absolute path required');
-        p = path.normalize(p);
-        const type = FILE_TYPES[path.extname(p).toLowerCase()];
-        if (!type) return res.status(403).send('only images are served');
-        try {
-            p = fs.realpathSync(p);
-        } catch {
-            return res.status(404).end();
-        }
-        const uploadsDir = path.join(options.dataDir, 'uploads');
-        if (!imagePathAllowed(p, os.homedir(), os.tmpdir(), [uploadsDir])) return res.status(403).send('not a place agents keep images');
-        let st: fs.Stats;
-        try {
-            st = fs.statSync(p);
-        } catch {
-            return res.status(404).end();
-        }
-        if (!st.isFile() || st.size > 50 * 1024 * 1024) return res.status(404).end();
-        res.setHeader('Content-Type', type);
-        res.setHeader('Cache-Control', 'private, max-age=60');
-        fs.createReadStream(p).pipe(res);
-    });
 
     // The agents a new tab can start on this computer (installed-agents.ts),
     // for the New Tab menus; null when it can't tell, and they list all.
@@ -6615,48 +6291,13 @@ export function registerHerdrRoutes(app: Application, options: HerdrOptions): vo
 
     // The agent's own slash commands and skills on this computer, for the
     // composer's "/" list. Names and descriptions only.
-    app.get('/api/herdr/commands', (req: Request, res: Response) => {
-        const agent = String(req.query.agent ?? '');
-        if (!['claude', 'codex', 'pi', 'omp'].includes(agent)) return res.json({ commands: [] });
-        const paneCwd = svc.cwdOf(String(req.query.pane ?? ''));
-        const askedCwd = String(req.query.cwd ?? '');
-        const cwd = paneCwd || (path.isAbsolute(askedCwd) ? askedCwd : null);
-        // An agent inside WSL keeps its commands in the distro's home.
-        const wsl = process.platform === 'win32' ? wslCommandRoots(cwd, wslFolderHere, wslHomeOf) : null;
-        const roots = wsl ?? {
-            home: os.homedir(),
-            cwd,
-            claudeConfigDir: process.env.CLAUDE_CONFIG_DIR,
-            codexHome: process.env.CODEX_HOME,
-        };
-        // kind=mentions: codex's "$" list, its skills (Discord: xsw); Claude
-        // Code's "@" one, its subagents (X: @Michael25651150).
-        if (req.query.kind === 'mentions')
-            return res.json({ commands: agent === 'codex' ? listCodexSkills(roots) : agent === 'claude' ? listClaudeAgents(roots) : [] });
-        const commands = listAgentCommands(agent, roots);
-        res.json({ commands });
-    });
 
     // The pull request each agent's folder is on (prs.ts), by pane id, for
     // the badge on its row; and merging it from there.
-    app.get('/api/herdr/prs', async (_req: Request, res: Response) => {
-        try {
-            res.json({ prs: await prs.forPanes(svc.localPaneCwds()) });
-        } catch (err) {
-            res.status(500).json({ error: { code: 'internal', message: err instanceof Error ? err.message : String(err) } });
-        }
-    });
 
     // Whether each agent's folder has landed in the remote's default branch
     // (landed.ts), by pane id: the sidebar marks a chat whose changes were
     // never committed or merged.
-    app.get('/api/herdr/landed', async (_req: Request, res: Response) => {
-        try {
-            res.json({ landed: await landed.forPanes(svc.localPaneCwds()) });
-        } catch (err) {
-            res.status(500).json({ error: { code: 'internal', message: err instanceof Error ? err.message : String(err) } });
-        }
-    });
 
     // Each workspace's own logo, found in the folder its panes are in
     // (project-icon.ts): the Agents screen's cards show it in place of the
@@ -6664,28 +6305,9 @@ export function registerHerdrRoutes(app: Application, options: HerdrOptions): vo
     // custom: [workspace_id] }, a workspace with no logo left out. An icon
     // someone chose (custom-icons.ts) wins over the one found; `custom`
     // names those, for the menu's Reset Icon.
-    app.get('/api/herdr/workspace-icons', async (_req: Request, res: Response) => {
-        try {
-            const custom = svc.customIcons.all();
-            res.json({ icons: { ...(await projectIcons.forPanes(svc.paneSpaces())), ...custom }, custom: Object.keys(custom) });
-        } catch (err) {
-            res.status(500).json({ error: { code: 'internal', message: err instanceof Error ? err.message : String(err) } });
-        }
-    });
 
     // PUT {workspace, image: data: URL | null}: the icon a workspace's card
     // shows, drawn into a small square PNG; null goes back to the one found.
-    app.put('/api/herdr/workspace-icons', async (req: Request, res: Response) => {
-        const { workspace, image } = req.body ?? {};
-        if (typeof workspace !== 'string' || !workspace) return res.status(400).json({ error: { code: 'bad_request', message: 'workspace is required' } });
-        if (image != null && typeof image !== 'string')
-            return res.status(400).json({ error: { code: 'bad_request', message: 'image must be a data: URL or null' } });
-        try {
-            res.json({ icon: await svc.customIcons.set(workspace, image ?? null) });
-        } catch (err) {
-            res.status(400).json({ error: { code: 'bad_request', message: err instanceof Error ? err.message : String(err) } });
-        }
-    });
 
     // The folders and files of another of hc's machines (`hc machine add`),
     // read there through machine.exec, for the dock of a chat whose pane runs
@@ -6705,41 +6327,9 @@ export function registerHerdrRoutes(app: Application, options: HerdrOptions): vo
         }
         return { exec, machine, p };
     };
-    app.get('/api/herdr/machine/list', async (req: Request, res: Response) => {
-        const a = machineArgs(req, res, 'dir');
-        if (!a) return;
-        try {
-            const r = await a.exec(a.machine, machineListScript(a.p), 20);
-            if (r.code === 3) return res.status(404).json({ error: { code: 'not_found', message: 'no such folder' } });
-            res.json({ entries: parseMachineList(r.stdout) });
-        } catch (err) {
-            res.status(502).json({ error: { code: 'unavailable', message: err instanceof Error ? err.message : String(err) } });
-        }
-    });
-    app.get('/api/herdr/machine/read', async (req: Request, res: Response) => {
-        const a = machineArgs(req, res, 'path');
-        if (!a) return;
-        try {
-            const r = await a.exec(a.machine, machineReadScript(a.p, MACHINE_READ_MAX), 60);
-            if (r.code === 3) return res.status(404).json({ error: { code: 'not_found', message: 'no such file' } });
-            if (r.code === 4) return res.status(413).json({ error: { code: 'too_large', message: 'the file is too large' } });
-            if (r.code !== 0) return res.status(502).json({ error: { code: 'unavailable', message: 'could not read the file' } });
-            res.type('application/octet-stream').send(r.stdout);
-        } catch (err) {
-            res.status(502).json({ error: { code: 'unavailable', message: err instanceof Error ? err.message : String(err) } });
-        }
-    });
 
     // Each chat's goal and loop, as its agent keeps them (keep-going.ts), by
     // pane id: the chip in its header and the mark on its row.
-    app.get('/api/herdr/ongoing', async (req: Request, res: Response) => {
-        try {
-            const pane = typeof req.query.pane === 'string' && req.query.pane ? req.query.pane : undefined;
-            res.json({ ongoing: await svc.ongoingDetails(pane), now: Date.now() });
-        } catch (err) {
-            res.status(500).json({ error: { code: 'internal', message: err instanceof Error ? err.message : String(err) } });
-        }
-    });
 
     // A chat's recaps (recap.ts): GET reads them; POST, sent when a chat
     // comes into view, writes one first when its agent has been quiet a
@@ -6755,82 +6345,10 @@ export function registerHerdrRoutes(app: Application, options: HerdrOptions): vo
             res.json({ error: { code: 'read_failed', message: err instanceof Error ? err.message : String(err) } });
         }
     };
-    app.get('/api/herdr/recap', recapRoute(false));
-    app.post('/api/herdr/recap', recapRoute(true));
 
     // The replies a finished turn suggests over the composer (replies.ts).
-    app.post('/api/herdr/replies', async (req: Request, res: Response) => {
-        const reply = typeof req.body?.reply === 'string' ? req.body.reply : '';
-        const ask = typeof req.body?.ask === 'string' ? req.body.ask : '';
-        if (!reply.trim()) return res.status(400).json({ error: { code: 'bad_request', message: 'expected {reply}' } });
-        res.json(await svc.replies.repliesFor(ask, reply));
-    });
 
-    app.post('/api/herdr/step-summaries', async (req: Request, res: Response) => {
-        const body = (req.body ?? {}) as Record<string, unknown>;
-        if (!Array.isArray(body.groups)) {
-            return res.status(400).json({ error: { code: 'bad_request', message: 'groups[] is required' } });
-        }
-        if (!options.resolveStepSummaries) {
-            return res.json({ summaries: {}, pending: [] });
-        }
-        const paneId = typeof body.pane_id === 'string' ? body.pane_id : '';
-        const sessionId = typeof body.session_id === 'string' ? body.session_id : '';
-        const generate = typeof body.generate === 'boolean' ? body.generate : true;
-        const groups = body.groups
-            .slice(0, 100)
-            .map((item: unknown) => {
-                if (!item || typeof item !== 'object') return null;
-                const g = item as Record<string, unknown>;
-                const rawTools = Array.isArray(g.tools) ? g.tools : [];
-                const tools = rawTools
-                    .map((ti: unknown) => {
-                        if (!ti || typeof ti !== 'object') return null;
-                        const t = ti as Record<string, unknown>;
-                        const name = typeof t.name === 'string' ? t.name : '';
-                        const summary = typeof t.summary === 'string' ? t.summary : undefined;
-                        const arg = typeof t.arg === 'string' ? t.arg : undefined;
-                        if (!name && !summary && !arg) return null;
-                        return {
-                            id: typeof t.id === 'string' ? t.id : undefined,
-                            name,
-                            summary,
-                            arg,
-                            isError: t.is_error === true,
-                        };
-                    })
-                    .filter((t): t is NonNullable<typeof t> => t !== null);
-                const segmentKey = typeof g.segment_key === 'string' ? g.segment_key.trim() : '';
-                if (!segmentKey) return null;
-                const thinking = Array.isArray(g.thinking)
-                    ? g.thinking.filter((x): x is string => typeof x === 'string' && x.trim().length > 0)
-                    : undefined;
-                return {
-                    segmentKey,
-                    firstItemId: typeof g.first_item_id === 'string' ? g.first_item_id : undefined,
-                    tools,
-                    thinking,
-                    context: typeof g.context === 'string' ? g.context : undefined,
-                };
-            })
-            .filter((g): g is NonNullable<typeof g> => g !== null);
-        try {
-            const out = await options.resolveStepSummaries(paneId, sessionId, groups, generate);
-            res.json(out);
-        } catch (err) {
-            res.status(500).json({ error: { code: 'summary_failed', message: err instanceof Error ? err.message : String(err) } });
-        }
-    });
 
-    app.post('/api/herdr/pr/merge', async (req: Request, res: Response) => {
-        const { pane, number } = (req.body ?? {}) as { pane?: unknown; number?: unknown };
-        if (typeof pane !== 'string' || typeof number !== 'number' || !Number.isInteger(number) || number <= 0) {
-            return res.status(400).json({ error: { code: 'bad_request', message: 'pane and number are required' } });
-        }
-        const cwd = svc.localCwdOf(pane);
-        if (!cwd) return res.status(404).json({ error: { code: 'not_found', message: 'no folder for this pane' } });
-        res.json(await prs.merge(cwd, number));
-    });
 
     // The pane's folder for the phone to browse, read-only. Paths are
     // relative to it and never lead out (see paneFilePath).
@@ -6843,61 +6361,8 @@ export function registerHerdrRoutes(app: Application, options: HerdrOptions): vo
         return cwd;
     };
 
-    app.get('/api/herdr/files', async (req: Request, res: Response) => {
-        const root = paneRoot(req, res);
-        if (!root) return;
-        const real = paneFilePath(root, '');
-        if (!real) return res.status(404).json({ error: 'folder not found' });
-        const showHiddenFiles = req.query.showHiddenFiles === 'true';
-        try {
-            // `dir`: that one folder's entries, read as the phone opens it.
-            // The whole tree (up to 20,000 entries in one answer) froze a
-            // phone browsing a big workspace (Discord: xsw). Its subfolders
-            // come with empty `children`; the answer echoes `dir`, which an
-            // older Alma's doesn't, so a phone knows a whole tree came back.
-            if (typeof req.query.dir === 'string') {
-                const dir = req.query.dir.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '');
-                const folder = paneFilePath(root, dir);
-                if (!folder || !fs.statSync(folder).isDirectory()) return res.status(404).json({ error: 'folder not found' });
-                const files = await buildFileTree(real, dir, { showHiddenFiles, maxDepth: 1 });
-                return res.json({ files, root, dir });
-            }
-            const files = await buildFileTreeShared(real, { showHiddenFiles });
-            res.json({ files, root });
-        } catch (err) {
-            res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
-        }
-    });
 
-    app.get('/api/herdr/files/content', async (req: Request, res: Response) => {
-        const root = paneRoot(req, res);
-        if (!root) return;
-        const file = paneFilePath(root, String(req.query.path ?? ''));
-        if (!file) return res.status(404).json({ error: 'File not found' });
-        const maxBytes = Number.parseInt(String(req.query.maxBytes ?? ''), 10);
-        try {
-            // Absolute: already resolved and checked above.
-            res.json(await getFileContent('', file, { maxBytes: Number.isFinite(maxBytes) ? maxBytes : undefined }));
-        } catch (err) {
-            if ((err as { code?: string })?.code === 'EISDIR') return res.status(400).json({ error: 'Path is a directory' });
-            res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
-        }
-    });
 
-    app.get('/api/herdr/files/binary', (req: Request, res: Response) => {
-        const root = paneRoot(req, res);
-        if (!root) return;
-        const file = paneFilePath(root, String(req.query.path ?? ''));
-        let st: fs.Stats | null = null;
-        try {
-            st = file ? fs.statSync(file) : null;
-        } catch {
-            /* gone since */
-        }
-        if (!file || !st?.isFile()) return res.status(404).json({ error: 'File not found' });
-        if (st.size > 50 * 1024 * 1024) return res.status(413).json({ error: 'Too large to preview' });
-        res.sendFile(file, { dotfiles: 'allow', headers: { 'Cache-Control': 'no-store' } });
-    });
 
     // `alma herdr put`: a file into a pane's folder (or `to`, a folder from
     // it), on the pane's own machine, keeping its name ("a (1).pdf" when it

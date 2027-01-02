@@ -540,11 +540,11 @@ export function backgroundWork(procs: Proc[], foreground: number[], graceS = 30)
 /**
  * Where what every Alma server on this computer's herdr shares lives: the
  * sleeping chats and who sweeps. Not the data folder: a sandboxed or second
- * server (ALMA_DATA_DIR) works on the same herdr panes, and a chat one put
+ * server (SUZUKA_DATA_DIR) works on the same herdr panes, and a chat one put
  * to sleep must read as asleep in the other, or it shows as a bare shell.
  */
 export function herdrSharedDir(home = os.homedir()): string {
-    return path.join(home, '.local', 'state', 'alma', 'herdr');
+    return path.join(home, '.local', 'state', 'suzuka', 'herdr');
 }
 
 export interface SweepHolder {

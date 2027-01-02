@@ -1866,7 +1866,7 @@ export class ChromeRelayManager {
         // Auto-copy from bundled path if not yet copied
         const stablePath = this.getStablePath();
         if (!existsSync(path.join(stablePath, 'manifest.json'))) {
-            this.copyExtensionToStablePath(23001);
+            this.copyExtensionToStablePath(23015);
         }
         return stablePath;
     }
@@ -1964,7 +1964,7 @@ export class ChromeRelayManager {
                 return;
             }
 
-            const extensionPath = this.copyExtensionToStablePath(23001);
+            const extensionPath = this.copyExtensionToStablePath(23015);
             const child = execFile(browserPath, [`--load-extension=${extensionPath}`], () => {
                 // The browser runs on its own; its exit is not ours to handle.
             });

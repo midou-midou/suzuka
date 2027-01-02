@@ -370,7 +370,7 @@ function render(): void {
     const html = pipStackHtml({
         items: list.map(i => ({ id: i.id, kind: i.kind, label: i.label, completing: completing.has(i.id) })),
         activeId: activeItemId,
-        apiBase: `http://localhost:${process.env.API_SERVER_PORT || 23001}`,
+        apiBase: `http://localhost:${process.env.API_SERVER_PORT || 23015}`,
         focusSentinel: FOCUS_SENTINEL,
         selectSentinel: SELECT_SENTINEL,
         closeItemSentinel: CLOSE_ITEM_SENTINEL,

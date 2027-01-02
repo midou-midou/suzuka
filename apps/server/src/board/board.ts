@@ -83,7 +83,7 @@ export interface Board {
     follow: boolean;
     /** A card moved to Done (accepted) has its chat archived: its tab closes, and it waits in Past chats. */
     archiveDone?: boolean;
-    /** The project folder whose `.alma/boards.json` keeps the board too (project.ts); absent = only Alma's own file. */
+    /** The project folder whose `.suzuka/boards.json` keeps the board too (project.ts); absent = only Alma's own file. */
     projectDir?: string;
     /** Its repo's issues come in as cards, and cards reaching Done close them (issues.ts); absent = off. */
     issues?: IssueSync;

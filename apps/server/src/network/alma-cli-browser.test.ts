@@ -31,7 +31,7 @@ async function browser(args: string[], answer: (r: Req) => Answer | undefined = 
     const clean = { ...process.env };
     for (const k of ['ALMA_THREAD_ID', 'ALMA_TURN_FILE', 'HERDR_PANE_ID', 'HC_TERMINAL_ID']) delete clean[k];
     try {
-        const r = await execFileAsync(process.execPath, [cliPath, 'browser', ...args], { env: { ...clean, ALMA_API_URL: `http://127.0.0.1:${address.port}`, ...env } });
+        const r = await execFileAsync(process.execPath, [cliPath, 'browser', ...args], { env: { ...clean, SUZUKA_API_URL: `http://127.0.0.1:${address.port}`, ...env } });
         return { code: 0, stdout: r.stdout, stderr: r.stderr, asked };
     } catch (err) {
         const e = err as { code?: number; stderr?: string; stdout?: string };

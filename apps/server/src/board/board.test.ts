@@ -199,10 +199,10 @@ describe('BoardService', () => {
             expect(s1.get(b.id).cards.find(c => c.id === deep.id)?.reasoningEffort).toBe('high');
             expect(s1.cardWithBoard(deep.id).card.reasoningEffort).toBe('high');
 
-            // Persisted in boards.json and .alma/boards.json.
+            // Persisted in boards.json and .suzuka/boards.json.
             const s2 = new BoardService({ file, herdr: () => herdr.host, changed: () => {} });
             expect(s2.card(deep.id).reasoningEffort).toBe('high');
-            const projJson = JSON.parse(fs.readFileSync(path.join(proj, '.alma', 'boards.json'), 'utf8'));
+            const projJson = JSON.parse(fs.readFileSync(path.join(proj, '.suzuka', 'boards.json'), 'utf8'));
             expect(projJson.boards[0].cards.find((c: { id: string }) => c.id === deep.id).reasoningEffort).toBe('high');
 
             // Forwarded on runCard alongside agent and --model args, and exposed via byPane.
@@ -790,7 +790,7 @@ describe('boards kept in their project', () => {
     let root: string;
     let proj: string;
     let file: string;
-    const projFile = () => path.join(proj, '.alma', 'boards.json');
+    const projFile = () => path.join(proj, '.suzuka', 'boards.json');
     const read = () => JSON.parse(fs.readFileSync(projFile(), 'utf8'));
     const service = (global = file) => new BoardService({ file: global, herdr: () => herdr.host, changed: () => {} });
     /** Something else edits the file (a pull): a new mtime, whatever the size. */
@@ -899,7 +899,7 @@ describe('boards kept in their project', () => {
         ]);
         // The last board out takes the file (and an empty .alma) with it.
         reloaded.deleteBoard('Team');
-        expect(fs.existsSync(path.join(proj, '.alma'))).toBe(false);
+        expect(fs.existsSync(path.join(proj, '.suzuka'))).toBe(false);
         expect(reloaded.get(b.id).cards).toHaveLength(2);
     });
 
@@ -970,7 +970,7 @@ describe('a board syncing its issues', () => {
     let file: string;
     let gh: ReturnType<typeof fakeGh>;
     let clock: number;
-    const projFile = () => path.join(proj, '.alma', 'boards.json');
+    const projFile = () => path.join(proj, '.suzuka', 'boards.json');
     const read = () => JSON.parse(fs.readFileSync(projFile(), 'utf8'));
     let bumps = 0;
     const edit = (f: (raw: any) => void) => {

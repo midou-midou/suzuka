@@ -3,7 +3,7 @@ import * as fs from 'fs';
 import * as os from 'os';
 import type { SprintCriterion, SprintGrade } from '../../../../packages/shared/src/lib/agentCrew';
 
-const MISSIONS_DIR = path.join(os.homedir(), '.config', 'alma', 'missions');
+const MISSIONS_DIR = path.join(os.homedir(), '.config', 'suzuka', 'missions');
 
 function ensureDir(dirPath: string): void {
     fs.mkdirSync(dirPath, { recursive: true });

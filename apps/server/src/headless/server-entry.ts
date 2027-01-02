@@ -5,8 +5,8 @@
  *
  * Environment variables:
  *   ALMA_HEADLESS       - Auto-set to '1' (do not change)
- *   ALMA_PORT           - Server listen port (default: 23001)
- *   ALMA_DATA_DIR       - Override user data directory
+ *   SUZUKA_PORT           - Server listen port (default: 23015)
+ *   SUZUKA_DATA_DIR       - Override user data directory
  *   ALMA_APP_PATH       - Override app path (for finding bundled resources)
  *   ALMA_RESOURCES_PATH - Bundled resources (skills, bun, uv, web UI); the
  *                         release package sets it, and <package>/resources is
@@ -59,15 +59,17 @@ function locateResources(): void {
         // Read-only in some runtimes; the dev fallbacks under the app path still apply.
         console.warn('[alma-server] Could not set resourcesPath:', error);
     }
-    if (!process.env.ALMA_WEB_DIR && existsSync(path.join(resources, 'web', 'index.html'))) {
-        process.env.ALMA_WEB_DIR = path.join(resources, 'web');
-    }
 }
 
 async function serve(options: CliOptions) {
+    const status = console.log.bind(console);
+    if (process.env.SUZUKA_DEV_LOGS !== '1' && process.env.NODE_ENV !== 'development') {
+        // Keep startup status, warnings and errors. Suppress verbose server diagnostics.
+        console.debug = console.trace = console.info = console.log = () => {};
+    }
     let runningServer: { stopChatBotsForExit(timeoutMs: number): Promise<void> } | null = null;
     if (options.daemon) process.env.ALMA_DAEMON = '1';
-    if (options.dataDir) process.env.ALMA_DATA_DIR = path.resolve(options.dataDir);
+    if (options.dataDir) process.env.SUZUKA_DATA_DIR = path.resolve(options.dataDir);
     locateResources();
     // Like the desktop main process, a stray async error must not take the
     // whole server down: e.g. @discordjs/ws destroys a shard while its socket
@@ -86,17 +88,14 @@ async function serve(options: CliOptions) {
         const server = new APIServer(options.port);
         runningServer = server;
         const actualPort = await server.start();
-        console.log(`[alma-server] Alma ${version} ready on http://127.0.0.1:${actualPort}`);
+        status(`[alma-server] Alma ${version} ready on http://127.0.0.1:${actualPort}`);
         if (actualPort !== options.port) {
             console.warn(
                 `[alma-server] Port ${options.port} was taken, so the server is on ${actualPort}. ` +
                 `Pass --port ${actualPort} to \`alma-server pair\`, \`status\` and \`chat\`.`
             );
         }
-        if (process.env.ALMA_WEB_DIR) {
-            console.log(`[alma-server] Web UI: http://127.0.0.1:${actualPort} (over SSH: ssh -N -L ${actualPort}:127.0.0.1:${actualPort} <this host>)`);
-        }
-        console.log('[alma-server] To chat from your phone, run `alma-server pair` in another shell.');
+        status('[alma-server] To chat from your phone, run `alma-server pair` in another shell.');
 
         // Notify TUI with the ACTUAL port (may differ from requested if port was in use)
         if (process.send) {
@@ -124,7 +123,7 @@ async function serve(options: CliOptions) {
     const shutdown = async (code = 0) => {
         if (shuttingDown) return;
         shuttingDown = true;
-        console.log(code === RELAUNCH_EXIT_CODE ? '\n[alma-server] Restarting into the new version...' : '\n[alma-server] Shutting down...');
+        status(code === RELAUNCH_EXIT_CODE ? '\n[alma-server] Restarting into the new version...' : '\n[alma-server] Shutting down...');
         // Both run side by side: the app kills this process 5 s after asking.
         // The Computer Use helper outlives a plain exit; left running, macOS
         // charges its Screen Recording to this Alma once it is gone (after an
@@ -165,7 +164,7 @@ function chat(options: CliOptions): Promise<number> {
     return new Promise(resolve => {
         const child = spawn(process.execPath, [tui, '--no-serve'], {
             stdio: 'inherit',
-            env: { ...process.env, ALMA_API_URL: `http://127.0.0.1:${options.port}` },
+            env: { ...process.env, SUZUKA_API_URL: `http://127.0.0.1:${options.port}` },
         });
         child.on('exit', code => resolve(code ?? 0));
         child.on('error', error => {

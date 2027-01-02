@@ -59,7 +59,6 @@ import express from 'express';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';
-import { webWasmHandler } from './browser/web-wasm';
 import crypto from 'crypto';
 import { autoDeviceName, macDisplayName, mobilePairingKey, setCustomDeviceName, stableDeviceId } from './network/mobile-identity';
 import imageSize from 'image-size';
@@ -71,10 +70,9 @@ import { CHAT_WINDOWS_KEY, chatContextWindow, providerForChat } from './chat/cha
 import { chatFolderTargetError, moveChatFolder, SESSION_SCAFFOLD } from './chat/chat-folder-project';
 import { app, BrowserWindow, powerMonitor } from './headless/electron-shim';
 import { registerToolCookieGoBridge, toolCookieJar } from './agents/toolCookieJar';
-import { captureComposedViaRenderer, defaultCaptureFileName, type HeadlessCaptureOptions } from './services/windowCaptureService';
 import { ORIGIN_REFUSED, checkRequest, originGuard } from './core/origin-guard';
 import { forwardToUpdateNativeHost, hasUpdateNativeHost, isLoopbackAddress, registerUpdateNativeHost } from './network/update-native-host';
-import { captureViaNativeHost, registerCaptureNativeHost } from './core/window-capture-native-host';
+import { registerCaptureNativeHost } from './core/window-capture-native-host';
 import { resolveUvPath, resolvePythonPath, hasSystemPython, ensurePython, ensureVenv, hasVenvDeps } from './core/tts-python';
 import mammoth from 'mammoth';
 import { createOpenAI } from '@ai-sdk/openai';
@@ -150,7 +148,6 @@ import {
 } from './chat/turn-compact-decide';
 import { stepCompactionAnchor } from './core/stepCompactionAnchor';
 import { goCompactPersist, useGoCompactPersist } from './core/compact-persist';
-import { buildTurnActivity, useGoTurnActivity } from './chat/turn-activity';
 import { externalizeToolImageBase64, rehydrateCachedToolImages, slimMessageImagesForRenderer } from './core/rendererMessagePayload';
 import {
     type ContextImage,
@@ -631,7 +628,6 @@ import { registerB89GoBridge } from './go-bridge/go-b89-bridge';
 import { registerB88GoBridge, registerHerdrChromeOpenGoBridge, registerTurnAttachmentsGoBridge } from './go-bridge/go-b88-bridge';
 import { registerB72GoBridge } from './go-bridge/go-b72-bridge';
 import { presentationModel, registerMediaGoBridge, type ImagePickerEntry } from './go-bridge/go-media-bridge';
-import { goDailySummary, registerMiscGoBridge } from './go-bridge/go-misc-bridge';
 import { chatSend, registerChatSendGoBridge, type GoChatSendHost } from './go-bridge/go-chat-send-bridge';
 import { registerComputerUseGoBridge } from './go-bridge/go-computer-use-bridge';
 import {
@@ -780,17 +776,7 @@ import { GoMobileRelayLink } from './go-bridge/go-mobile-relay';
 import { deliverTelegramCronResult } from './services/cronDelivery';
 import { ThreadArchiver } from './services/threadArchiver';
 import { ACPStepTracker, agentTracingService } from './services/agentTracingService';
-import { ActivityRecorderService } from './services/activityRecorderService';
-import { activityContextOn, hasActivityRecords, legacyActivityRecorderOptIn, mergeActivityRecorderSettings, shouldAutoStartActivityRecorder } from './services/activityRecorderPolicy';
-import { ActivityStore } from './services/activityStore';
-import { ActivityAnalyzer, pushActivityMemory } from './services/activityAnalyzer';
-import { goAnalyzeSession } from './services/activityGoBridge';
-import { ActivityEmbedder } from './services/activityEmbedder';
-import { generateDailySummary, generateWeeklySummary, getCachedDailySummary, getCachedWeeklySummary } from './services/activitySummary';
-import { renderCapabilityHint, renderRichDigest, getRelevantActivityContext } from './services/activityContext';
-import { RelevantHandoff, relevantForGo } from './services/relevantHandoff';
 import { probeFocusedWindow, type FrontAppContext, type TraversalResult } from './services/focusedWindowProbe';
-import { generateActivityReport } from './services/activityReport';
 import { pluginHooks } from './plugins/hooks';
 import { transformSystemPrompt, transformTurnParams, wantsTurnParams } from './plugins/turnTransforms';
 import { setIsolatedThreadLookup } from './plugins/isolation';
@@ -817,7 +803,6 @@ import { copilotService, COPILOT_REQUEST_HEADERS, createCopilotFetch } from './p
 import { claudeSubscriptionService } from './providers/claude-subscription-service';
 import { authEndpoint } from './providers/auth-endpoint';
 import { setOnClaudeCliActivity } from './providers/claude-cli-model';
-import { captureWarning } from './core/observability';
 import { beginDiagnosticOperation, classifyApiOperation, withDiagnosticOperation } from './services/responsivenessDiagnostics';
 import {
     buildInitialActiveTools,
@@ -941,7 +926,6 @@ import { getModelPricing, getModelPricingSync } from './providers/model-capabili
 import { generateApiSpec } from './core/api-spec-generator';
 import { handleHandoffQuestionRequest } from './core/handoffQuestionEndpoint';
 import { keepServerOwnedRemoteLaunch, patchRemoteLaunchJson, type RemoteLaunchSettings } from './core/remoteLaunch';
-import { buildSuggestionsSystemPrompt, resolveSuggestionLanguage, suggestionsCacheKey } from './chat/activitySuggestionsPrompt';
 import { buildCommitMessageInstructions, commitMessageLanguageFromSettingsJson, poweredByAlmaFromSettingsJson, withPoweredBy } from './core/commitMessagePrompt';
 import { handleHandoffApprovalRequest } from './core/handoffApprovalEndpoint';
 import { HANDOFF_QUESTION_PATH, HANDOFF_QUESTION_WS_PATH } from '../../../packages/shared/src/lib/handoffQuestions';
@@ -2228,7 +2212,6 @@ const applyDeferredHistory = async (prepared: PreparedTurnRequest): Promise<Prep
 const applyDeferredSystemTail = async (prepared: PreparedTurnRequest): Promise<PreparedTurnRequest> => {
     const tail = prepared.systemTailInGo!;
     let systemPrompt = prepared.systemPrompt;
-    if (tail.activity) systemPrompt = `${systemPrompt}\n\n${renderCapabilityHint()}`;
     if (tail.quickChat) systemPrompt += await hummingbirdGuidance();
     return { ...prepared, systemPrompt, systemTailInGo: undefined };
 };
@@ -3673,9 +3656,6 @@ delete process.env.ALMA_GO_RECIPES_URL;
 // Go server) keeps evaluateGoalAfterTurn here.
 const GO_GOAL_URL = (GO_BRIDGE_SECRET && process.env.ALMA_GO_GOAL_URL) || '';
 delete process.env.ALMA_GO_GOAL_URL;
-// go-bridge(activity, B87b): the analyzer's processSession runs in Go.
-const GO_ACTIVITY_URL = (GO_BRIDGE_SECRET && process.env.ALMA_GO_ACTIVITY_URL) || '';
-delete process.env.ALMA_GO_ACTIVITY_URL;
 // go-bridge(refs): the Go server owns the scratch tray (「加入参考」) — its
 // routes, stored copies and 60 s clock — when it says so (server-go/PLAN.md
 // "B21"); this process's clock then stays off.
@@ -3843,9 +3823,6 @@ if (GO_COMPACT_PERSIST_URL) useGoCompactPersist(GO_COMPACT_PERSIST_URL, GO_BRIDG
 // on the Go side keeps the window here.
 const GO_TURN_STOP_GATE_URL = (GO_BRIDGE_SECRET && process.env.ALMA_GO_TURN_STOP_GATE_URL) || '';
 delete process.env.ALMA_GO_TURN_STOP_GATE_URL;
-const GO_TURN_ACTIVITY_URL = (GO_BRIDGE_SECRET && process.env.ALMA_GO_TURN_ACTIVITY_URL) || '';
-delete process.env.ALMA_GO_TURN_ACTIVITY_URL;
-if (GO_TURN_ACTIVITY_URL) useGoTurnActivity(GO_TURN_ACTIVITY_URL, GO_BRIDGE_SECRET);
 // go-bridge(turnpromptcache): a Go-driven turn's cache markers are placed by Go (turns/promptcache.go).
 const GO_TURN_PROMPT_CACHE = !!GO_BRIDGE_SECRET && process.env.ALMA_GO_TURN_PROMPT_CACHE === '1';
 delete process.env.ALMA_GO_TURN_PROMPT_CACHE;
@@ -4737,13 +4714,6 @@ export class APIServer {
     /** G159: a lead's report turn, for Go's lead service (/__alma_go/lead-host). */
     private leadTurnForGo: ((threadId: string, text: string) => Promise<'started' | 'busy' | 'failed'>) | null = null;
     private threadArchiver: ThreadArchiver | null = null;
-    private activityRecorderService: ActivityRecorderService | null = null;
-    private activityStore: ActivityStore | null = null;
-    private activityAnalyzer: ActivityAnalyzer | null = null;
-    private activityEmbedder: ActivityEmbedder | null = null;
-    /** G243: Go's relevance search, taken by the turn it was asked for. */
-    private relevantHandoff = new RelevantHandoff();
-    private activitySuggestionsCache: { suggestions: string[]; expiresAt: number; modelKey: string } | null = null;
     private galleryCacheDir: string;
     /** Byte-only attachments the model can't take inline, saved under their real names (see attachmentFiles.ts). */
     private attachmentsDir: string;
@@ -4797,14 +4767,14 @@ export class APIServer {
     private mobileRelayOAuth = new MobileRelayOAuthFlow(ALMA_COMMUNITY_URL);
     private readonly isDaemon: boolean;
 
-    constructor(port: number = 23001) {
+    constructor(port: number = 23015) {
         this.port = port;
         const daemonEnv = (process.env.ALMA_DAEMON || '').trim().toLowerCase();
         this.isDaemon = daemonEnv === '1' || daemonEnv === 'true' || daemonEnv === 'yes';
         // Scrub daemon markers once captured so child shells / terminals / MCP
         // servers spawned by the daemon never inherit ALMA_DAEMON=1.
         delete process.env.ALMA_DAEMON;
-        delete process.env.ALMA_KEYCHAIN_SERVICE;
+        delete process.env.SUZUKA_KEYCHAIN_SERVICE;
         this.app = express();
         recordRouteTable(this.app); // ALMA_NODE_ROUTE_TABLE only (route-table.ts)
         // Settings → Token Savings → RTK: settings.advanced.rtkEnabled, default on.
@@ -6265,35 +6235,6 @@ export class APIServer {
             if (error) return res.status(400).json({ error });
             res.json({ success: true });
         });
-        this.app.post('/api/window-capture', async (req, res) => {
-            try {
-                const body = (req.body || {}) as HeadlessCaptureOptions & { output?: string };
-                const options: HeadlessCaptureOptions = {
-                    redact: typeof body.redact === 'boolean' ? body.redact : undefined,
-                    background: typeof body.background === 'string' ? body.background : undefined,
-                    padding: typeof body.padding === 'number' ? body.padding : undefined,
-                    shadow: typeof body.shadow === 'boolean' ? body.shadow : undefined,
-                };
-                const native = await captureViaNativeHost(options);
-                if (native instanceof Error) throw native;
-                let buffer: Buffer;
-                if (native) {
-                    buffer = native;
-                } else {
-                    const dataUrl = await captureComposedViaRenderer(options);
-                    const base64 = dataUrl.replace(/^data:image\/png;base64,/, '');
-                    buffer = Buffer.from(base64, 'base64');
-                }
-                const filePath =
-                    typeof body.output === 'string' && body.output.length > 0 && path.isAbsolute(body.output)
-                        ? body.output
-                        : path.join(os.tmpdir(), defaultCaptureFileName());
-                await fs.promises.writeFile(filePath, buffer);
-                res.json({ path: filePath, bytes: buffer.length });
-            } catch (error: any) {
-                res.status(500).json({ error: error.message || 'Window capture failed' });
-            }
-        });
 
         // Mobile Relay routes — phone remote-controls this desktop through a
         // self-hosted reverse-tunnel relay (see relay-server/ and
@@ -7643,7 +7584,7 @@ export class APIServer {
         // Check local TTS availability
         this.app.get('/api/tts/local-status', async (_req, res) => {
             try {
-                const ttsDir = path.join(os.homedir(), '.config', 'alma', 'tts');
+                const ttsDir = path.join(os.homedir(), '.config', 'suzuka', 'tts');
                 const hasPython = hasSystemPython();
                 const hasUv = resolveUvPath() !== null;
                 const isAppleSilicon = process.arch === 'arm64' && process.platform === 'darwin';
@@ -7757,7 +7698,7 @@ export class APIServer {
 
             try {
                 const { spawn } = await import('child_process');
-                const ttsDir = path.join(os.homedir(), '.config', 'alma', 'tts');
+                const ttsDir = path.join(os.homedir(), '.config', 'suzuka', 'tts');
                 const modelsDir = path.join(ttsDir, 'models');
 
                 // Check prerequisites
@@ -7941,7 +7882,7 @@ export class APIServer {
                 const provider = settings.tts?.provider || 'local';
 
                 if (provider === 'local') {
-                    const ttsDir = path.join(os.homedir(), '.config', 'alma', 'tts');
+                    const ttsDir = path.join(os.homedir(), '.config', 'suzuka', 'tts');
                     const python = resolvePythonPath(ttsDir);
                     const script = path.join(ttsDir, 'tts_cli.py');
                     const outputPath = path.join(os.tmpdir(), `alma-tts-test-${Date.now()}.wav`);
@@ -8218,6 +8159,7 @@ export class APIServer {
 
         // ACP commands endpoint
         this.app.get('/api/threads/:threadId/providers/:providerId/acp-commands', this.getACPCommands.bind(this));
+        this.app.get('/api/providers/:providerId/acp-commands', this.getProviderACPCommands.bind(this));
 
         // Chat completions endpoint
         this.app.post('/api/chat/completions', this.chatCompletions.bind(this));
@@ -9444,311 +9386,6 @@ Write it in the same language as the user's message (or the agent's reply if the
             });
         });
 
-        // Activity Recorder API
-        this.app.get('/api/activity-recorder/status', (_req, res) => {
-            if (!this.activityRecorderService) {
-                return res.json({ running: false, config: null });
-            }
-            res.json(this.activityRecorderService.getStatus());
-        });
-        this.app.get('/api/activity-recorder/config', (_req, res) => {
-            this.ensureActivityServices();
-            res.json(this.activityRecorderService!.getConfig());
-        });
-        this.app.put('/api/activity-recorder/config', async (req, res) => {
-            if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) {
-                return res.status(400).json({ error: 'config must be an object' });
-            }
-            try {
-                this.ensureActivityServices();
-                await this.saveActivityRecorderConfig(req.body);
-                res.json(this.activityRecorderService!.getConfig());
-            } catch (error) {
-                res.status(500).json({ error: error instanceof Error ? error.message : String(error) });
-            }
-        });
-        this.app.post('/api/activity-recorder/start', (_req, res) => {
-            this.ensureActivityServices();
-            this.activityRecorderService!.start();
-            this.activityAnalyzer!.start();
-            this.activityEmbedder!.start();
-            res.json(this.activityRecorderService!.getStatus());
-        });
-        this.app.post('/api/activity-recorder/stop', (_req, res) => {
-            this.activityRecorderService?.stop();
-            this.activityAnalyzer?.stop();
-            this.activityEmbedder?.stop();
-            res.json({ running: false });
-        });
-
-        // On-demand rich digest (for the `alma activity digest` CLI + tool use).
-        // Returns plaintext markdown including recent analyzed sessions + OCR excerpts.
-        this.app.get('/api/activity-recorder/digest', (req, res) => {
-            if (!this.activityStore) return res.status(503).json({ error: 'not initialized' });
-            const lookbackMin = parseInt(String(req.query.lookbackMin ?? '120'), 10);
-            const maxAnalyzed = parseInt(String(req.query.maxAnalyzed ?? req.query.maxCrystals ?? '8'), 10);
-            try {
-                const md = renderRichDigest(this.activityStore, {
-                    lookbackMs: Math.max(5, Math.min(1440, lookbackMin)) * 60_000,
-                    maxAnalyzed: Math.max(1, Math.min(50, maxAnalyzed)),
-                });
-                res.type('text/markdown').send(md);
-            } catch (err: unknown) {
-                res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
-            }
-        });
-
-        // Rich daily work journal. Clusters sessions into
-        // themes, cites PRs/people/versions/identifiers extracted by the
-        // analyzer, and renders a prose report via the tool model.
-        //
-        //   GET /api/activity-recorder/report/:dateKey?force=1&skeletonOnly=1
-        //   dateKey: YYYY-MM-DD (local) | "today" | "yesterday"
-        this.app.get('/api/activity-recorder/report/:dateKey', async (req, res) => {
-            if (!this.activityStore) return res.status(503).json({ error: 'not initialized' });
-            let dateKey = String(req.params.dateKey ?? 'today');
-            const today = new Date();
-            if (dateKey === 'today') {
-                dateKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-            } else if (dateKey === 'yesterday') {
-                const y = new Date(today);
-                y.setDate(today.getDate() - 1);
-                dateKey = `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, '0')}-${String(y.getDate()).padStart(2, '0')}`;
-            }
-            if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) {
-                return res.status(400).json({ error: 'dateKey must be YYYY-MM-DD, "today", or "yesterday"' });
-            }
-            try {
-                const result = await generateActivityReport(this.activityStore, {
-                    dateKey,
-                    force: req.query.force === '1' || req.query.force === 'true',
-                    skeletonOnly: req.query.skeletonOnly === '1' || req.query.skeletonOnly === 'true',
-                });
-                if (req.query.format === 'json') {
-                    res.json(result);
-                } else {
-                    res.type('text/markdown').send(result.markdown);
-                }
-            } catch (err: unknown) {
-                res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
-            }
-        });
-
-        // Permission status (macOS)
-        this.app.get('/api/activity-recorder/permissions', async (_req, res) => {
-            try {
-                if (process.platform === 'darwin') {
-                    // Lazy import so non-darwin builds don't blow up
-                    const { systemPreferences, shell } = await import('./headless/electron-shim');
-                    const screen = systemPreferences.getMediaAccessStatus('screen');
-                    const accessibility = systemPreferences.isTrustedAccessibilityClient(false);
-                    res.json({
-                        platform: 'darwin',
-                        screenRecording: screen, // 'granted' | 'denied' | 'not-determined' | 'restricted' | 'unknown'
-                        accessibility,
-                        openSettingsCapable: true,
-                        _shell: !!shell,
-                    });
-                    return;
-                }
-                res.json({
-                    platform: process.platform,
-                    screenRecording: 'granted',
-                    accessibility: true,
-                    openSettingsCapable: false,
-                });
-            } catch (err: unknown) {
-                res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
-            }
-        });
-
-        this.app.post('/api/activity-recorder/permissions/open', async (req, res) => {
-            try {
-                const which = String(req.query.which ?? 'screen');
-                if (process.platform === 'darwin') {
-                    const { shell } = await import('./headless/electron-shim');
-                    const urls: Record<string, string> = {
-                        screen: 'x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture',
-                        accessibility: 'x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility',
-                    };
-                    await shell.openExternal(urls[which] ?? urls.screen);
-                    res.json({ ok: true });
-                    return;
-                }
-                res.json({ ok: false, reason: 'not darwin' });
-            } catch (err: unknown) {
-                res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
-            }
-        });
-
-        // Session listing
-        this.app.get('/api/activity-recorder/sessions', (req, res) => {
-            if (!this.activityStore) return res.json({ sessions: [] });
-            const limit = parseInt(String(req.query.limit ?? '100'), 10);
-            const offset = parseInt(String(req.query.offset ?? '0'), 10);
-            const since = req.query.since ? parseInt(String(req.query.since), 10) : undefined;
-            const until = req.query.until ? parseInt(String(req.query.until), 10) : undefined;
-            const analysisStatus = req.query.analysisStatus as 'pending' | 'skipped' | 'analyzed' | 'failed' | 'not_worth' | undefined;
-            try {
-                const sessions = this.activityStore.listSessions({ limit, offset, since, until, analysisStatus });
-                res.json({ sessions });
-            } catch (err: unknown) {
-                res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
-            }
-        });
-
-        this.app.get('/api/activity-recorder/sessions/:id', (req, res) => {
-            if (!this.activityStore) return res.status(404).json({ error: 'not initialized' });
-            const session = this.activityStore.getSession(req.params.id);
-            if (!session) return res.status(404).json({ error: 'not found' });
-            const events = this.activityStore.listEvents(session.id, 500);
-            const snapshots = this.activityStore.listSnapshots(session.id, 500);
-            const ocr = this.activityStore.listOcrForSession(session.id, 500).map(f => ({
-                id: f.id,
-                snapshotId: f.snapshotId,
-                text: f.text,
-                charCount: f.charCount,
-                createdAt: f.createdAt,
-                hasEmbedding: f.embedding !== null,
-            }));
-            res.json({ session, events, snapshots, ocr });
-        });
-
-        this.app.delete('/api/activity-recorder/sessions/:id', (req, res) => {
-            if (!this.activityStore) return res.status(404).json({ error: 'not initialized' });
-            this.activityStore.deleteSession(req.params.id);
-            res.json({ ok: true });
-        });
-
-        // Re-analyze every failed session (alma-releases#620): back to pending
-        // with a fresh retry budget, analyzed in the background.
-        this.app.post('/api/activity-recorder/sessions/retry-failed', (_req, res) => {
-            try {
-                this.ensureActivityServices();
-                res.json({ queued: this.activityAnalyzer!.retryFailed() });
-            } catch (err: unknown) {
-                res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
-            }
-        });
-
-        this.app.post('/api/activity-recorder/sessions/:id/analyze', async (req, res) => {
-            this.ensureActivityServices();
-            try {
-                await this.activityAnalyzer!.analyzeSession(req.params.id);
-                res.json(this.activityStore!.getSession(req.params.id));
-            } catch (err: unknown) {
-                res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
-            }
-        });
-
-        // Serve snapshot image bytes
-        this.app.get('/api/activity-recorder/snapshot-file', (req, res) => {
-            const filePath = String(req.query.path ?? '');
-            if (!filePath) return res.status(400).json({ error: 'path required' });
-            try {
-                // Only serve files that belong to the recorder's output dir, not arbitrary paths
-                const cfg = this.activityRecorderService?.getConfig();
-                const allowedRoot = cfg?.outputDir;
-                if (!allowedRoot) return res.status(503).json({ error: 'recorder not configured' });
-                const resolved = realPathWithin(allowedRoot, path.resolve(filePath));
-                if (!resolved) {
-                    return res.status(403).json({ error: 'forbidden path' });
-                }
-                if (!fs.existsSync(resolved)) return res.status(404).json({ error: 'not found' });
-                res.sendFile(resolved, { dotfiles: 'allow' });
-            } catch (err: unknown) {
-                res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
-            }
-        });
-
-        // Keyword search over OCR text
-        this.app.get('/api/activity-recorder/search/keyword', (req, res) => {
-            if (!this.activityStore) return res.json({ results: [] });
-            const q = String(req.query.q ?? '').trim();
-            const limit = parseInt(String(req.query.limit ?? '50'), 10);
-            if (!q) return res.json({ results: [] });
-            const frames = this.activityStore.searchOcrText(q, limit);
-            res.json({
-                results: frames.map(f => ({
-                    id: f.id,
-                    sessionId: f.sessionId,
-                    snapshotId: f.snapshotId,
-                    text: f.text,
-                    createdAt: f.createdAt,
-                })),
-            });
-        });
-
-        // Semantic search
-        this.app.get('/api/activity-recorder/search/semantic', async (req, res) => {
-            this.ensureActivityServices();
-            const q = String(req.query.q ?? '').trim();
-            const limit = parseInt(String(req.query.limit ?? '20'), 10);
-            if (!q) return res.json({ results: [] });
-            try {
-                // G24: the Go server's recorder leaves the frames it OCRs while
-                // this process is down to be embedded here, on demand.
-                if (process.env.ALMA_GO_ACTIVITY_RECORDER === '1') await this.activityEmbedder!.drain();
-                const results = await this.activityEmbedder!.search(q, limit);
-                res.json({
-                    results: results.map(r => ({
-                        id: r.frame.id,
-                        sessionId: r.frame.sessionId,
-                        snapshotId: r.frame.snapshotId,
-                        text: r.frame.text,
-                        score: r.score,
-                        createdAt: r.frame.createdAt,
-                    })),
-                });
-            } catch (err: unknown) {
-                res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
-            }
-        });
-
-        // Summaries
-        this.app.get('/api/activity-recorder/summary/daily/:dateKey', (req, res) => {
-            if (!this.activityStore) return res.status(503).json({ error: 'not initialized' });
-            const cached = getCachedDailySummary(this.activityStore, req.params.dateKey);
-            res.json(cached);
-        });
-        this.app.post('/api/activity-recorder/summary/daily/:dateKey', async (req, res) => {
-            this.ensureActivityServices();
-            const withNarrative = req.query.narrative === 'true';
-            try {
-                const summary = await generateDailySummary(this.activityStore!, req.params.dateKey, { withNarrative });
-                res.json(summary);
-            } catch (err: unknown) {
-                res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
-            }
-        });
-        this.app.get('/api/activity-recorder/summary/weekly/:weekKey', (req, res) => {
-            if (!this.activityStore) return res.status(503).json({ error: 'not initialized' });
-            const cached = getCachedWeeklySummary(this.activityStore, req.params.weekKey);
-            res.json(cached);
-        });
-        this.app.post('/api/activity-recorder/summary/weekly/:endDateKey', async (req, res) => {
-            this.ensureActivityServices();
-            const withNarrative = req.query.narrative === 'true';
-            try {
-                const summary = await generateWeeklySummary(this.activityStore!, req.params.endDateKey, { withNarrative });
-                res.json(summary);
-            } catch (err: unknown) {
-                res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
-            }
-        });
-
-        // Suggestions for the new-chat hero — short actionable prompts derived from recent activity
-        this.app.get('/api/activity-recorder/suggestions', async (req, res) => {
-            try {
-                const force = req.query.force === '1' || req.query.force === 'true';
-                const lang = typeof req.query.lang === 'string' ? req.query.lang : undefined;
-                const suggestions = await this.getActivitySuggestions({ force, lang });
-                res.json({ suggestions });
-            } catch (err: unknown) {
-                res.status(500).json({ error: err instanceof Error ? err.message : String(err) });
-            }
-        });
-
         // How Alma feels right now (fatigue + base emotion), for her face in the apps.
         this.app.get('/api/alma/vitals', (_req, res) => {
             res.json(getVitals());
@@ -9819,31 +9456,6 @@ Write it in the same language as the user's message (or the agent's reply if the
             console.log(`[404] Unmatched route: ${req.method} ${req.originalUrl}`);
             res.status(404).json({ error: 'Route not found', path: req.originalUrl });
         });
-
-        // The headless server's web UI: the native app compiled for browsers
-        // (desktop-native/main_js.go). Only /api and /ws are the server's
-        // own; everything else is the page and its files.
-        const webDir = process.env.ALMA_HEADLESS === '1' ? process.env.ALMA_WEB_DIR : undefined;
-        if (webDir && fs.existsSync(path.join(webDir, 'index.html'))) {
-            // The app's WebAssembly (desktop-native, almapack -web-only) is
-            // named by its content and comes gzipped beside it: a third of
-            // the bytes, kept for good.
-            // Sent from root, like express.static: a web dir under a dot
-            // folder (~/.something/web) is not refused as a dotfile, and a
-            // failure falls through to the plain file without these headers.
-            this.app.get(/^\/[\w.-]+\.wasm$/, webWasmHandler(webDir));
-            this.app.use(
-                express.static(webDir, {
-                    index: 'index.html',
-                    maxAge: '7d',
-                    // Hashed assets can be cached; the shell must pick up an upgrade.
-                    setHeaders: (res, filePath) => {
-                        if (filePath.endsWith('.html')) res.setHeader('Cache-Control', 'no-cache');
-                    },
-                })
-            );
-            console.log(`[Routes] Web UI served from ${webDir}`);
-        }
 
         console.log('[Routes] All routes registered');
     }
@@ -11049,13 +10661,28 @@ Write it in the same language as the user's message (or the agent's reply if the
                 return res.json({ commands: Array.isArray(goRes?.value) ? goRes.value : [], threadId, providerId });
             }
 
+            // Check cached / live provider commands before spawning a cold thread session
+            let commands = acpSessionManager.getAvailableCommands(threadId, providerId);
+            const acpConfigForCache = commandsConfig();
+            if (commands.length === 0) {
+                commands = acpSessionManager.getCachedProviderCommands(providerId, acpConfigForCache.command);
+            }
+            if (commands.length > 0) {
+                acpSessionManager.recordProviderCommands(providerId, acpConfigForCache.command, commands);
+                return res.json({
+                    commands,
+                    threadId,
+                    providerId,
+                });
+            }
+
             // Check if session exists, if not create and initialize it
             const needsInit = !acpSessionManager.hasSession(threadId, providerId);
 
             if (needsInit) {
                 console.log(`[ACP] Creating session for commands request: thread=${threadId}, provider=${providerId}`);
 
-                const acpConfig = commandsConfig();
+                const acpConfig = acpConfigForCache;
 
                 await acpSessionManager.getOrCreateSession(threadId, providerId, acpConfig);
 
@@ -11077,6 +10704,7 @@ Write it in the same language as the user's message (or the agent's reply if the
                         if (acpSession) {
                             acpSession.availableCommands = sessionAny.availableCommands;
                         }
+                        acpSessionManager.recordProviderCommands(providerId, acpConfig.command, sessionAny.availableCommands);
                     }
                 } catch (initError) {
                     console.error('[ACP] Error initializing session for commands:', initError);
@@ -11089,7 +10717,7 @@ Write it in the same language as the user's message (or the agent's reply if the
 
             // Get or wait for available commands
             // Commands are sent asynchronously via session/update notification AFTER a message is sent
-            let commands = acpSessionManager.getAvailableCommands(threadId, providerId);
+            commands = acpSessionManager.getAvailableCommands(threadId, providerId);
 
             // Only trigger command discovery for newly initialized sessions
             // Don't send trigger messages for existing sessions to avoid polluting session history
@@ -11157,6 +10785,61 @@ Write it in the same language as the user's message (or the agent's reply if the
         } catch (error) {
             console.error('Error getting ACP commands:', error);
             res.status(500).json({ error: `Failed to get ACP commands: ${error instanceof Error ? error.message : String(error)}` });
+        }
+    }
+
+    /**
+     * GET /api/providers/:providerId/acp-commands?workspacePath=...
+     * Returns slash commands for an ACP provider without binding to an existing thread
+     * (used by new chat drafts on Desktop and Android).
+     */
+    private async getProviderACPCommands(req: express.Request, res: express.Response) {
+        try {
+            const { providerId } = req.params;
+            const workspacePath = typeof req.query.workspacePath === 'string' && req.query.workspacePath ? req.query.workspacePath : null;
+
+            const provider = databaseService.getProviderByIdFromDatabaseOnly(providerId);
+            if (!provider) {
+                return res.status(404).json({ error: 'Provider not found' });
+            }
+            if (provider.type !== 'acp') {
+                return res.status(400).json({ error: 'Provider is not an ACP provider' });
+            }
+            if (!provider.acpCommand) {
+                return res.status(400).json({ error: 'ACP command is not configured' });
+            }
+            if (provider.acpCommand === 'gemini' || provider.acpCommand === 'agy-acp') {
+                return res.json({ commands: [], providerId });
+            }
+
+            const acpCommand = provider.acpCommand;
+            const mcpServers = provider.acpMcpServerIds?.length
+                ? provider.acpMcpServerIds.map(id => databaseService.getMCPServerById(id)).filter((s): s is NonNullable<typeof s> => s != null)
+                : [];
+            const shouldSkipAuth = acpCommand === 'claude-code-acp' || isAgyCommand(acpCommand);
+            const resolvedSpawn = resolveAcpSpawn(acpCommand, provider.acpArgs || []);
+            const cfg: ACPSessionConfig = {
+                command: resolvedSpawn.command,
+                args: resolvedSpawn.args,
+                cwd: workspacePath || process.cwd(),
+                mcpServers,
+                authMethodId: shouldSkipAuth ? undefined : acpAuthMethodFor(acpCommand, provider.acpAuthMethodId),
+                apiProviderEnv: withAcpUserEnv(acpAgentKeyEnv(acpCommand, provider.apiKey), provider.acpEnv),
+            };
+
+            const goAcp = acpSessionManager.goSessions();
+            if (goAcp) {
+                const mcp = convertMcpServersToACPFormat(cfg.mcpServers, { local: !remoteHostService.resolveHostIdForPath(cfg.cwd) });
+                const goRes = await goAcp({ op: 'provider-commands', providerId, config: { ...cfg, mcpServers: mcp } });
+                if (goRes && typeof goRes.error === 'string') throw new Error(goRes.error);
+                return res.json({ commands: Array.isArray(goRes?.value) ? goRes.value : [], providerId });
+            }
+
+            const commands = await acpSessionManager.probeProviderCommands(providerId, cfg);
+            res.json({ commands, providerId });
+        } catch (error) {
+            console.error('Error getting provider ACP commands:', error);
+            res.status(500).json({ error: `Failed to get provider ACP commands: ${error instanceof Error ? error.message : String(error)}` });
         }
     }
 
@@ -13964,7 +13647,7 @@ Write it in the same language as the user's message (or the agent's reply if the
                 //   - OpenAI/OpenAI-compatible providers declare ALL http(s) URLs as
                 //     `supportedUrls`, so the AI SDK sends the unreachable localhost URL
                 //     straight through and the provider (or proxy) rejects it
-                //     (e.g. "port 23001 is not allowed").
+                //     (e.g. "port 23015 is not allowed").
                 //   - When the SDK *does* try to download, on Windows `localhost` often
                 //     resolves to IPv6 `::1` while the server only listens on
                 //     `127.0.0.1`, so the fetch is refused.
@@ -14255,7 +13938,7 @@ Write it in the same language as the user's message (or the agent's reply if the
 
     /** The base URL the sandbox uses to reach this API server (loopback). */
     private getApiBaseUrl(): string {
-        return process.env.ALMA_API_URL || `http://localhost:${this.port}`;
+        return process.env.SUZUKA_API_URL || `http://localhost:${this.port}`;
     }
 
     /**
@@ -18389,17 +18072,6 @@ Write it in the same language as the user's message (or the agent's reply if the
             });
         }
 
-        // The recorder follows settings.activityRecorder, its one stored config.
-        const recorderSection = mergedSettings.activityRecorder;
-        if (
-            this.activityRecorderService &&
-            recorderSection &&
-            typeof recorderSection === 'object' &&
-            JSON.stringify(existingData.activityRecorder) !== JSON.stringify(recorderSection)
-        ) {
-            this.activityRecorderService.updateConfig(recorderSection as Record<string, unknown>);
-        }
-
         // Auto-archive: a new or shorter window applies now, not at the next hour.
         if (this.threadAutoArchiver && autoArchiveDays(mergedSettings) !== autoArchiveDays(existingData)) {
             this.threadAutoArchiver.kick();
@@ -19617,62 +19289,6 @@ Write it in the same language as the user's message (or the agent's reply if the
         });
         // go-bridge(chat-send) B93: Go serves /api/chat/:chatId/send-*; the bots' sends stay here.
         registerChatSendGoBridge(this.app, authorized, this.chatSendHost());
-        // go-bridge(activity) B34: activity-recorder reads in Go (go-misc-bridge.ts).
-        registerMiscGoBridge(this.app, authorized, {
-            ensure: () => this.ensureActivityServices(),
-            hasStore: () => this.activityStore !== null,
-            recorderStatus: () => (this.activityRecorderService ? { ...this.activityRecorderService.getStatus() } : null),
-            prime: (build, follow) => {
-                const unbuilt = !this.activityRecorderService;
-                this.ensureActivityServices(build);
-                if (unbuilt) for (const section of follow) this.activityRecorderService!.updateConfig(section as Record<string, unknown>);
-            },
-            updateConfig: config => this.saveActivityRecorderConfig(config),
-            start: () => {
-                this.activityRecorderService!.start();
-                this.activityAnalyzer!.start();
-                this.activityEmbedder!.start();
-            },
-            stop: () => {
-                this.activityRecorderService?.stop();
-                this.activityAnalyzer?.stop();
-                this.activityEmbedder?.stop();
-            },
-            permissions: async () => {
-                const { systemPreferences } = await import('./headless/electron-shim');
-                return {
-                    screen: systemPreferences.getMediaAccessStatus('screen'),
-                    accessibility: systemPreferences.isTrustedAccessibilityClient(false),
-                };
-            },
-            pushMemory: async push => {
-                const parsed = parseModelString(push.model);
-                if (!parsed) return;
-                const ai = await getAIModelByProviderId(parsed.providerId, parsed.modelId);
-                if (!ai) return;
-                await pushActivityMemory({ id: push.sessionId, project: push.project }, push.candidates, ai);
-            },
-            embedPass: () => this.activityEmbedder!.runOnce(),
-            embedDrain: () => this.activityEmbedder!.drain(),
-            analyzeAttempt: id => this.activityAnalyzer!.attemptById(id),
-            // G212: the turn's relevance search, as prepareTurnRequest runs it
-            // (null: no store, no model loaded, nothing found, slow or failed).
-            relevant: async (userInput, goAnswer) => {
-                // G264: Go searched with its own model; that is the turn's answer.
-                if (goAnswer !== undefined) return this.relevantHandoff.put(userInput, Promise.resolve(goAnswer));
-                if (!this.activityStore || !this.activityEmbedder) return null;
-                const store = this.activityStore;
-                const embedder = this.activityEmbedder;
-                return relevantForGo(this.relevantHandoff, userInput, embedder.isModelLoaded(), async () => {
-                    try {
-                        return (await withTimeout(getRelevantActivityContext(store, embedder, userInput), 350)) || null;
-                    } catch (err) {
-                        console.error('[ActivityContext] relevance for Go failed:', err);
-                        return null;
-                    }
-                });
-            },
-        });
         this.app.post('/__alma_go/plugin-models', async (req, res) => {
             if (!authorized(req)) return res.status(403).end();
             try {
@@ -26995,7 +26611,7 @@ ${memoryList}`;
                         // Generate a human-readable random name for the worktree
                         const worktreeName = this.generateWorktreeName();
 
-                        // Create worktree in organized directory: ~/.alma/worktrees/<workspace_name>/<worktree_name>/
+                        // Create worktree in organized directory: ~/.suzuka/worktrees/<workspace_name>/<worktree_name>/
                         const sanitizedWorkspaceName = workspace.name
                             .toLowerCase()
                             .replace(/[^a-z0-9]+/g, '-')
@@ -27407,14 +27023,6 @@ ${memoryList}`;
         const isolatedRun = threadForAnalysis?.metadata?.isolated === true;
         const threadSkillIds = threadForAnalysis?.skillIds;
         const skillSettingsResult = databaseService.getSettings();
-        let activityAllowed = false;
-        if (!isolatedRun) {
-            try {
-                activityAllowed = activityContextOn(skillSettingsResult ? JSON.parse(skillSettingsResult.settingsData) : undefined);
-            } catch {
-                // Settings that don't parse: no recorder.
-            }
-        }
         let defaultSkillSelection = 'auto';
         let hideOtherSkills = false;
         let pickHeadStartMs = ANALYSIS_HEAD_START_MS;
@@ -27921,7 +27529,6 @@ ${memoryList}`;
                     source: opts?.source ?? null,
                     ephemeralContext: opts?.ephemeralContext ?? null,
                     quickChat: opts?.fromQuickChat === true,
-                    activityRecorder: activityAllowed,
                     providerId,
                     // G7 step 4.2: Go builds the stream settings (goTurnStreamSettings) from the model.
                     modelId,
@@ -28662,11 +28269,7 @@ ${memoryList}`;
             return historyWire ? turnHistoryForGo(req, historyWire.wire, historyImages()) : undefined;
         };
         if (attempt.goDriven === true && GO_TURN_HISTORY_IN_RUNNER && GO_TURN_PROVIDER_OPTIONS_IN_RUNNER && GO_TURN_CONTEXTS && GO_TURN_PROMPT_CACHE) {
-            // G243: with the recorder on, the history is Go's too: Go builds the
-            // recorder's part (G212) and the part below reads the last user
-            // message converted on its own. ALMA_NODE_TURN_ACTIVITY_PART=1 (Go's
-            // part left to Node) keeps the conversion here.
-            if (!(activityAllowed && process.env.ALMA_NODE_TURN_ACTIVITY_PART === '1')) historyInGo = historyForGo();
+            historyInGo = historyForGo();
         }
         // Request build R7a: a turn whose history is Go's (files too since G333; a Read
         // tool to replay only with G215 on) leaves its pre-send compaction to Go's runner too
@@ -28986,78 +28589,6 @@ ${memoryList}`;
             modelMessages = sanitizeStatelessResponseMessages(modelMessages);
         }
 
-        // Apply prompt caching markers for supported providers
-        // This enables ephemeral caching on the first 2 system messages and the last 2 non-system messages
-        // Reference: opencode's applyCaching function in transform.ts
-        // Activity Recorder context injection.
-        //
-        // Two paths, mutually exclusive per turn:
-        //  - Greetings / very short social messages → fall back to a
-        //    "recent activity" digest + personalization hint, so Alma
-        //    can greet back with reference to what the user was just
-        //    doing instead of a generic "how can I help?".
-        //  - Substantive messages → embedding-based relevance retrieval
-        //    against past OCR frames; only injected when something
-        //    passes the similarity threshold.
-        //
-        // Output is appended to dynamicContext (which gets prefixed to
-        // the last user message), keeping the system prompt cache intact.
-        let activityCapabilityHint: string | null = null;
-        // G243: a turn whose history is Go's has no converted messages here;
-        // the part reads its last user message converted alone, as Go's does.
-        let activityMessages: ModelMessage[] = modelMessages;
-        if (activityAllowed && historyInGo && activityMessages.length === 0) {
-            const lastUser = [...turnHistoryRequest.messages].reverse().find(m => m.role === 'user' && m.parts);
-            if (lastUser) {
-                try {
-                    activityMessages = await buildTurnHistory({ ...turnHistoryRequest, messages: [lastUser] }, async () =>
-                        convertToModelMessages(normalizeMessagesForConversion([lastUser]))
-                    );
-                } catch (err) {
-                    console.error('[ActivityContext] last user message not converted:', err);
-                }
-            }
-        }
-        if (activityAllowed && activityMessages.length > 0) {
-            try {
-                // The store reads the database alone; a turn makes its own when
-                // the recorder is Go's and this process never built one.
-                const activityStore = this.activityStore ?? new ActivityStore(databaseService.getSqlite()!);
-                // go-bridge(turnactivity): the typed input, the greeting
-                // test and a greeting's digest + hint (electron/turn-activity.ts).
-                const activity = await buildTurnActivity(activityMessages, activityStore);
-                activityCapabilityHint = activity.capabilityHint;
-                const userInput = activity.userInput;
-                let goRelevant: Promise<string | null> | undefined;
-
-                if (activity.greeting) {
-                    if (activity.digest) {
-                        dynamicContext += `\n\n${activity.digest}\n\n${activity.hint}`;
-                        console.log(`[ActivityContext] Greeting detected — injected recent digest (${activity.digest.length} chars)`);
-                    }
-                } else if (userInput.length >= 4 && (goRelevant = this.relevantHandoff.take(userInput))) {
-                    // G243: Go asked for this turn's search; its answer is the turn's.
-                    const relevant = await goRelevant;
-                    if (relevant) {
-                        dynamicContext += `\n\n${relevant}`;
-                        console.log(`[ActivityContext] Injected relevant past activity (${relevant.length} chars, Go's search)`);
-                    }
-                } else if (this.activityEmbedder && this.activityEmbedder.isModelLoaded() && userInput.length >= 4) {
-                    // Substantive message path: semantic relevance retrieval.
-                    // Keep this off the critical path when the local model is
-                    // cold or search is slow; on-demand `alma activity …`
-                    // remains available for explicit activity questions.
-                    const relevant = await withTimeout(getRelevantActivityContext(activityStore, this.activityEmbedder, userInput), 350);
-                    if (relevant) {
-                        dynamicContext += `\n\n${relevant}`;
-                        console.log(`[ActivityContext] Injected relevant past activity (${relevant.length} chars)`);
-                    }
-                }
-            } catch (err) {
-                console.error('[ActivityContext] injection failed:', err);
-            }
-        }
-
         // Retrieved memories and the dynamic context (date, emotion, fatigue,
         // file memory, activity) go in front of the user message they were
         // computed for, and every earlier user message gets back the context
@@ -29108,11 +28639,6 @@ ${memoryList}`;
         const systemTailInGo =
             promptCacheInGo && GO_TURN_SYSTEM_PROMPT_IN_RUNNER && !/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/.test(systemPrompt);
         const systemTail: TurnSystemTail = { activity: false, quickChat: opts?.fromQuickChat === true };
-
-        if (activityAllowed) {
-            systemTail.activity = true;
-            if (!systemTailInGo) systemPrompt = `${systemPrompt}\n\n${activityCapabilityHint ?? renderCapabilityHint()}`;
-        }
 
         // Hummingbird context guidance — teach the model to read
         // the XML tags we prepend to QuickChat user messages. Added
@@ -30422,7 +29948,7 @@ ${memoryList}`;
         const { selectedTools, initialActiveTools, isAcpProvider, provider, effectiveToolKeys } = prepared;
         const _catalogSize = selectedTools ? Object.keys(selectedTools).length : 0;
         if (!initialActiveTools && _catalogSize > 40 && !isAcpProvider) {
-            captureWarning(
+            if (process.env.NODE_ENV === 'development') console.warn(
                 `[Tools] INVARIANT VIOLATION (PM-011): activeTools unset while catalog has ${_catalogSize} tools — the AI SDK would ship ALL of them on the wire. Falling back to a minimal active set.`,
                 { provider: provider?.type, effectiveToolKeys: effectiveToolKeys.length, catalogSize: _catalogSize }
             );
@@ -34903,7 +34429,7 @@ ${memoryList}`;
             try {
                 const row = databaseService.getSettings();
                 const folders = row ? JSON.parse(row.settingsData)?.skillFolders : undefined;
-                return (['claudeCode', 'codex', 'agents', 'claudePlugins'] as const).filter(folder => folders?.[folder] === false);
+                return (['claudeCode', 'codex', 'agents', 'gemini', 'claudePlugins'] as const).filter(folder => folders?.[folder] === false);
             } catch {
                 return [];
             }
@@ -35386,17 +34912,6 @@ ${memoryList}`;
                             }
                         },
                     ],
-                    // Start activity recorder if configured
-                    [
-                        'activityRecorder',
-                        () => {
-                            try {
-                                this.initializeActivityRecorder();
-                            } catch (e) {
-                                console.error('[ActivityRecorder] Init failed:', e);
-                            }
-                        },
-                    ],
                 ]);
             });
 
@@ -35655,13 +35170,6 @@ ${memoryList}`;
             void goBridgePost(GO_HEARTBEAT_URL, '/__alma_go/heartbeat-node', { op: 'stop' }).catch(() => {});
         }
         if (GO_CRON_URL) void goBridgePost(GO_CRON_URL, '/__alma_go/cron-node', { op: 'stop' }).catch(() => {});
-        this.activityRecorderService?.stop();
-        this.activityRecorderService = null;
-        this.activityAnalyzer?.stop();
-        this.activityAnalyzer = null;
-        this.activityEmbedder?.stop();
-        this.activityEmbedder = null;
-        this.activityStore = null;
 
         // Stop MCP servers
         await mcpClientManager.stopAll();
@@ -36175,7 +35683,7 @@ ${memoryList}`;
             getTaskFn = getTask;
             isTaskStatusActiveFn = isTaskStatusActive;
 
-            // Refresh from ~/.config/alma/tasks/tasks.json so tasks created or
+            // Refresh from ~/.config/suzuka/tasks/tasks.json so tasks created or
             // settled by Go in a Node-less turn are visible and up to date here.
             const originalTask = syncTaskFromDisk(taskId);
             if (!originalTask) {
@@ -37252,7 +36760,7 @@ ${memoryList}`;
         }
     }
 
-    // MCP Server endpoints - based on config file ~/.config/alma/mcp.json
+    // MCP Server endpoints - based on config file ~/.config/suzuka/mcp.json
     private async getMCPServers(_req: express.Request, res: express.Response) {
         try {
             const config = mcpClientManager.getConfig();
@@ -41805,8 +41313,8 @@ ${result.logs}
         const pairingLink = !paired
             ? null
             : e2eEncryption
-              ? `alma://connect?u=${encodeURIComponent(serverUrl)}&k=${encodeURIComponent(connectCode)}&e2e=1`
-              : `alma://connect?u=${encodeURIComponent(`${serverUrl}/c/${connectCode}`)}`;
+              ? `suzuka://connect?u=${encodeURIComponent(serverUrl)}&k=${encodeURIComponent(connectCode)}&e2e=1`
+              : `suzuka://connect?u=${encodeURIComponent(`${serverUrl}/c/${connectCode}`)}`;
         // Best-effort display info from the relay token payload (unverified
         // decode — the relay does the real verification).
         let accountEmail: string | null = null;
@@ -42154,211 +41662,6 @@ ${result.logs}
             this.threadArchiver.start();
         } catch (err) {
             console.error('[ThreadArchiver] Init error:', err);
-        }
-    }
-
-    // ── Activity Recorder Service ─────────────────────────────
-
-    /** Public accessor for callers in the Electron main process (e.g. tray menu). */
-    public getActivityRecorderService(): ActivityRecorderService | null {
-        return this.activityRecorderService;
-    }
-
-    public getActivityStore(): ActivityStore | null {
-        return this.activityStore;
-    }
-
-    /** Public wrapper so main.ts can prime the stack before calling start(). */
-    public ensureActivityRecorderStack(): void {
-        this.ensureActivityServices();
-    }
-
-    /**
-     * Generate short actionable suggestions for the new-chat hero based on
-     * recently analyzed activity sessions, in the UI language (`lang`, else
-     * general.language). Cached for 10 minutes per tool model and language.
-     */
-    private async getActivitySuggestions(opts: { force?: boolean; lang?: string } = {}): Promise<string[]> {
-        try {
-            this.ensureActivityServices();
-        } catch {
-            return [];
-        }
-        const store = this.activityStore;
-        if (!store) return [];
-
-        const toolModel = await getEffectiveToolModel();
-        if (!toolModel.model) return [];
-        const parsed = parseModelString(toolModel.model);
-        if (!parsed) return [];
-
-        let languageName = '';
-        try {
-            languageName = resolveSuggestionLanguage(opts.lang, databaseService.getSettings()?.settingsData);
-        } catch {
-            languageName = resolveSuggestionLanguage(opts.lang, undefined);
-        }
-        const cacheKey = suggestionsCacheKey(toolModel.model, languageName);
-        const ttlMs = 10 * 60 * 1000;
-        const now = Date.now();
-        if (
-            !opts.force &&
-            this.activitySuggestionsCache &&
-            this.activitySuggestionsCache.modelKey === cacheKey &&
-            this.activitySuggestionsCache.expiresAt > now
-        ) {
-            return this.activitySuggestionsCache.suggestions;
-        }
-
-        // Pull recent analyzed sessions (last 3 days, up to 12)
-        const since = now - 3 * 24 * 60 * 60 * 1000;
-        const sessions = store.listSessions({ since, limit: 30, analysisStatus: 'analyzed' }).slice(0, 12);
-        if (sessions.length === 0) return [];
-
-        const lines = sessions
-            .map(s => {
-                const title = (s.analysisTitle || '').trim();
-                const desc = (s.analysisDescription || '').trim();
-                const project = s.project ? `[${s.project}]` : '';
-                const topics = s.topics?.length ? ` (${s.topics.slice(0, 4).join(', ')})` : '';
-                const highlights = s.highlights?.length ? ` — ${s.highlights.slice(0, 2).join('; ')}` : '';
-                if (!title && !desc) return null;
-                return `- ${project} ${title}${topics}${highlights}${desc ? `\n  ${desc.slice(0, 240)}` : ''}`.trim();
-            })
-            .filter((x): x is string => !!x)
-            .slice(0, 10);
-
-        if (lines.length === 0) return [];
-
-        const ai = await getAIModelByProviderId(parsed.providerId, parsed.modelId);
-        if (!ai) return [];
-
-        const systemPrompt = buildSuggestionsSystemPrompt(languageName);
-
-        const userPrompt = `Recent activity (most recent first):
-
-${lines.join('\n')}
-
-Return a JSON array of 4-5 suggestion strings.`;
-
-        let suggestions: string[] = [];
-        try {
-            const result = await generateText({
-                model: ai,
-                instructions: systemPrompt,
-                prompt: userPrompt,
-                maxRetries: 1,
-            });
-            const text = (result.text || '').trim();
-            // Strip optional code fence
-            const cleaned = text
-                .replace(/^```(?:json)?\s*/i, '')
-                .replace(/```\s*$/i, '')
-                .trim();
-            const parsedJson = JSON.parse(cleaned);
-            if (Array.isArray(parsedJson)) {
-                suggestions = parsedJson
-                    .filter((s): s is string => typeof s === 'string')
-                    .map(s => s.trim())
-                    .filter(s => s.length > 0 && s.length <= 120)
-                    .slice(0, 5);
-            }
-        } catch (err) {
-            console.warn('[activity-suggestions] generation failed:', err instanceof Error ? err.message : String(err));
-            return [];
-        }
-
-        this.activitySuggestionsCache = { suggestions, expiresAt: now + ttlMs, modelKey: cacheKey };
-        return suggestions;
-    }
-
-    /**
-     * Lazily instantiate the activity recorder stack.
-     * Safe to call multiple times — it's idempotent. `recorderConfig` (G23
-     * prime): what the recorder is built from in place of settings.activityRecorder.
-     */
-    private ensureActivityServices(recorderConfig?: Record<string, unknown>): void {
-        const sqlite = databaseService.getSqlite();
-        if (!sqlite) {
-            throw new Error('Database not initialized — activity recorder cannot start');
-        }
-        if (!this.activityStore) {
-            this.activityStore = new ActivityStore(sqlite);
-        }
-        if (!this.activityRecorderService) {
-            const settingsRow = recorderConfig ? undefined : databaseService.getSettings();
-            const settings = settingsRow ? JSON.parse(settingsRow.settingsData) : {};
-            const arConfig = recorderConfig ?? settings?.activityRecorder ?? {};
-            this.activityRecorderService = new ActivityRecorderService(this.activityStore, arConfig);
-            if (GO_ACTIVITY_URL) this.activityRecorderService.setRemoteDailySummary(key => goDailySummary(GO_ACTIVITY_URL, goBridgePost, key));
-        }
-        // Background ML workers defer while the user is actively interacting so
-        // their CPU/model work never makes the UI feel laggy mid-use.
-        const isUserActive = () => this.activityRecorderService?.isUserActive() ?? false;
-        if (!this.activityAnalyzer) {
-            this.activityAnalyzer = new ActivityAnalyzer(
-                this.activityStore,
-                undefined,
-                isUserActive,
-                GO_ACTIVITY_URL ? id => goAnalyzeSession(GO_ACTIVITY_URL, goBridgePost, id) : undefined
-            );
-        }
-        if (!this.activityEmbedder) {
-            this.activityEmbedder = new ActivityEmbedder(this.activityStore, undefined, isUserActive);
-        }
-    }
-
-    /**
-     * settings.activityRecorder is the recorder's one stored config — the
-     * settings pages write it, and so does this (PUT /api/activity-recorder/
-     * config, Go's update-config). It used to change only the running
-     * recorder, so a config set through the API was gone at the next launch
-     * and the settings pages never showed it.
-     */
-    private async saveActivityRecorderConfig(partial: Record<string, unknown>): Promise<void> {
-        const releaseLock = await this.acquireSettingsLock();
-        let section: unknown;
-        try {
-            const row = databaseService.getSettings();
-            const settings = row?.settingsData ? JSON.parse(row.settingsData) : {};
-            const next = mergeActivityRecorderSettings(settings, partial);
-            if (next) {
-                const saved = databaseService.saveSettings(JSON.stringify(next));
-                this.broadcastSettingsSync('settings_updated', JSON.parse(saved.settingsData));
-            }
-            section = (next ?? settings).activityRecorder;
-        } finally {
-            releaseLock();
-        }
-        if (section && typeof section === 'object') this.activityRecorderService?.updateConfig(section as Record<string, unknown>);
-    }
-
-    private initializeActivityRecorder(): void {
-        // G24: the Go server upgrades the settings and starts the recorder.
-        if (process.env.ALMA_GO_ACTIVITY_RECORDER === '1') return;
-        try {
-            const settingsRow = databaseService.getSettings();
-            const settings = settingsRow ? JSON.parse(settingsRow.settingsData) : {};
-            let arConfig = settings?.activityRecorder;
-            if (legacyActivityRecorderOptIn(process.platform, arConfig, hasActivityRecords(databaseService.getSqlite()))) {
-                // Recording since the default-on days: written down as opted
-                // in, once, so the opt-in default doesn't switch it off.
-                arConfig = { ...(arConfig && typeof arConfig === 'object' ? arConfig : {}), enabled: true };
-                this.saveActivityRecorderConfig({ enabled: true }).catch(err => console.warn('[ActivityRecorder] settings upgrade failed:', err));
-            } else if (arConfig) {
-                // An untouched old sensitive-apps default (or Bitwarden's wrong id) is upgraded in place.
-                this.saveActivityRecorderConfig({}).catch(err => console.warn('[ActivityRecorder] settings upgrade failed:', err));
-            }
-            // Opt-in: only an explicit enabled=true starts it (X: @AnderLu29).
-            if (shouldAutoStartActivityRecorder(process.platform, arConfig)) {
-                this.ensureActivityServices();
-                this.activityRecorderService?.start();
-                this.activityAnalyzer?.start();
-                this.activityEmbedder?.start();
-                console.log('[ActivityRecorder] Auto-started from settings');
-            }
-        } catch (err) {
-            console.error('[ActivityRecorder] Init error:', err);
         }
     }
 
