@@ -138,7 +138,8 @@ type App struct {
 	// routed is the routed thread while a secondary pane (split, side
 	// chat, team) builds with current swapped to its own thread; "" otherwise.
 	routed string
-	cv     cvState // chat view chrome: routes, title meta, gauge, timeline (chatview_*.go)
+	cv     cvState      // chat view chrome: routes, title meta, gauge, timeline (chatview_*.go)
+	tkb    tkBoardState // multi-task kanban board (tk_board_*.go)
 
 	// cvPane is the pane whose state is in cv now, nil for the routed chat
 	// (cvSplitSwap).

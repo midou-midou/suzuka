@@ -24,7 +24,7 @@ func TestHdsToggleStaysPut(t *testing.T) {
 		tt.Advance(600 * time.Millisecond)
 		tt.Frame()
 		var first float32
-		for i, route := range []string{"", a.hdsSidePath(true), a.hdsScreenPath()} {
+		for i, route := range []string{"", a.hdsSidePath(true)} {
 			if route != "" {
 				a.navigate(route)
 			}

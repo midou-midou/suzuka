@@ -180,7 +180,7 @@ func newUx34AgentRig(t *testing.T, dark bool) *ux34AgentRig {
 	mode := map[bool]string{true: "dark", false: "light"}[dark]
 	a.settingsTree = map[string]any{"general": map[string]any{"theme": mode}, "chat": map[string]any{"defaultModel": "p:m1"}}
 	a.themeSetting = mode
-	a.hds.reg = herdr.NewRegistry(srv.URL, noDisplayRemote(nil), hdsPrefs{})
+	a.hds.reg = herdr.NewRegistry(srv.URL, hdmRemote(), hdsPrefs{})
 	a.hds.watched = map[string]bool{}
 	a.hds.reg.Subscribe(func() { a.update(func() {}) }) // reads the computers, as hdsConnect's does
 	t.Cleanup(a.hds.reg.Close)

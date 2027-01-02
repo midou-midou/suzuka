@@ -22,10 +22,6 @@ func TestHdsThumbSpanTwoTabs(t *testing.T) {
 	if x, w := hdsThumbSpan(&rects, 2, 0.5); x != 26 || w != 60 {
 		t.Errorf("at .5: %v %v", x, w)
 	}
-	three := [hdsSides]ui.Rect{{X: 0, W: 50}, {X: 52, W: 50}, {X: 104, W: 60}}
-	if x, w := hdsThumbSpan(&three, 3, 2); x != 104 || w != 60 {
-		t.Errorf("three at 2: %v %v", x, w)
-	}
 }
 
 func TestHdsHerdrOnSetting(t *testing.T) {

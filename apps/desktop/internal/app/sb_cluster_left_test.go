@@ -23,7 +23,7 @@ func TestSbClusterLeftOffMac(t *testing.T) {
 }
 
 // TestSbMinWFitsCluster: on macOS the narrowest sidebar still holds the
-// whole cluster — toggle, back, forward, search and the new-chat pen —
+// whole cluster — toggle, search, new chat, task board and crystal —
 // inside it; at 200 macOS 26's traffic lights pushed the pen past the
 // hairline onto the chat (Discord: 奕枢).
 func TestSbMinWFitsCluster(t *testing.T) {
@@ -46,7 +46,7 @@ func TestSbMinWFitsCluster(t *testing.T) {
 }
 
 // TestSbClusterSplitOffMac: on Windows and Linux an open sidebar keeps
-// toggle, back and forward at the corner and puts search and new chat
+// toggle at the corner and puts search, new chat, task board and crystal
 // where the rows end (Discord: Alex); closed, or on macOS, the cluster
 // is one group.
 func TestSbClusterSplitOffMac(t *testing.T) {

@@ -80,7 +80,7 @@ func TestHdsSwitcherHugsLeft(t *testing.T) {
 		a := New()
 		a.hds.reg = herdr.NewRegistry("http://127.0.0.1:1", hdmRemote(), hdsPrefs{})
 		a.settingsTree = map[string]any{"ui": map[string]any{"sidebarSwitcherTrack": on}}
-		a.navigate(a.hdsScreenPath()) // shown, its tab stays without a second computer
+		a.navigate(a.hdsSidePath(true))
 		tt := ui.NewTester(func(c *ui.Context) {
 			pl := a.palette(c)
 			ui.Column(c).Fill().Background(pl.Background).Children(func() { a.hdsToggle(c, pl, 8) })
@@ -90,8 +90,7 @@ func TestHdsSwitcherHugsLeft(t *testing.T) {
 		}
 		alma, ok1 := tt.Find("Alma")
 		herd, ok2 := tt.Find("Herdr")
-		desk, ok3 := tt.Find("Desktop")
-		if !ok1 || !ok2 || !ok3 {
+		if !ok1 || !ok2 {
 			t.Fatalf("track %v: missing tabs; texts %v", on, tt.Texts())
 		}
 		if on {
@@ -106,9 +105,6 @@ func TestHdsSwitcherHugsLeft(t *testing.T) {
 		}
 		if got := herd.X - (alma.X + alma.W); got != hdsSegGap {
 			t.Errorf("track off: gap Alma→Herdr = %v, want %v", got, hdsSegGap)
-		}
-		if desk.X+desk.W > 280-10+0.5 {
-			t.Errorf("track off: Desktop overflows: %v", desk)
 		}
 		if alma.W >= (280-20)/3 {
 			t.Errorf("track off: Alma tab %v still a third of the width", alma)
@@ -201,24 +197,20 @@ func TestHdsSwitcherTrackKeepsWords(t *testing.T) {
 	segs := []hdsSegDef{
 		{hdsSideAlma, "Alma", "Alma", nil, nil, 2},
 		{hdsSideHerdr, "Herdr", "Herdr", nil, nil, 0},
-		{hdsSideScreen, "Desktop", "远程桌面", nil, hdsIMonitor, 0},
 	}
 	sum := float32(0)
-	short := false
 	for _, d := range segs {
-		need := hdsSegNeed(d.label, d.iconW(), d.badge)
-		sum += need
-		short = short || need > (232-4)/3
+		sum += hdsSegNeed(d.label, d.iconW(), d.badge)
 	}
-	if !short || sum > 232-4 {
-		t.Fatalf("Alex's 232pt sidebar: short %v, sum %v; want a short third and room for all", short, sum)
+	if sum > 232-4 {
+		t.Fatalf("Alex's 232pt sidebar: sum %v; want room for all", sum)
 	}
 	for _, w := range []int{240, 300} {
 		t.Setenv("SUZUKA_NATIVE_PREFS", t.TempDir()+"/ui-prefs.json")
 		a := New()
 		a.hds.reg = herdr.NewRegistry("http://127.0.0.1:1", hdmRemote(), hdsPrefs{})
 		a.settingsTree = map[string]any{"ui": map[string]any{"sidebarSwitcherTrack": true}}
-		a.navigate(a.hdsScreenPath())
+		a.navigate(a.hdsSidePath(true))
 		tt := ui.NewTester(func(c *ui.Context) {
 			pl := a.palette(c)
 			ui.Column(c).Fill().Background(pl.Background).Children(func() { a.hdsToggle(c, pl, 8) })
@@ -226,7 +218,7 @@ func TestHdsSwitcherTrackKeepsWords(t *testing.T) {
 		for range 4 {
 			tt.Frame()
 		}
-		for _, s := range []string{"Alma", "Herdr", "Desktop"} {
+		for _, s := range []string{"Alma", "Herdr"} {
 			// The tab's accessible name and its drawn label: a bare tab
 			// has the name only.
 			if got := len(tt.FindAll(s)); got < 2 {

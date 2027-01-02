@@ -95,16 +95,7 @@ func (a *App) topBar(c *ui.Context, p *theme.Palette) {
 	p = w3BandP(p) // w3_retro.go: on the title band
 	ui.Row(c).Height(w3Num(topBarH, 31)).Shrink(0).Padding(w3Num(chromeTop, 3.625), 0, 0, start).AlignItems(ui.Start).DragWindow().Children(func() {
 		a.cvTitleShadow(c, p)
-		nav := !sbNavInCluster()
-		if nav { // else they are in the cluster (sidebar_layer.go)
-			if a.cvNavButton(c, p, luChevronLeft, true).Clicked() {
-				a.goBack()
-			}
-			if a.cvNavButton(c, p, luChevronRight, false).Clicked() {
-				a.goForward()
-			}
-		}
-		a.tbStrip(c, p, nav) // tb_strip.go: the breadcrumb, the meta, the dock's tools
+		a.tbStrip(c, p, false) // tb_strip.go: the breadcrumb, the meta, the dock's tools
 		a.cvTitleCenter(c, p)
 		a.cvCrewPill(c, p) // chatview_crew.go: AgentCrewPanel
 		// src_resources.go: ThreadResourcesButton
@@ -186,10 +177,10 @@ func (a *App) chat(c *ui.Context, p *theme.Palette, ts *threadState) {
 		a.cvScrollButton(c, p, ts)
 		a.ltSpinner(c, p, ts)     // lt_window.go
 		a.findBar(c, p, ts, msgs) // ux12_find.go
-		if !a.ux34DockBuilding() {
+		if !a.ux34DockBuilding() && !a.tkDrawerBuilding() {
 			a.cvTimelineView(c, p, ts, pane)
 		}
-		if !a.ux34DockBuilding() { // ux34_side_chat.go: embedded panes never split
+		if !a.ux34DockBuilding() && !a.tkDrawerBuilding() { // ux34_side_chat.go / tk_board_drawer.go: embedded panes never split
 			a.cvSplitDropTarget(c, p, ts, pane) // chatview_split.go
 		}
 		a.cvDebugPanel(c, p, ts) // chatview_debug.go
@@ -242,7 +233,7 @@ func (a *App) chatList(c *ui.Context, p *theme.Palette, ts *threadState, msgs []
 		a.ltLoadEarlier(c, ts, msgs) // lt_window.go: the top reached pages back
 	}
 	split := cvSplitTreeOf(a.cvs.trees, a.current) != nil
-	dockChat := a.ux34DockBuilding()
+	dockChat := a.ux34DockBuilding() || a.tkDrawerBuilding()
 	ls := a.chatListState(ts)
 	atEnd := ls.AtEnd() && jumpRow < 0 // msg_toolcull.go: rows above stay above
 	lt, lrDef, lb, ll := a.qwQcListPad(8.25, cgListPadR, 6.5, cgListPadL) // cg_align.go

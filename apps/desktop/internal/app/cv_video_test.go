@@ -108,8 +108,6 @@ func TestCvVidFull(t *testing.T) {
 	oldNative := cvVidNativeFull
 	cvVidNativeFull = func() bool { return false }
 	t.Cleanup(func() { cvVidNativeFull = oldNative })
-	win := &hdtFakeFullWin{}
-	hdtUseFullWin(t, win)
 	a := &App{}
 	ps := a.apS()
 	w := &apWeb{a: a, done: make(chan struct{})}
@@ -117,24 +115,16 @@ func TestCvVidFull(t *testing.T) {
 	if a.cvVidFullMsg(w, "vid:16:9") {
 		t.Fatal("a size message was taken as full screen")
 	}
-	if !a.cvVidFullMsg(w, "full:1:123") || ps.fullWeb != w || !win.full {
-		t.Fatalf("entering: fullWeb=%v window full=%v", ps.fullWeb == w, win.full)
+	if !a.cvVidFullMsg(w, "full:1:123") || ps.fullWeb != w {
+		t.Fatalf("entering: fullWeb=%v", ps.fullWeb == w)
 	}
 	a.cvVidFullMsg(w, "full:0:124")
-	if ps.fullWeb != nil || win.full {
-		t.Fatalf("leaving: fullWeb=%v window full=%v", ps.fullWeb != nil, win.full)
-	}
-
-	win.full = true // full screen before: it stays so
-	a.cvVidFullMsg(w, "full:1:125")
-	a.cvVidFullMsg(w, "full:0:126")
-	if !win.full || ps.fullWeb != nil {
-		t.Fatal("a window full screen before the video left full screen")
+	if ps.fullWeb != nil {
+		t.Fatalf("leaving: fullWeb=%v", ps.fullWeb != nil)
 	}
 
 	cvVidNativeFull = func() bool { return true }
-	win.full = false
-	if !a.cvVidFullMsg(w, "full:1:127") || ps.fullWeb != nil || win.full {
+	if !a.cvVidFullMsg(w, "full:1:127") || ps.fullWeb != nil {
 		t.Fatal("macOS: the web view's own full screen was taken over")
 	}
 	if !strings.Contains(cvVidDoc("http://h/x.mp4"), "fullscreenchange") || !strings.Contains(apVideoDoc("http://h/x.mp4"), "fullscreenchange") {

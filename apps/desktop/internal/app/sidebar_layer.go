@@ -156,9 +156,9 @@ func sbNavInCluster() bool { return !w3On() }
 
 const (
 	sbClusterGap = 3.25
-	// sbClusterW is the cluster's full width with back, forward and crystal:
-	// six buttons on one even beat.
-	sbClusterW = 6*iconBtn + 5*sbClusterGap
+	// sbClusterW is the cluster's full width with toggle, search, new chat,
+	// task board, and crystal: five buttons on one even beat.
+	sbClusterW = 5*iconBtn + 4*sbClusterGap
 )
 
 // sbClusterWidth is the cluster's current width, accounting for whether the
@@ -167,7 +167,7 @@ func (a *App) sbClusterWidth() float32 {
 	if a.featOn(featCrystal) {
 		return sbClusterW
 	}
-	return 5*iconBtn + 4*sbClusterGap
+	return 4*iconBtn + 3*sbClusterGap
 }
 
 // sbChrome is the toggle, search and new-chat cluster over the window,
@@ -198,14 +198,6 @@ func (a *App) sbChrome(c *ui.Context, p *theme.Palette) {
 		if tog.Clicked() {
 			a.sidebarShown = !a.sidebarShown
 		}
-		if sbNavInCluster() {
-			if a.cvNavButton(c, p, luChevronLeft, true).Clicked() {
-				a.goBack()
-			}
-			if a.cvNavButton(c, p, luChevronRight, false).Clicked() {
-				a.goForward()
-			}
-		}
 		search := a.sbIconButton(c, p, luSearch, "Search", 0)
 		if split > 0 {
 			search.MarginStart(split)
@@ -214,25 +206,26 @@ func (a *App) sbChrome(c *ui.Context, p *theme.Palette) {
 			a.openPalette() // both sides' chats, the settings and the actions
 		}
 		a.sbNewButton(c, p)
+		a.tkBoardTopButton(c, p)
 		a.pjCrystalDock(c, p)
 	})
 }
 
 // sbClusterSplit is the extra room before search on Windows and Linux,
 // where the cluster stays at the window's top left: over an open
-// sidebar the toggle, back and forward keep the corner, and search and
-// new chat end where the sidebar's rows end, as the cluster does on
+// sidebar the toggle keeps the corner, and search, new chat, task board
+// and crystal end where the sidebar's rows end, as the cluster does on
 // macOS (Discord: Alex). It follows the layer as it closes, so the two
-// halves meet again past forward.
+// halves meet again past toggle.
 func (a *App) sbClusterSplit() float32 {
 	s := &a.sb
 	if gwmGOOS == "darwin" || !sbNavInCluster() || s.width <= 0 {
 		return 0
 	}
-	lead := s.fv.clusterX + 3*iconBtn + 3*sbClusterGap // where search sits, joined
-	tailCount := float32(2)
+	lead := s.fv.clusterX + iconBtn + sbClusterGap // where search sits, joined
+	tailCount := float32(3)
 	if a.featOn(featCrystal) {
-		tailCount = 3
+		tailCount = 4
 	}
 	end := s.fv.layerW - sbClusterEndPad - tailCount*iconBtn - (tailCount-1)*sbClusterGap
 	return max(end-lead, 0)

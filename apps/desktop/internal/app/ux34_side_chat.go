@@ -230,6 +230,9 @@ func (a *App) chatListState(ts *threadState) *ui.ListState {
 	if a.ux34DockBuilding() {
 		return a.ux34DockList(ts)
 	}
+	if a.tkDrawerBuilding() {
+		return a.tkDrawerList(ts)
+	}
 	return &ts.list
 }
 

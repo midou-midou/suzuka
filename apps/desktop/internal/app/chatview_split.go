@@ -1241,6 +1241,9 @@ func (a *App) cvPanes(fn func(id string, pc *cvSplitPane)) {
 	for id, pc := range a.ux34S().panes {
 		fn(id, pc)
 	}
+	for id, pc := range a.tkb.panes {
+		fn(id, pc)
+	}
 }
 
 // cvPanesAsk has the gauges of thread id's panes, every pane's for "", ask

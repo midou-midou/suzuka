@@ -160,7 +160,7 @@ func (a *App) View(c *ui.Context) {
 		})
 		a.sbChrome(c, p)
 		// The dock's rail, on a herdr chat too (hd_art.go): its one way in.
-		if (a.current != "" || a.artOwner() != "") && a.backendErr == "" {
+		if (a.current != "" || a.artOwner() != "") && a.cvRoute() != tkBoardRoute && a.backendErr == "" {
 			a.toolRail(c, p)
 		}
 		// src_overlays.go: citation popover, reference HoverCard, message jump

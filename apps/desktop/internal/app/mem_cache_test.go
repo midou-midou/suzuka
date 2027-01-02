@@ -430,7 +430,6 @@ func TestCleanupAppCaches(t *testing.T) {
 		herdrTimer: time.AfterFunc(time.Hour, func() {}),
 	})
 	daemonAppStates.Store(a, "x")
-	fa6CapHosts.Store(a, "y")
 	k2UpdHosts.Store(a, "z")
 	bpgStates[a] = &bpgState{inputs: map[string]*bpgInput{}, widgets: map[string]*bpgWidget{}, heights: map[string]float32{}}
 	x1ArtCaches[a] = map[string]*x1ArtCache{"m1": {}}
@@ -445,7 +444,6 @@ func TestCleanupAppCaches(t *testing.T) {
 		"w4TtsHubs":       {func() bool { _, ok := w4TtsHubs.Load(a); return ok }()},
 		"tgsStates":       {func() bool { _, ok := tgsStates.Load(a); return ok }()},
 		"daemonAppStates": {func() bool { _, ok := daemonAppStates.Load(a); return ok }()},
-		"fa6CapHosts":     {func() bool { _, ok := fa6CapHosts.Load(a); return ok }()},
 		"k2UpdHosts":      {func() bool { _, ok := k2UpdHosts.Load(a); return ok }()},
 	} {
 		if m.loaded {
