@@ -14,6 +14,7 @@ import (
 	"crypto/rand"
 	"database/sql"
 	"encoding/json"
+	"log"
 	"math/big"
 	"sort"
 	"strconv"
@@ -245,6 +246,7 @@ func (d *Dispatcher) Request(ctx context.Context, in Input) Result {
 	}
 	// The thread's turn clocks stop while the question waits (WaitState).
 	tid, _ := in.ThreadID.(string)
+	log.Printf("[UserQuestion] request id=%s thread=%s count=%d listeners=%d", requestID, tid, len(questions), listeners)
 	endWait := d.waits.Begin(tid)
 	defer endWait()
 	ev := jsonx.NewObject()
@@ -288,6 +290,8 @@ func (d *Dispatcher) finalize(requestID, action string, answers []any, reason st
 	if answers == nil {
 		answers = []any{}
 	}
+	tid, _ := e.thread.(string)
+	log.Printf("[UserQuestion] finalize id=%s thread=%s action=%s reason=%s answers=%d", requestID, tid, action, reason, len(answers))
 	e.done <- Result{RequestID: requestID, Action: action, Answers: answers, Reason: reason}
 	dec := jsonx.NewObject()
 	dec.Set("requestId", requestID)
@@ -380,6 +384,9 @@ func (d *Dispatcher) CancelThread(threadID string) {
 	}
 	d.mu.Unlock()
 	sort.Slice(ids, func(i, j int) bool { return seqs[i] < seqs[j] })
+	if len(ids) > 0 {
+		log.Printf("[UserQuestion] cancel-thread thread=%s count=%d", threadID, len(ids))
+	}
 	for _, id := range ids {
 		d.finalize(id, "cancel", nil, "cancelled")
 	}

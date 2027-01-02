@@ -2362,7 +2362,7 @@ class AppModel {
         }
     }
 
-    private suspend fun refreshPendingQuestions() {
+    suspend fun refreshPendingQuestions() {
         val api = api ?: return
         runCatching { api.pendingQuestions() }.getOrNull()?.let { if (this.api === api) pendingQuestions = it }
     }
@@ -2370,6 +2370,7 @@ class AppModel {
     suspend fun answerQuestion(q: PendingQuestion, answers: List<QuestionAnswer>?) {
         val api = api ?: return
         val action = if (answers == null) "decline" else "accept"
+        Log.chat.info("answerQuestion requestId=${q.requestId} threadId=${q.threadId} action=$action answers=${answers?.size ?: 0}")
         pendingQuestions = pendingQuestions.filter { it.requestId != q.requestId }
         val res = runCatching { api.respond(q.requestId, action, answers) }
         if (res.isFailure) {

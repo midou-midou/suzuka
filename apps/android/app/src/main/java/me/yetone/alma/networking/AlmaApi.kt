@@ -714,10 +714,10 @@ class AlmaApi(val backend: Backend, val scope: String? = null, disk: DiskCache? 
 
     // Handoff questions
 
-    suspend fun pendingQuestions(): List<PendingQuestion> {
+    suspend fun pendingQuestions(): List<PendingQuestion>? {
         val r = backend.get("/api/handoff/user-questions")
-        if (!r.isOK) return emptyList()
-        return r.json?.array.orEmpty().mapNotNull { PendingQuestion.from(it) }
+        if (!r.isOK) return null
+        return r.json?.array?.mapNotNull { PendingQuestion.from(it) }
     }
 
     suspend fun respond(requestId: String, action: String, answers: List<QuestionAnswer>?): Boolean {
@@ -728,10 +728,10 @@ class AlmaApi(val backend: Backend, val scope: String? = null, disk: DiskCache? 
 
     // Handoff tool approvals
 
-    suspend fun pendingApprovals(): List<PendingApproval> {
+    suspend fun pendingApprovals(): List<PendingApproval>? {
         val r = backend.get("/api/handoff/tool-approvals")
-        if (!r.isOK) return emptyList()
-        return r.json?.array.orEmpty().mapNotNull { PendingApproval.from(it) }
+        if (!r.isOK) return null
+        return r.json?.array?.mapNotNull { PendingApproval.from(it) }
     }
 
     /** `action`: allow_once, allow_always or deny. False when the request is gone. */

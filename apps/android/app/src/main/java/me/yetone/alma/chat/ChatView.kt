@@ -951,6 +951,7 @@ fun ChatView(
         }
     }
     LaunchedEffect(model) {
+        launch { app.refreshPendingQuestions() }
         lightbox.gallery = {
             model.messages.flatMap { it.parts }
                 .filter { it.kind == PartKind.File && (it.mediaType ?: "").startsWith("image/") }

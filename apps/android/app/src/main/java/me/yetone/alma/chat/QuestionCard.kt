@@ -509,7 +509,12 @@ val questionToolNames: Set<String> = setOf(
 
 private val questionToolNamesLower: Set<String> = questionToolNames.mapTo(HashSet()) { it.lowercase() }
 
-internal fun isQuestionToolName(name: String?): Boolean =
-    !name.isNullOrEmpty() && name.lowercase() in questionToolNamesLower
+internal fun isQuestionToolName(name: String?): Boolean {
+    val trimmed = name?.trim()?.lowercase() ?: return false
+    if (trimmed.isEmpty()) return false
+    if (trimmed in questionToolNamesLower) return true
+    val withoutRun = trimmed.removePrefix("run ").trim()
+    return withoutRun in questionToolNamesLower
+}
 
 val Part.isQuestion: Boolean get() = isTool && isQuestionToolName(toolName)

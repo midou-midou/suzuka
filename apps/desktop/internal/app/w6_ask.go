@@ -7,7 +7,9 @@ import "strings"
 // ask-user-question, ask_followup_question, plus ACP agents' ask_question
 // and requestUserInput, matched lowercased.
 func w6IsAskQuestion(n string) bool {
-	switch strings.ToLower(n) {
+	s := strings.ToLower(strings.TrimSpace(n))
+	s = strings.TrimSpace(strings.TrimPrefix(s, "run "))
+	switch s {
 	case "ask_user_question", "askuserquestion", "ask-user-question", "ask_followup_question", "ask_question", "requestuserinput":
 		return true
 	}

@@ -11,6 +11,7 @@ func TestW6IsAskQuestion(t *testing.T) {
 		"ask_followup_question",
 		"ask_question",
 		"ASK_QUESTION",
+		"Run ask_question",
 		"requestUserInput",
 		"requestuserinput",
 	}

@@ -3,6 +3,7 @@ package userquestion
 import (
 	"context"
 	"io"
+	"log"
 	"net/http"
 	"time"
 	"unicode/utf8"
@@ -210,6 +211,7 @@ func (d *Dispatcher) HandleRaw(method string, body []byte) (int, string) {
 		clean.Set("answers", answers)
 	}
 	ok = d.Respond(id, clean)
+	log.Printf("[UserQuestion] mobile-relay POST id=%s action=%v ok=%v", id, action, ok)
 	if ok {
 		return 200, OKText(true)
 	}

@@ -17,6 +17,7 @@ package handoff
 
 import (
 	"context"
+	"log"
 	"net/http"
 	"unicode/utf8"
 
@@ -189,6 +190,7 @@ func (s *service) question(w http.ResponseWriter, r *http.Request, raw []byte, o
 	if has {
 		out.Set("answers", answers)
 	}
+	log.Printf("[UserQuestion] http POST id=%s action=%v remote=%s ua=%q", id, action, r.RemoteAddr, r.UserAgent())
 	return s.send(w, r, "answer-question", id, out)
 }
 

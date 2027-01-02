@@ -45,6 +45,7 @@ class ComposerQuestionsTest {
             "ask_user_question",
             "ask_question",
             "ASK_QUESTION",
+            "Run ask_question",
             "askuserquestion",
             "ask-user-question",
             "ask_followup_question",

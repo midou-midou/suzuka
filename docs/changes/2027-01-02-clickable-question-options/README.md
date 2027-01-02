@@ -35,9 +35,22 @@
 - 不做纯文本编号列表的客户端启发式解析，避免误判普通编号列表。
 - 保持 headless/非交互通道（cron、群聊频道）自动跳过交互提问卡片的原有边界。
 
+## 后续排查与加固（2027-01-02 14:00）
+- **Android 端同步与工具名加固**：
+  - [AlmaApi.kt](../../../apps/android/app/src/main/java/me/yetone/alma/networking/AlmaApi.kt)：`pendingQuestions()` 与 `pendingApprovals()` 在非 2xx 响应时改为返回 `null` 而非 `emptyList()`，避免网络抖动或重连瞬间把已有待答列表清空；
+  - [AppModel.kt](../../../apps/android/app/src/main/java/me/yetone/alma/app/AppModel.kt)、[ChatView.kt](../../../apps/android/app/src/main/java/me/yetone/alma/chat/ChatView.kt)：进入会话时主动触发 `app.refreshPendingQuestions()`，并在 `answerQuestion` 打点记录提交来源；
+  - [QuestionCard.kt](../../../apps/android/app/src/main/java/me/yetone/alma/chat/QuestionCard.kt)、[w6_ask.go](../../../apps/desktop/internal/app/w6_ask.go)：工具名匹配兼容 `Run ` 前缀（如 Antigravity ACP 产出的 `Run ask_question`），并补齐单测（[ComposerQuestionsTest.kt](../../../apps/android/app/src/test/java/me/yetone/alma/chat/ComposerQuestionsTest.kt)、[w6_ask_test.go](../../../apps/desktop/internal/app/w6_ask_test.go)）。
+- **Go 后端 `userquestion` 诊断日志**：
+  - [userquestion.go](../../../apps/server-go/internal/userquestion/userquestion.go)、[http.go](../../../apps/server-go/internal/userquestion/http.go)、[handoff.go](../../../apps/server-go/internal/handoff/handoff.go)：在 `Request`、`finalize`、`CancelThread`、本地 HTTP `POST /api/handoff/user-questions` 与移动中继 `HandleRaw POST` 补充 `[UserQuestion]` 日志，用于定位手机端进入待处理会话后卡片闪退并触发 `User Skipped` 的确切调用方与原因。
+
 ## 验证状态
 
-**当前状态**：已打双端正式包（macOS `--self-test` 通过、Android 真机安装运行正常）；实际会话触发问答卡片 E2E 待宿主机切换新版包后复核。
+**当前状态**：已重打双端正式包（2027-01-02 14:09 完成 macOS `Suzuka.app`/`alma-0.4.3085-mac-arm64.dmg` 与 Android `app-release.apk` 重建，macOS `--self-test` 通过 `ok: true`, `startupMs: 357`），待宿主机与真机安装新版包复现一次抓取 `[UserQuestion]` 日志以彻底定位闪退自动跳过根因并完成最终 E2E 复核。
+
+### 2027-01-02 14:00 开发验证
+- `apps/server-go`：`go test ./internal/userquestion/... ./internal/handoff/...` 通过；
+- `apps/desktop`：`go test -v internal/app/w6_ask.go internal/app/w6_ask_test.go` 通过；
+- `apps/android`：`./gradlew testDebugUnitTest --tests "me.yetone.alma.chat.ComposerQuestionsTest" --tests "me.yetone.alma.chat.ComposerApprovalsTest"` 通过。
 
 ### 正式打包与端到端（E2E）验证（2027-01-02）
 - **macOS 正式包**：`almapack -rebuild-server -dmg -self-test` 构建并自检通过（`ok: true`，`startupMs: 355`），包含新版 `bin/server.mjs` 与 Go `alma-server`。
