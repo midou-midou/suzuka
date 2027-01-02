@@ -173,8 +173,6 @@
   "workspaces": [
     "apps/server",
     "apps/tui",
-    "apps/relay",
-    "apps/status",
     "packages/*"
   ],
   "overrides": {

@@ -1,8 +1,6 @@
 packages:
   - "apps/server"
   - "apps/tui"
-  - "apps/relay"
-  - "apps/status"
   - "packages/*"
 
 onlyBuiltDependencies:

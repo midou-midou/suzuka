@@ -58,4 +58,7 @@
   - `cd apps/desktop && go test -count=1 ./internal/nupdate/... ./cmd/almapack/...`：全部通过（`nupdate` + `almapack` 含 DMG、NSIS、签名计划、发布校验与 `suzuka-` 产物名测试）。
   - `pnpm exec tsx tools/scripts/verify-release-feed.ts --help`：默认地址与 Feed 列表校验通过。
   - Android 单元测试（`JAVA_HOME=OpenJDK17 ./gradlew --no-daemon :app:testDebugUnitTest --tests 'me.yetone.alma.support.ReleaseTagsTest' -PsuzukaVersionName=0.1.0`）：通过（验证 `build.gradle.kts` 版本注入与 `midou-midou/suzuka` + `v*` 标签规则）。
-  - 远端 CI 端到端发版验证：需推送至 GitHub 后先通过 `workflow_dispatch`（勾选 `dry_run=true`）实跑三端构建与校验，确认无误后再正式发布 `v0.1.0`。
+  - 远端 CI 首轮 `dry_run`（Run `53267265959`）已定位并修复两处阻塞：
+    1. `pnpm-workspace.yaml` 与 `package.json` 此前包含独立子项目 `apps/relay` / `apps/status`，导致 `pnpm install --frozen-lockfile` 报 `ERR_PNPM_OUTDATED_LOCKFILE`（影响 `Build macOS` 与 `Tests` 的 `Unit`/`Native`）；已移出 root workspace 并本地实测 `pnpm install --frozen-lockfile --lockfile-only --ignore-scripts` 通过，同时移除 `build-macos` 中多余的 `npm rebuild better-sqlite3 node-pty`。
+    2. `Build Windows` 的 `Ensure NSIS (makensis) is available` 步骤写入 `$env:GITHUB_PATH` 后未刷新当前 step 的 `$env:PATH`，导致同一步骤 `makensis -VERSION` 找不到命令；已同时更新当前 `$env:PATH` 并兼容 `Program Files (x86)` 与 `Program Files`。
+  - 远端三端全绿 `dry_run` 待推送本修复后复跑确认，确认无误后再正式发布 `v0.1.0`。
