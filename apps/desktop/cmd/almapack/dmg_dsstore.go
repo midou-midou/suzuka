@@ -270,15 +270,15 @@ func isASCII(s string) bool {
 	return true
 }
 
-// Finder window of disk images: the app on the left, a link to
-// /Applications on the right (the layout create-dmg makes for quickgui).
+// Finder window of disk images: Suzuka.app at the starting gate on the left,
+// Applications at the Tracen finish line on the right (synced with dmg/background.swift).
 const (
-	dmgWindowX, dmgWindowY          = 200, 400 // bottom-left corner, from the bottom of the screen
-	dmgWindowWidth, dmgWindowHeight = 660, 400
+	dmgWindowX, dmgWindowY          = 200, 360 // bottom-left corner, from the bottom of the screen
+	dmgWindowWidth, dmgWindowHeight = 760, 440
 	dmgIconSize                     = 128
-	dmgAppX, dmgAppY                = 180, 190
-	dmgApplicationsX                = 480
-	dmgApplicationsY                = 185
+	dmgAppX, dmgAppY                = 190, 272
+	dmgApplicationsX                = 570
+	dmgApplicationsY                = 272
 )
 
 // dmgRecords lays out the window of a disk image holding app (the bundle's
@@ -309,7 +309,7 @@ func dmgRecords(app string, bg []byte) []dsRecord {
 		"showIconPreview":      false,
 		"showItemInfo":         false,
 		"labelOnBottom":        true,
-		"textSize":             16.0,
+		"textSize":             14.0,
 		"iconSize":             float64(dmgIconSize),
 		"scrollPositionX":      0.0,
 		"scrollPositionY":      0.0,

@@ -41,6 +41,9 @@ func (p *packer) fa6Include(win map[string]any, identifier string) error {
 	if err := os.WriteFile(nsh, []byte(fa6NSIS(p.z1.takeover, identifier)), 0o644); err != nil {
 		return err
 	}
+	if err := p.stageWinTheme(win); err != nil {
+		return err
+	}
 	if p.z1.takeover {
 		win["uninstallKey"] = z1ElectronGUID
 	}
@@ -48,12 +51,14 @@ func (p *packer) fa6Include(win map[string]any, identifier string) error {
 	return nil
 }
 
-// fa6NSIS is the include: z1's macros when takeover is on, the Explorer
-// "Open with Alma" context menu registration, and the hooks.
+// fa6NSIS is the include: z1's macros when takeover is on, the Tracen theme
+// language strings, the Explorer "Open with Suzuka" context menu registration,
+// and the hooks.
 func fa6NSIS(takeover bool, identifier string) string {
 	var b strings.Builder
 	b.WriteString("; Written by almapack (cmd/almapack/fa6_win.go).\n")
 	b.WriteString("!include \"LogicLib.nsh\"\n!include \"x64.nsh\"\n!include \"FileFunc.nsh\"\n")
+	b.WriteString(winLangNSIS)
 	if takeover {
 		b.WriteString(z1NSIS)
 		guid, product := fa6MachineID()
@@ -87,18 +92,18 @@ func fa6NSIS(takeover bool, identifier string) string {
 	return b.String()
 }
 
-// fa6OpenWithNSIS registers per-user Explorer "Open with Alma" context menu
+// fa6OpenWithNSIS registers per-user Explorer "Open with Suzuka" context menu
 // entries (folders, folder background, files, and Open With Applications) on
 // install and removes them cleanly on uninstall.
 const fa6OpenWithNSIS = `
 !macro fa6OpenWithInstall
-  WriteRegStr HKCU "Software\Classes\Directory\shell\OpenWithSuzuka" "" "Open with Alma"
+  WriteRegStr HKCU "Software\Classes\Directory\shell\OpenWithSuzuka" "" "Open with Suzuka"
   WriteRegStr HKCU "Software\Classes\Directory\shell\OpenWithSuzuka" "Icon" '"$INSTDIR\Suzuka.exe",0'
   WriteRegStr HKCU "Software\Classes\Directory\shell\OpenWithSuzuka\command" "" '"$INSTDIR\Suzuka.exe" "%1"'
-  WriteRegStr HKCU "Software\Classes\Directory\Background\shell\OpenWithSuzuka" "" "Open with Alma"
+  WriteRegStr HKCU "Software\Classes\Directory\Background\shell\OpenWithSuzuka" "" "Open with Suzuka"
   WriteRegStr HKCU "Software\Classes\Directory\Background\shell\OpenWithSuzuka" "Icon" '"$INSTDIR\Suzuka.exe",0'
   WriteRegStr HKCU "Software\Classes\Directory\Background\shell\OpenWithSuzuka\command" "" '"$INSTDIR\Suzuka.exe" "%V"'
-  WriteRegStr HKCU "Software\Classes\*\shell\OpenWithSuzuka" "" "Open with Alma"
+  WriteRegStr HKCU "Software\Classes\*\shell\OpenWithSuzuka" "" "Open with Suzuka"
   WriteRegStr HKCU "Software\Classes\*\shell\OpenWithSuzuka" "Icon" '"$INSTDIR\Suzuka.exe",0'
   WriteRegStr HKCU "Software\Classes\*\shell\OpenWithSuzuka\command" "" '"$INSTDIR\Suzuka.exe" "%1"'
   WriteRegStr HKCU "Software\Classes\Applications\Suzuka.exe\shell\open\command" "" '"$INSTDIR\Suzuka.exe" "%1"'

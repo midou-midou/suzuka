@@ -211,9 +211,24 @@ func installerScript(c *Config, out, exe, files, icon, signing string) (string, 
 	if err != nil {
 		return "", err
 	}
+	if len(langs) == 0 && len(c.Windows.InstallerLanguages) > 0 {
+		for _, tag := range c.Windows.InstallerLanguages {
+			if t := strings.TrimSpace(tag); t != "" {
+				langs = append(langs, appLanguage{Tag: t})
+			}
+		}
+	}
 	languages, err := nsisLanguageMacros(langs)
 	if err != nil {
 		return "", err
+	}
+	theme, err := nsisThemeDefines(c)
+	if err != nil {
+		return "", err
+	}
+	welcomePage := ""
+	if c.Windows.InstallerWelcomePage {
+		welcomePage = "!insertmacro MUI_PAGE_WELCOME\n"
 	}
 	include, install, uninstall, err := nsisHooks(c)
 	if err != nil {
@@ -232,12 +247,12 @@ OutFile ` + nsisString(out) + `
 InstallDirRegKey HKCU ` + nsisString(uninstallKey) + ` "InstallLocation"
 RequestExecutionLevel user
 BrandingText " "
-` + icon + `!define MUI_FINISHPAGE_RUN "$INSTDIR\` + nsisEscape(exe) + `"
+` + icon + theme + `!define MUI_FINISHPAGE_RUN "$INSTDIR\` + nsisEscape(exe) + `"
 !define MUI_FINISHPAGE_SHOWREADME
 !define MUI_FINISHPAGE_SHOWREADME_TEXT "$(MYGO_DESKTOP_SHORTCUT)"
 !define MUI_FINISHPAGE_SHOWREADME_FUNCTION CreateDesktopShortcut
 !include "MUI2.nsh"
-!insertmacro MUI_PAGE_DIRECTORY
+` + welcomePage + `!insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
@@ -315,6 +330,81 @@ Section "Uninstall"
   RMDir /r "$INSTDIR"
 SectionEnd
 `, nil
+}
+
+// nsisThemeDefines returns the MUI_* visual and header include directives
+// emitted before MUI2.nsh and the page macros. When none of the optional
+// theme fields are set, it returns "" so existing scripts stay unchanged.
+func nsisThemeDefines(c *Config) (string, error) {
+	w := c.Windows
+	var b strings.Builder
+	checkFile := func(field, rel string) (string, error) {
+		p := c.path(rel)
+		if info, err := os.Stat(p); err != nil || info.IsDir() {
+			return "", fmt.Errorf("%s: %s is not a file", field, p)
+		}
+		return p, nil
+	}
+	if w.InstallerHeaderBitmap != "" {
+		hdr, err := checkFile("windows.installerHeaderBitmap", w.InstallerHeaderBitmap)
+		if err != nil {
+			return "", err
+		}
+		unHdr := hdr
+		if w.InstallerUnHeaderBitmap != "" {
+			if unHdr, err = checkFile("windows.installerUnHeaderBitmap", w.InstallerUnHeaderBitmap); err != nil {
+				return "", err
+			}
+		}
+		b.WriteString("!define MUI_HEADERIMAGE\n")
+		if w.InstallerHeaderRight {
+			b.WriteString("!define MUI_HEADERIMAGE_RIGHT\n")
+		}
+		b.WriteString("!define MUI_HEADERIMAGE_BITMAP " + nsisString(hdr) + "\n")
+		b.WriteString("!define MUI_HEADERIMAGE_BITMAP_STRETCH AspectFitHeight\n")
+		b.WriteString("!define MUI_HEADERIMAGE_UNBITMAP " + nsisString(unHdr) + "\n")
+		b.WriteString("!define MUI_HEADERIMAGE_UNBITMAP_STRETCH AspectFitHeight\n")
+	}
+	if w.InstallerWelcomeBitmap != "" {
+		welcome, err := checkFile("windows.installerWelcomeBitmap", w.InstallerWelcomeBitmap)
+		if err != nil {
+			return "", err
+		}
+		unWelcome := welcome
+		if w.InstallerUnWelcomeBitmap != "" {
+			if unWelcome, err = checkFile("windows.installerUnWelcomeBitmap", w.InstallerUnWelcomeBitmap); err != nil {
+				return "", err
+			}
+		}
+		b.WriteString("!define MUI_WELCOMEFINISHPAGE_BITMAP " + nsisString(welcome) + "\n")
+		b.WriteString("!define MUI_WELCOMEFINISHPAGE_BITMAP_STRETCH AspectFitHeight\n")
+		b.WriteString("!define MUI_UNWELCOMEFINISHPAGE_BITMAP " + nsisString(unWelcome) + "\n")
+		b.WriteString("!define MUI_UNWELCOMEFINISHPAGE_BITMAP_STRETCH AspectFitHeight\n")
+	}
+	if bg := strings.TrimPrefix(strings.TrimSpace(w.InstallerBackgroundColor), "#"); bg != "" {
+		if len(bg) != 6 || !isHexString(bg) {
+			return "", fmt.Errorf("windows.installerBackgroundColor: %q must be a 6-digit hex RGB color", w.InstallerBackgroundColor)
+		}
+		b.WriteString("!define MUI_BGCOLOR " + strings.ToUpper(bg) + "\n")
+	}
+	if w.InstallerHeaderInclude != "" {
+		hdrInc, err := checkFile("windows.installerHeaderInclude", w.InstallerHeaderInclude)
+		if err != nil {
+			return "", err
+		}
+		b.WriteString("!include " + nsisString(hdrInc) + "\n")
+	}
+	return b.String(), nil
+}
+
+func isHexString(s string) bool {
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		if !((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')) {
+			return false
+		}
+	}
+	return true
 }
 
 // nsisHooks returns the commands that let windows.installerInclude, a

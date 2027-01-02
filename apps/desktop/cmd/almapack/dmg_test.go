@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"encoding/binary"
 	"encoding/hex"
+	"image/png"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -12,6 +13,24 @@ import (
 	"strings"
 	"testing"
 )
+
+func TestDMGBackgroundDimensions(t *testing.T) {
+	for name, tc := range map[string]struct {
+		data []byte
+		w, h int
+	}{
+		"1x": {dmgBackground, dmgWindowWidth, dmgWindowHeight},
+		"2x": {dmgBackground2x, dmgWindowWidth * 2, dmgWindowHeight * 2},
+	} {
+		cfg, err := png.DecodeConfig(bytes.NewReader(tc.data))
+		if err != nil {
+			t.Fatalf("%s png.DecodeConfig: %v", name, err)
+		}
+		if cfg.Width != tc.w || cfg.Height != tc.h {
+			t.Errorf("%s background = %dx%d, want %dx%d", name, cfg.Width, cfg.Height, tc.w, tc.h)
+		}
+	}
+}
 
 // TestMakeDMGLayout: the disk image shows the app beside an Applications
 // alias with the folder's icon, with mygo's Finder layout and the app's icon as the volume's.

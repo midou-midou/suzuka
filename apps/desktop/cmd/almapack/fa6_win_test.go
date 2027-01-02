@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/binary"
 	"os"
 	"path/filepath"
 	"strings"
@@ -31,16 +32,18 @@ func TestFa6NSISHooks(t *testing.T) {
 			}
 		}
 		for _, line := range []string{
-			`WriteRegStr HKCU "Software\Classes\Directory\shell\OpenWithSuzuka" "" "Open with Alma"`,
+			`WriteRegStr HKCU "Software\Classes\Directory\shell\OpenWithSuzuka" "" "Open with Suzuka"`,
 			`WriteRegStr HKCU "Software\Classes\Directory\shell\OpenWithSuzuka" "Icon" '"$INSTDIR\Suzuka.exe",0'`,
 			`WriteRegStr HKCU "Software\Classes\Directory\shell\OpenWithSuzuka\command" "" '"$INSTDIR\Suzuka.exe" "%1"'`,
-			`WriteRegStr HKCU "Software\Classes\Directory\Background\shell\OpenWithSuzuka" "" "Open with Alma"`,
+			`WriteRegStr HKCU "Software\Classes\Directory\Background\shell\OpenWithSuzuka" "" "Open with Suzuka"`,
 			`WriteRegStr HKCU "Software\Classes\Directory\Background\shell\OpenWithSuzuka" "Icon" '"$INSTDIR\Suzuka.exe",0'`,
 			`WriteRegStr HKCU "Software\Classes\Directory\Background\shell\OpenWithSuzuka\command" "" '"$INSTDIR\Suzuka.exe" "%V"'`,
-			`WriteRegStr HKCU "Software\Classes\*\shell\OpenWithSuzuka" "" "Open with Alma"`,
+			`WriteRegStr HKCU "Software\Classes\*\shell\OpenWithSuzuka" "" "Open with Suzuka"`,
 			`WriteRegStr HKCU "Software\Classes\*\shell\OpenWithSuzuka" "Icon" '"$INSTDIR\Suzuka.exe",0'`,
 			`WriteRegStr HKCU "Software\Classes\*\shell\OpenWithSuzuka\command" "" '"$INSTDIR\Suzuka.exe" "%1"'`,
 			`WriteRegStr HKCU "Software\Classes\Applications\Suzuka.exe\shell\open\command" "" '"$INSTDIR\Suzuka.exe" "%1"'`,
+			`LangString SUZUKA_WELCOME_TITLE ${LANG_ENGLISH}`,
+			`LangString SUZUKA_WELCOME_TITLE ${LANG_SIMPCHINESE}`,
 			`DeleteRegKey HKCU "Software\Classes\Directory\shell\OpenWithSuzuka"`,
 			`DeleteRegKey HKCU "Software\Classes\Directory\Background\shell\OpenWithSuzuka"`,
 			`DeleteRegKey HKCU "Software\Classes\*\shell\OpenWithSuzuka"`,
@@ -118,6 +121,37 @@ func TestFa6Include(t *testing.T) {
 	if b, err := os.ReadFile(nsh); err != nil || !strings.Contains(string(b), "!macro customUnInstall") {
 		t.Fatalf("include %s: %v", nsh, err)
 	}
+	if welcomePage, _ := win["installerWelcomePage"].(bool); !welcomePage {
+		t.Errorf("installerWelcomePage = %v, want true", win["installerWelcomePage"])
+	}
+	if headerRight, _ := win["installerHeaderRight"].(bool); !headerRight {
+		t.Errorf("installerHeaderRight = %v, want true", win["installerHeaderRight"])
+	}
+	if hdrInc, _ := win["installerHeaderInclude"].(string); hdrInc == "" {
+		t.Fatal("missing installerHeaderInclude")
+	} else if b, err := os.ReadFile(hdrInc); err != nil || !strings.Contains(string(b), "MUI_WELCOMEPAGE_TITLE") {
+		t.Fatalf("header include %s: %v", hdrInc, err)
+	}
+	checkBMP24 := func(field string, wantW, wantH uint32) {
+		t.Helper()
+		p, _ := win[field].(string)
+		b, err := os.ReadFile(p)
+		if err != nil {
+			t.Fatalf("%s (%s): %v", field, p, err)
+		}
+		if len(b) < 54 || b[0] != 'B' || b[1] != 'M' {
+			t.Fatalf("%s is not a valid BMP header", field)
+		}
+		gotW := binary.LittleEndian.Uint32(b[18:22])
+		gotH := binary.LittleEndian.Uint32(b[22:26])
+		bpp := binary.LittleEndian.Uint16(b[28:30])
+		comp := binary.LittleEndian.Uint32(b[30:34])
+		if gotW != wantW || gotH != wantH || bpp != 24 || comp != 0 {
+			t.Errorf("%s = %dx%d %dbpp comp=%d, want %dx%d 24bpp comp=0", field, gotW, gotH, bpp, comp, wantW, wantH)
+		}
+	}
+	checkBMP24("installerWelcomeBitmap", 328, 628)
+	checkBMP24("installerHeaderBitmap", 300, 114)
 	// Without takeover the uninstaller still removes the Run value.
 	p.z1.takeover = false
 	cfg = map[string]any{"identifier": "com.midou.suzuka"}

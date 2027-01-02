@@ -50,6 +50,37 @@ type Windows struct {
 	// the installer starts, at the end of the install, and in the
 	// uninstall before the app's folder is removed (see nsisHooks).
 	InstallerInclude string `json:"installerInclude"`
+	// InstallerHeaderInclude is an NSIS script included before MUI2.nsh
+	// and the page macros so the app can define MUI_* page texts, titles
+	// and visual options.
+	InstallerHeaderInclude string `json:"installerHeaderInclude,omitempty"`
+	// InstallerWelcomePage adds MUI_PAGE_WELCOME before MUI_PAGE_DIRECTORY.
+	InstallerWelcomePage bool `json:"installerWelcomePage,omitempty"`
+	// InstallerWelcomeBitmap is a 24-bit BMP (164x314 at 96 DPI, or 2x for
+	// HiDPI with AspectFitHeight) shown on the left of the welcome and
+	// finish pages (MUI_WELCOMEFINISHPAGE_BITMAP).
+	InstallerWelcomeBitmap string `json:"installerWelcomeBitmap,omitempty"`
+	// InstallerUnWelcomeBitmap overrides the uninstaller welcome/finish
+	// bitmap (MUI_UNWELCOMEFINISHPAGE_BITMAP); defaults to
+	// InstallerWelcomeBitmap when that is set.
+	InstallerUnWelcomeBitmap string `json:"installerUnWelcomeBitmap,omitempty"`
+	// InstallerHeaderBitmap is a 24-bit BMP (150x57 at 96 DPI, or 2x for
+	// HiDPI with AspectFitHeight) shown in the header of inner installer
+	// pages (MUI_HEADERIMAGE_BITMAP).
+	InstallerHeaderBitmap string `json:"installerHeaderBitmap,omitempty"`
+	// InstallerUnHeaderBitmap overrides the uninstaller header bitmap
+	// (MUI_HEADERIMAGE_UNBITMAP); defaults to InstallerHeaderBitmap when
+	// that is set.
+	InstallerUnHeaderBitmap string `json:"installerUnHeaderBitmap,omitempty"`
+	// InstallerHeaderRight places InstallerHeaderBitmap on the right side
+	// of the header (MUI_HEADERIMAGE_RIGHT).
+	InstallerHeaderRight bool `json:"installerHeaderRight,omitempty"`
+	// InstallerBackgroundColor is a 6-digit hex RGB color (e.g. "F4FFF9")
+	// used for MUI_BGCOLOR on the welcome and finish pages.
+	InstallerBackgroundColor string `json:"installerBackgroundColor,omitempty"`
+	// InstallerLanguages lists BCP 47 language tags (e.g. ["en", "zh-Hans"])
+	// for the NSIS installer when i18n catalogs are not configured.
+	InstallerLanguages []string `json:"installerLanguages,omitempty"`
 	// UninstallKey is the name of the app's key under
 	// HKCU\Software\Microsoft\Windows\CurrentVersion\Uninstall when it is
 	// not the identifier, e.g. the GUID of the electron-builder installer

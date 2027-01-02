@@ -557,26 +557,14 @@ func (p *packer) stage() error {
 		return err
 	}
 
-	// macOS 26/27 native multi-layer Liquid Glass icon: compile tools/icons/Suzuka.icon
-	// via actool into Contents/Resources/Assets.car + CFBundleIconName.
+	// macOS 26/27 native multi-layer Liquid Glass icon: pass tools/icons/Suzuka.icon
+	// to mygo's macos.icon so mygo compiles Assets.car + AppIcon.icns consistently
+	// with matching CFBundleIconFile=AppIcon.icns and CFBundleIconName=AppIcon.
 	var macLiquidGlassIcon string
 	if p.goos == "darwin" {
 		iconBundle := filepath.Join(p.repo, "tools", "icons", "Suzuka.icon")
 		if exists(iconBundle) {
-			partialPlist := filepath.Join(p.proj, "icon-partial.plist")
-			if err := command(p.repo, nil, "xcrun", "actool", iconBundle,
-				"--compile", res,
-				"--platform", "macosx",
-				"--minimum-deployment-target", "26.0",
-				"--app-icon", "Suzuka",
-				"--output-format", "human-readable-text",
-				"--output-partial-info-plist", partialPlist,
-			); err != nil {
-				logf("warning: actool Liquid Glass icon failed (falling back to .icns): %v", err)
-			} else if exists(filepath.Join(res, "Assets.car")) {
-				macLiquidGlassIcon = "Suzuka"
-				logf("compiled macOS Liquid Glass Assets.car from %s", iconBundle)
-			}
+			macLiquidGlassIcon = iconBundle
 		}
 	}
 
@@ -584,8 +572,16 @@ func (p *packer) stage() error {
 	ent := filepath.Join(p.wt, "packaging", "entitlements.mac.plist")
 	name, slug, identifier := "Suzuka", "suzuka", "com.midou.suzuka"
 	macPlist := macInfoPlist()
+	macCfg := map[string]any{
+		"minimumSystemVersion": macMinimumSystemVersion, // m12_macos12.go
+		"entitlements":         ent,
+		// The bundled Node runs JavaScript under the hardened runtime:
+		// it needs Electron's JIT and library-validation exemptions.
+		"helperEntitlements": map[string]string{z1RuntimeRel("darwin"): ent},
+		"infoPlist":          macPlist,
+	}
 	if macLiquidGlassIcon != "" {
-		macPlist["CFBundleIconName"] = macLiquidGlassIcon
+		macCfg["icon"] = macLiquidGlassIcon
 	}
 	cfg := map[string]any{
 		"name":       name,
@@ -596,14 +592,7 @@ func (p *packer) stage() error {
 		"icon":       filepath.Join(p.wt, "resources", "icon.png"),
 		"out":        filepath.Join(p.out, "app"),
 		"urlSchemes": []string{"suzuka"},
-		"macos": map[string]any{
-			"minimumSystemVersion": macMinimumSystemVersion, // m12_macos12.go
-			"entitlements":         ent,
-			// The bundled Node runs JavaScript under the hardened runtime:
-			// it needs Electron's JIT and library-validation exemptions.
-			"helperEntitlements": map[string]string{z1RuntimeRel("darwin"): ent},
-			"infoPlist":          macPlist,
-		},
+		"macos":      macCfg,
 	}
 	// Info.plist keys desktop-native's own mygo.json sets (speech input's
 	// NSMicrophoneUsageDescription, ...) win over the defaults above.
