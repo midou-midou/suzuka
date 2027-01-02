@@ -87,6 +87,11 @@ func (p *packer) x4BuildMacHelper(h x4MacHelper) (string, error) {
 			}
 		}
 	}
+	if iconSrc := filepath.Join(p.repo, "assets", "app-icons", "alma.icns"); exists(iconSrc) {
+		if err := copyFile(iconSrc, filepath.Join(work, "AppIcon.icns"), 0o644); err != nil {
+			return "", err
+		}
+	}
 	logf("Building %s from %s", h.app, src)
 	if out, err := exec.Command("/bin/bash", filepath.Join(work, "build.sh")).CombinedOutput(); err != nil {
 		lines := strings.Split(strings.TrimSpace(string(out)), "\n")

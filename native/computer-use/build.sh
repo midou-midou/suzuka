@@ -10,12 +10,23 @@ fi
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 APP_DIR="$SCRIPT_DIR/Alma Computer Use.app"
 MACOS_DIR="$APP_DIR/Contents/MacOS"
+RES_DIR="$APP_DIR/Contents/Resources"
 PLIST_SRC="$SCRIPT_DIR/Info.plist"
 PLIST_DST="$APP_DIR/Contents/Info.plist"
 SRC_DIR="$SCRIPT_DIR/src"
 
-mkdir -p "$MACOS_DIR"
+mkdir -p "$MACOS_DIR" "$RES_DIR"
 cp "$PLIST_SRC" "$PLIST_DST"
+
+ICON_SRC=""
+if [[ -f "$SCRIPT_DIR/AppIcon.icns" ]]; then
+    ICON_SRC="$SCRIPT_DIR/AppIcon.icns"
+elif [[ -f "$SCRIPT_DIR/../../assets/app-icons/alma.icns" ]]; then
+    ICON_SRC="$SCRIPT_DIR/../../assets/app-icons/alma.icns"
+fi
+if [[ -n "$ICON_SRC" ]]; then
+    cp "$ICON_SRC" "$RES_DIR/AppIcon.icns"
+fi
 
 SOURCES=(
     "$SRC_DIR/main.swift"
