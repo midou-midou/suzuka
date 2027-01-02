@@ -16,7 +16,7 @@ import Security
 ///   `notifications/initialized`. Other MCP methods (prompts/*,
 ///   resources/*) return method-not-found.
 /// - Auth: static bearer token written to a 0600 file (default
-///   `~/.alma/cu/mcp-token`). Every request must send
+///   `~/.suzuka/cu/mcp-token`). Every request must send
 ///   `Authorization: Bearer <token>` or gets 401.
 /// - Tool registry: a curated subset of Daemon verbs — ping, apps,
 ///   list_apps, windows, snap, get_app_state, click, type_text,
@@ -40,7 +40,7 @@ import Security
 final class MCPServer {
     static let shared = MCPServer()
 
-    private let queue = DispatchQueue(label: "com.yetone.alma.cu.mcp", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "com.midou.suzuka.cu.mcp", qos: .userInitiated)
     private var listener: NWListener?
     private weak var daemon: Daemon?
     private var bearerToken: String = ""
@@ -566,7 +566,7 @@ final class MCPServer {
 
     private static func defaultTokenPath() -> String {
         let home = ProcessInfo.processInfo.environment["HOME"] ?? NSHomeDirectory()
-        return (home as NSString).appendingPathComponent(".alma/cu/mcp-token")
+        return (home as NSString).appendingPathComponent(".suzuka/cu/mcp-token")
     }
 
     private static func generateToken() -> String {

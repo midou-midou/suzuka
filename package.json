@@ -43,7 +43,6 @@
     "typecheck": "tsc -p configs/tsconfig.json --noEmit",
     "websearch:beijing": "tsx apps/server/src/tools/webSearch.integration.ts",
     "prepare": "husky",
-    "build:web": "cd apps/desktop && go run ./cmd/almapack -web-only build/web",
     "package:server": "tsx tools/scripts/build-server-package.ts",
     "verify:release": "tsx tools/scripts/verify-release-feed.ts"
   },
@@ -170,5 +169,15 @@
     "typescript": "^5.9.3",
     "vitest": "^4.0.14"
   },
-  "main": "out/main/index.js"
+  "main": "out/main/index.js",
+  "workspaces": [
+    "apps/server",
+    "apps/tui",
+    "apps/relay",
+    "apps/status",
+    "packages/*"
+  ],
+  "overrides": {
+    "node-abi": "^4.24.0"
+  }
 }

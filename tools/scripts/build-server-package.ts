@@ -12,11 +12,10 @@
  *     runtime/node         Node.js
  *     lib/                 server.mjs, tui.mjs, *.worker.js, node_modules/
  *     resources/           laid out like Electron's Resources dir
- *     resources/web/       browser UI
  *
  * Run it on the target platform (the CI runner of that arch, or a container):
  *
- *   pnpm build:server && pnpm build:tui && pnpm build:web && pnpm download-vendors
+ *   pnpm build:server && pnpm build:tui && pnpm download-vendors
  *   pnpm package:server            → dist-electron/alma-server-<version>-linux-<arch>.tar.gz
  *
  * Options: --out <dir> (default dist-electron), --skip-tarball (stage only).
@@ -109,7 +108,6 @@ function copy(from: string, to: string) {
 const serverBundle = requireFile('bin/server.mjs', 'pnpm build:server');
 const tuiBundle = requireFile('bin/tui.mjs', 'pnpm build:tui');
 const workers = SERVER_WORKERS.map(worker => requireFile(worker.outfile, 'pnpm build:server'));
-const webDist = requireFile('desktop-native/build/web/index.html', 'pnpm build:web');
 const vendorTools = ['bun', 'uv', 'rtk', 'lark-cli'].map(tool => ({
     tool,
     dir: requireFile(`vendor/${tool}/linux-${arch}`, 'pnpm download-vendors'),
@@ -183,7 +181,6 @@ copy(path.join(root, 'bin/alma'), path.join(resources, 'cli', 'alma'));
 copy(path.join(root, 'electron/tts'), path.join(resources, 'tts'));
 copy(path.join(root, 'electron/chrome-extension'), path.join(resources, 'chrome-extension'));
 for (const { tool, dir } of vendorTools) copy(dir, path.join(resources, tool));
-copy(path.dirname(webDist), path.join(resources, 'web'));
 
 // The Go server (server-go's cmd/alma-server) in front of Node, which it
 // runs as its child. Pure Go (SQLite through WebAssembly): CGO_ENABLED=0.
@@ -249,19 +246,13 @@ async function smokeTest() {
             if (Date.now() > deadline) throw new Error('the server did not answer within 90s');
             try {
                 const health = await fetch(`http://127.0.0.1:${port}/api/health`);
-                const page = await fetch(`http://127.0.0.1:${port}/`);
-                // The web UI is the native app built for browsers (almapack
-                // -web-only): a loader page that fetches one .wasm. Both must
-                // be served — the React page's <div id="root"> is gone since
-                // 72d57377b, and looking for it failed every Linux build.
-                const wasm = health.ok && page.ok ? /fetch\("([^"]+\.wasm)"\)/.exec(await page.text())?.[1] : undefined;
-                if (wasm && (await fetch(new URL(wasm, `http://127.0.0.1:${port}/`))).ok) break;
+                if (health.ok) break;
             } catch {
                 // Not listening yet.
             }
             await new Promise(resolve => setTimeout(resolve, 500));
         }
-        console.log('Smoke test: the packaged server started and served the web UI');
+        console.log('Smoke test: the packaged server started and answered /api/health');
     } catch (error) {
         console.error(`Smoke test failed: ${error instanceof Error ? error.message : String(error)}\n${output}`);
         process.exitCode = 1;

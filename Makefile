@@ -6,7 +6,7 @@ DEV_DATA_DIR ?= $(HOME)/.suzuka-dev
 
 .DEFAULT_GOAL := help
 
-.PHONY: help dev dev-isolated dev-server build build-server build-web package android android-build ios check test typecheck clean-dev-data
+.PHONY: help dev dev-isolated dev-server build build-server package android android-build ios check test typecheck clean-dev-data
 
 help: ## Show available make targets
 	@awk 'BEGIN {FS = ":.*##"; printf "Usage:\n  make \033[36m<target>\033[0m\n\nTargets:\n"} /^[a-zA-Z0-9_-]+:.*?##/ { printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2 }' $(MAKEFILE_LIST)
@@ -23,9 +23,6 @@ dev-server: ## Build and start backend server with isolated port & data dir
 
 build-server: ## Build backend server (bin/server.mjs)
 	pnpm build:server
-
-build-web: ## Build Web (WASM) UI
-	pnpm build:web
 
 build: ## Build backend server and desktop binary
 	pnpm build

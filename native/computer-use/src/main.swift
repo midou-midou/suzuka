@@ -97,5 +97,5 @@ func printUsage() {
 
 func defaultSocketPath() -> String {
     let home = FileManager.default.homeDirectoryForCurrentUser.path
-    return "\(home)/Library/Application Support/Alma/computer-use.sock"
+    return "\(home)/Library/Application Support/SuzukaData/computer-use.sock"
 }

@@ -56,7 +56,7 @@ async function startServer(): Promise<ChildProcess> {
         child.on('message', (msg: { type?: string; port?: number }) => {
             if (msg?.type === 'server-ready' && msg.port) {
                 clearTimeout(timeout);
-                process.env.ALMA_API_URL = `http://localhost:${msg.port}`;
+                process.env.SUZUKA_API_URL = `http://localhost:${msg.port}`;
                 resolve(child);
             }
         });
@@ -105,7 +105,7 @@ async function main() {
         process.stderr.write(chalk.dim('  Starting server...\n'));
         try {
             serverChild = await startServer();
-            process.stderr.write(chalk.green('✓') + chalk.dim(` Server ready at ${process.env.ALMA_API_URL}\n`));
+            process.stderr.write(chalk.green('✓') + chalk.dim(` Server ready at ${process.env.SUZUKA_API_URL}\n`));
         } catch (err: unknown) {
             const message = err instanceof Error ? err.message : String(err);
             console.error(chalk.red('x') + chalk.dim(` Failed to start server: ${message}`));

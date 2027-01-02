@@ -3,7 +3,7 @@
  */
 
 function getBaseUrl(): string {
-    return process.env.ALMA_API_URL || 'http://localhost:23001';
+    return process.env.SUZUKA_API_URL || 'http://localhost:23015';
 }
 
 export interface Thread {

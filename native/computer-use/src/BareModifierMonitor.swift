@@ -375,14 +375,14 @@ final class BareModifierMonitor {
         // round-trip AND avoids the race where focus changes between
         // hotkey press and frontmost query (e.g. alma starts coming
         // forward in the background, becomes frontmost, and we end
-        // up appshotting ourselves). Excluding com.yetone.alma here
+        // up appshotting ourselves). Excluding com.midou.suzuka here
         // is belt + suspenders.
         DispatchQueue.global(qos: .userInitiated).async {
             var payload: [String: Any] = [
                 "type": "down",
                 "hotkey": hk.rawValue,
             ]
-            if let front = Appshot.frontmostWindow(excludeBundleId: "com.yetone.alma") {
+            if let front = Appshot.frontmostWindow(excludeBundleId: "com.midou.suzuka") {
                 payload["frontmost"] = front.toDict()
             }
             AppshotEvents.shared.broadcast(topic: "appshot.monitor", payload: payload)

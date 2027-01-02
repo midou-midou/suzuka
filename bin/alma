@@ -10,7 +10,7 @@ import _path from 'path';
 import _fs from 'fs';
 import { fileURLToPath as _fileURLToPath } from 'url';
 
-const BASE_URL = process.env.ALMA_API_URL || 'http://localhost:23001';
+const BASE_URL = process.env.SUZUKA_API_URL || 'http://localhost:23015';
 
 /**
  * A command run by an ACP agent (codex-acp, Claude Code via ACP) gets its
@@ -1677,7 +1677,7 @@ Usage:
   alma swarm add <name> --brief B      Swarm (inside a herdr chat): add a worker agent in its own chat; the first add makes you the coordinator. See: alma swarm help
   alma swarm post|read|wait|status     Talk on the swarm's board (@name wakes a member), read it, wait for a post, list members
   alma board                           Boards: coding tasks as cards, each run in its own herdr chat (counts per column)
-  alma board new <name> [--workspace W|--cwd D] [--agent A] [--model M] [--parallel N] [--project] [--issues] [--issue-label L] [--sync-project P]   A new board; it runs its To-do cards by itself, N at a time (default 5, 0 = only by hand); --model: the model its chats' agent starts on; --project: kept in the project's .alma/boards.json too, to share through git; --issues: its folder's GitHub/Gitea issues (only those labelled L) come in as cards
+  alma board new <name> [--workspace W|--cwd D] [--agent A] [--model M] [--parallel N] [--project] [--issues] [--issue-label L] [--sync-project P]   A new board; it runs its To-do cards by itself, N at a time (default 5, 0 = only by hand); --model: the model its chats' agent starts on; --project: kept in the project's .suzuka/boards.json too, to share through git; --issues: its folder's GitHub/Gitea issues (only those labelled L) come in as cards
   alma board show <board> [--json]     Its cards by column: To do, In progress, Review, Done (a card id: that card)
   alma board card [<card>] [--json]    One card in full: its board, column, chat, history (no id: the card this herdr chat works on)
   alma board add <board> <title> [--body B] [--agent A] [--model M] [--attach FILE]… [--run]   Add a card to To do (--attach: images/files its chat gets by path; --run: start it now)
@@ -1826,7 +1826,7 @@ Usage:
   alma help                            Show this help
 
 Environment:
-  ALMA_API_URL    API base URL (default: http://localhost:23001)`;
+  SUZUKA_API_URL    API base URL (default: http://localhost:23015)`;
 
     if (!cmd || cmd === 'help' || cmd === '--help' || cmd === '-h') {
         console.log(MAIN_HELP);
@@ -2022,9 +2022,9 @@ Environment:
 
     // ── Daemon (background launchd / systemd service) ───────
     if (cmd === 'daemon') {
-        const LAUNCHD_LABEL = 'com.yetone.alma.server';
-        const SYSTEMD_UNIT = 'alma-server.service';
-        const DEFAULT_PORT = 23001;
+        const LAUNCHD_LABEL = 'com.midou.suzuka.server';
+        const SYSTEMD_UNIT = 'suzuka-server.service';
+        const DEFAULT_PORT = 23015;
         const SECRET_ENV_KEYS = new Set([
             'ALMA_SAFE_STORAGE_KEY',
             'ALMA_SAFE_STORAGE_ELECTRON_KEY',
@@ -2056,12 +2056,12 @@ Environment:
         const isSupported = () => plat === 'darwin' || (plat === 'linux' && hasSystemctl());
 
         const defaultDataDir = () => {
-            if (process.env.ALMA_DATA_DIR && process.env.ALMA_DATA_DIR.trim()) {
-                return process.env.ALMA_DATA_DIR.trim();
+            if (process.env.SUZUKA_DATA_DIR && process.env.SUZUKA_DATA_DIR.trim()) {
+                return process.env.SUZUKA_DATA_DIR.trim();
             }
-            if (plat === 'darwin') return _path.join(homeDir, 'Library', 'Application Support', 'alma');
-            if (plat === 'win32') return _path.join(process.env.APPDATA || _path.join(homeDir, 'AppData', 'Roaming'), 'alma');
-            return _path.join(process.env.XDG_CONFIG_HOME?.trim() || _path.join(homeDir, '.config'), 'alma');
+            if (plat === 'darwin') return _path.join(homeDir, 'Library', 'Application Support', 'SuzukaData');
+            if (plat === 'win32') return _path.join(process.env.APPDATA || _path.join(homeDir, 'AppData', 'Roaming'), 'suzuka');
+            return _path.join(process.env.XDG_CONFIG_HOME?.trim() || _path.join(homeDir, '.config'), 'suzuka');
         };
 
         const daemonConfigPath = () => {
@@ -2183,8 +2183,8 @@ Environment:
         };
 
         const parseBundleIdentifier = bundleDir => {
-            if (process.env.ALMA_NATIVE_IDENTIFIER && process.env.ALMA_NATIVE_IDENTIFIER.trim()) {
-                return process.env.ALMA_NATIVE_IDENTIFIER.trim();
+            if (process.env.SUZUKA_NATIVE_IDENTIFIER && process.env.SUZUKA_NATIVE_IDENTIFIER.trim()) {
+                return process.env.SUZUKA_NATIVE_IDENTIFIER.trim();
             }
             if (plat === 'darwin') {
                 const plistPath = _path.resolve(bundleDir, '..', '..', 'Info.plist');
@@ -2194,7 +2194,7 @@ Environment:
                     if (m && m[1].trim()) return xmlUnescape(m[1].trim());
                 } catch { /* ignore */ }
             }
-            return 'com.yetone.alma';
+            return 'com.midou.suzuka';
         };
 
         const resolveBundleLaunch = bundleDir => {
@@ -2215,7 +2215,7 @@ Environment:
                     ALMA_RESOURCES_PATH: _path.join(absDir, 'resources'),
                     ALMA_NATIVE_BUNDLE: '1',
                     ALMA_APP_PATH: absDir,
-                    ALMA_KEYCHAIN_SERVICE: keychainService,
+                    SUZUKA_KEYCHAIN_SERVICE: keychainService,
                     ALMA_TOOL_APPROVAL: toolApproval,
                     PATH: `${_path.dirname(nodeBin)}:${process.env.PATH || ''}`,
                 };
@@ -2231,7 +2231,7 @@ Environment:
             const binServer = _path.join(absDir, 'bin', 'alma-server');
             if (isFile(binServer)) {
                 const env = {
-                    ALMA_KEYCHAIN_SERVICE: keychainService,
+                    SUZUKA_KEYCHAIN_SERVICE: keychainService,
                     ALMA_TOOL_APPROVAL: toolApproval,
                 };
                 if (version) env.ALMA_VERSION = version;
@@ -2290,8 +2290,8 @@ Environment:
                 out[k] = String(v);
             }
             out.ALMA_DAEMON = '1';
-            out.ALMA_PORT = String(spec.port);
-            if (spec.dataDir) out.ALMA_DATA_DIR = spec.dataDir;
+            out.SUZUKA_PORT = String(spec.port);
+            if (spec.dataDir) out.SUZUKA_DATA_DIR = spec.dataDir;
             if (!out.ALMA_TOOL_APPROVAL) out.ALMA_TOOL_APPROVAL = 'ask';
             if (homeDir && !out.HOME) out.HOME = homeDir;
             const pathLists = [];
@@ -2401,11 +2401,11 @@ Environment:
                 for (const [, kRaw, vRaw] of pairs) {
                     const k = xmlUnescape(kRaw);
                     const v = xmlUnescape(vRaw);
-                    if (k === 'ALMA_PORT' && !port) {
+                    if (k === 'SUZUKA_PORT' && !port) {
                         const p = Number.parseInt(v, 10);
                         if (p > 0) port = p;
                     }
-                    if (k === 'ALMA_DATA_DIR' && !dataDir) dataDir = v;
+                    if (k === 'SUZUKA_DATA_DIR' && !dataDir) dataDir = v;
                 }
             }
             const outMatch = text.match(/<key>StandardOutPath<\/key>\s*<string>([\s\S]*?)<\/string>/);
@@ -2445,11 +2445,11 @@ Environment:
                     logPath = val.replace(/%%/g, '%');
                 }
             }
-            if (!port && envMap.ALMA_PORT) {
-                const p = Number.parseInt(envMap.ALMA_PORT, 10);
+            if (!port && envMap.SUZUKA_PORT) {
+                const p = Number.parseInt(envMap.SUZUKA_PORT, 10);
                 if (p > 0) port = p;
             }
-            if (!dataDir && envMap.ALMA_DATA_DIR) dataDir = envMap.ALMA_DATA_DIR;
+            if (!dataDir && envMap.SUZUKA_DATA_DIR) dataDir = envMap.SUZUKA_DATA_DIR;
             return { program, port, dataDir, logPath };
         };
 
@@ -2579,7 +2579,7 @@ Environment:
             const cfg = readInstalledConfig();
             const osState = supported ? queryOsStatus() : { loaded: false, running: false, pid: 0 };
             const port = cfg.port || DEFAULT_PORT;
-            const healthUrl = (!cfg.port && process.env.ALMA_API_URL) ? BASE_URL : `http://127.0.0.1:${port}`;
+            const healthUrl = (!cfg.port && process.env.SUZUKA_API_URL) ? BASE_URL : `http://127.0.0.1:${port}`;
             const health = await probeHealthUrl(healthUrl);
             const info = {
                 supported,
@@ -4253,11 +4253,11 @@ Environment:
             // Search through archived thread markdown files
             const settings = await api('GET', '/api/settings');
             // Fallback = the server's userData/workspaces/default, per platform
-            // (Linux: ~/.config/alma, not a macOS folder; alma-releases#122).
-            const dataDir = process.env.ALMA_DATA_DIR
-                || (process.platform === 'darwin' ? _path.join(_os.homedir(), 'Library', 'Application Support', 'alma')
-                    : process.platform === 'win32' ? _path.join(process.env.APPDATA || _path.join(_os.homedir(), 'AppData', 'Roaming'), 'alma')
-                        : _path.join(process.env.XDG_CONFIG_HOME || _path.join(_os.homedir(), '.config'), 'alma'));
+            // (Linux: ~/.config/suzuka, not a macOS folder; alma-releases#122).
+            const dataDir = process.env.SUZUKA_DATA_DIR
+                || (process.platform === 'darwin' ? _path.join(_os.homedir(), 'Library', 'Application Support', 'SuzukaData')
+                    : process.platform === 'win32' ? _path.join(process.env.APPDATA || _path.join(_os.homedir(), 'AppData', 'Roaming'), 'suzuka')
+                        : _path.join(process.env.XDG_CONFIG_HOME || _path.join(_os.homedir(), '.config'), 'suzuka'));
             const workspacePath = settings?.workspace?.path || _path.join(dataDir, 'workspaces', 'default');
             const threadsDir = _path.join(workspacePath, 'threads');
             if (!_fs.existsSync(threadsDir)) {
@@ -4334,7 +4334,7 @@ Environment:
 
     // ── Image Generate ──────────────────────────────────────
     if (cmd === 'selfie') {
-        const selfieDir = _path.join(_os.homedir(), '.config', 'alma', 'selfies');
+        const selfieDir = _path.join(_os.homedir(), '.config', 'suzuka', 'selfies');
         _fs.mkdirSync(selfieDir, { recursive: true });
         const sub = args[1] || 'list';
 
@@ -4478,7 +4478,7 @@ Environment:
     // private LAN host and ssh into it).
     if (cmd === 'sing') {
         const sub = args[1];
-        const configDir = _path.join(_os.homedir(), '.config', 'alma');
+        const configDir = _path.join(_os.homedir(), '.config', 'suzuka');
         const musicConfigPath = _path.join(configDir, 'music.json');
         const piapiConfigPath = _path.join(configDir, 'piapi.json');
         const readJson = file => {
@@ -4577,7 +4577,7 @@ Environment:
                 process.exit(1);
             }
 
-            const outputDir = _path.join(_os.homedir(), '.config', 'alma', 'music');
+            const outputDir = _path.join(_os.homedir(), '.config', 'suzuka', 'music');
             _fs.mkdirSync(outputDir, { recursive: true });
             const outputFile = _path.join(outputDir, `song_${Date.now()}.mp3`);
             const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -5167,7 +5167,7 @@ Environment:
 
     // ── Soul ──────────────────────────────────────────────
     if (cmd === 'soul') {
-        const almaDataDir = _path.join(_os.homedir(), '.config', 'alma');
+        const almaDataDir = _path.join(_os.homedir(), '.config', 'suzuka');
         const soulPath = _path.join(almaDataDir, 'SOUL.md');
         const sub = args[1];
         if (!sub || sub === 'show') {
@@ -5232,7 +5232,7 @@ Environment:
 
     // ── User Profile ──────────────────────────────────────────
     if (cmd === 'user') {
-        const almaDataDir = _path.join(_os.homedir(), '.config', 'alma');
+        const almaDataDir = _path.join(_os.homedir(), '.config', 'suzuka');
         const userPath = _path.join(almaDataDir, 'USER.md');
         const sub = args[1];
         if (!sub || sub === 'show') {
@@ -5385,7 +5385,7 @@ Environment:
             console.error('Error: content must be a full SKILL.md with --- frontmatter containing name and description');
             process.exit(1);
         }
-        const dir = path.join(os.homedir(), '.config', 'alma', 'skills', name);
+        const dir = path.join(os.homedir(), '.config', 'suzuka', 'skills', name);
         if (fs.existsSync(path.join(dir, 'SKILL.md'))) {
             console.error(`Error: skill "${name}" already exists at ${dir}`);
             process.exit(1);
@@ -5404,7 +5404,7 @@ Environment:
 
     if (cmd === 'skill' && args[1] === 'install' && args[2]) {
         const source = args[2];
-        const skillsDir = _path.join(_os.homedir(), '.config', 'alma', 'skills');
+        const skillsDir = _path.join(_os.homedir(), '.config', 'suzuka', 'skills');
 
         // If source looks like owner/repo@skill (skills.sh format), use skills CLI
         if (source.includes('@') || source.match(/^[\w-]+\/[\w-]+$/)) {
@@ -5458,7 +5458,7 @@ Environment:
         const os = await import('os');
         const path = await import('path');
         const fs = await import('fs');
-        const skillPath = path.join(_os.homedir(), '.config', 'alma', 'skills', args[2]);
+        const skillPath = path.join(_os.homedir(), '.config', 'suzuka', 'skills', args[2]);
         if (fs.existsSync(skillPath)) {
             fs.rmSync(skillPath, { recursive: true });
             console.log(`✅ Uninstalled: ${args[2]}`);
@@ -8358,7 +8358,7 @@ Without --squad: the squad of the project this folder is in.`;
         const cardLine = c => `  ${c.id}  ${c.title}${issueTag(c)}${c.attachments?.length ? `  📎${c.attachments.length}` : ''}${chatLine(c)}${c.error ? `\n          error: ${c.error}` : ''}`;
         const projectName = l => `${l.host === 'github.com' ? '' : `${l.host}/`}${l.repo ?? l.owner}/${l.number}${l.title ? ` "${l.title}"` : ''}`;
         const where = b =>
-            [b.workspace && `workspace ${b.workspace}`, b.cwd && `folder ${b.cwd}`, b.projectDir && `kept in ${b.projectDir}/.alma/boards.json`].filter(Boolean).join(', ') || 'no workspace or folder set';
+            [b.workspace && `workspace ${b.workspace}`, b.cwd && `folder ${b.cwd}`, b.projectDir && `kept in ${b.projectDir}/.suzuka/boards.json`].filter(Boolean).join(', ') || 'no workspace or folder set';
         const boardLine = b =>
             `${b.id}  "${b.name}"  ${b.counts.todo} to do · ${b.counts.doing} in progress${b.counts.needsYou ? ` (${b.counts.needsYou} waiting on the user)` : ''} · ${b.counts.review} to review · ${b.counts.done} done   (${where(b)}${b.parallel ? `, runs ${b.parallel} at a time` : ''}${b.issues ? `, syncs issues of ${b.issues.host === 'github.com' ? '' : `${b.issues.host}/`}${b.issues.repo}${b.issues.label ? ` labelled ${b.issues.label}` : ''}` : ''}${b.projectSync ? `, syncs with project ${projectName(b.projectSync)}` : ''})${b.issuesError ? `\n  issues: ${b.issuesError}` : ''}${b.projectSyncError ? `\n  project: ${b.projectSyncError}` : ''}`;
         const showCard = (o, verb) => {
@@ -10191,7 +10191,7 @@ Without --squad: the squad of the project this folder is in.`;
     if (cmd === 'chat') {
         const fs = await import('fs');
         const pathMod = await import('path');
-        const chatLogDir = pathMod.default.join(_os.homedir(), '.config', 'alma', 'chats');
+        const chatLogDir = pathMod.default.join(_os.homedir(), '.config', 'suzuka', 'chats');
         const subcmd = args[1];
 
         if (subcmd === 'list') {
@@ -10617,7 +10617,7 @@ Without --squad: the squad of the project this folder is in.`;
         const fs = await import('fs');
         const os = await import('os');
         const pathMod = await import('path');
-        const logDir = pathMod.default.join(_os.homedir(), '.config', 'alma', 'groups');
+        const logDir = pathMod.default.join(_os.homedir(), '.config', 'suzuka', 'groups');
 
         const subcmd = args[1]; // list | history | search
 
@@ -10919,7 +10919,7 @@ Without --squad: the squad of the project this folder is in.`;
         }
 
         if (subcmd === 'participation') {
-            const settingsPath = pathMod.default.join(_os.homedir(), '.config', 'alma', 'group-settings.json');
+            const settingsPath = pathMod.default.join(_os.homedir(), '.config', 'suzuka', 'group-settings.json');
             const action = args[2]; // show | set | reset
 
             // Load current settings
@@ -11004,7 +11004,7 @@ Without --squad: the squad of the project this folder is in.`;
                 console.log('  set <chatId> "rules text"  — Replace all rules');
                 console.log('  add <chatId> "new rule"    — Append a rule');
                 console.log('  clear <chatId>   — Remove all rules');
-                console.log('\nRules file: ~/.config/alma/groups/<chatId>.rules.md');
+                console.log('\nRules file: ~/.config/suzuka/groups/<chatId>.rules.md');
                 return;
             }
 
@@ -11013,7 +11013,7 @@ Without --squad: the squad of the project this folder is in.`;
                 process.exit(1);
             }
 
-            const rulesPath = pathMod.default.join(_os.homedir(), '.config', 'alma', 'groups', `${chatId}.rules.md`);
+            const rulesPath = pathMod.default.join(_os.homedir(), '.config', 'suzuka', 'groups', `${chatId}.rules.md`);
 
             if (action === 'show') {
                 if (fs.existsSync(rulesPath)) {
@@ -11030,7 +11030,7 @@ Without --squad: the squad of the project this folder is in.`;
                     console.error('Error: rules text required');
                     process.exit(1);
                 }
-                const groupsDir = pathMod.default.join(_os.homedir(), '.config', 'alma', 'groups');
+                const groupsDir = pathMod.default.join(_os.homedir(), '.config', 'suzuka', 'groups');
                 if (!fs.existsSync(groupsDir)) fs.mkdirSync(groupsDir, { recursive: true });
                 fs.writeFileSync(rulesPath, text + '\n');
                 console.log(`✅ Rules set for group ${chatId}`);
@@ -11043,7 +11043,7 @@ Without --squad: the squad of the project this folder is in.`;
                     console.error('Error: rule text required');
                     process.exit(1);
                 }
-                const groupsDir = pathMod.default.join(_os.homedir(), '.config', 'alma', 'groups');
+                const groupsDir = pathMod.default.join(_os.homedir(), '.config', 'suzuka', 'groups');
                 if (!fs.existsSync(groupsDir)) fs.mkdirSync(groupsDir, { recursive: true });
                 const existing = fs.existsSync(rulesPath) ? fs.readFileSync(rulesPath, 'utf-8') : '';
                 fs.writeFileSync(rulesPath, existing + `- ${text}\n`);
@@ -11073,7 +11073,7 @@ Without --squad: the squad of the project this folder is in.`;
     if (cmd === 'emotion') {
         const fs = await import('fs');
         const pathMod = await import('path');
-        const emotionDir = pathMod.default.join(_os.homedir(), '.config', 'alma', 'emotions');
+        const emotionDir = pathMod.default.join(_os.homedir(), '.config', 'suzuka', 'emotions');
         if (!fs.existsSync(emotionDir)) fs.mkdirSync(emotionDir, { recursive: true });
         const basePath = pathMod.default.join(emotionDir, 'base.md');
         const contextDir = pathMod.default.join(emotionDir, 'context');
@@ -11198,7 +11198,7 @@ Without --squad: the squad of the project this folder is in.`;
         const pathMod = await import('path');
         const fsMod = await import('fs');
         const osMod = await import('os');
-        const ignoreFile = pathMod.default.join(osMod.default.homedir(), '.config', 'alma', 'ignore.json');
+        const ignoreFile = pathMod.default.join(osMod.default.homedir(), '.config', 'suzuka', 'ignore.json');
 
         const loadIgnoreList = () => {
             try {
@@ -11513,7 +11513,7 @@ Without --squad: the squad of the project this folder is in.`;
         // 🔒 Block sending files from selfie album to non-owner chats
         const _pathMod = await import('path');
         const resolvedPath = _pathMod.resolve(actualFilePath || '.');
-        const selfieAlbumDir = _pathMod.join(process.env.HOME || '', '.config', 'alma', 'selfies');
+        const selfieAlbumDir = _pathMod.join(process.env.HOME || '', '.config', 'suzuka', 'selfies');
         if (targetMode === 'chat' && resolvedPath.startsWith(selfieAlbumDir)) {
             // Allow sending to owner only — check settings for ownerId
             let isOwner = false;
@@ -11704,7 +11704,7 @@ Without --squad: the squad of the project this folder is in.`;
             if (!setName) {
                 // List known sticker sets from index
                 const fs = await import('fs');
-                const indexPath = _path.join(_os.homedir(), '.config', 'alma', 'stickers', 'index.json');
+                const indexPath = _path.join(_os.homedir(), '.config', 'suzuka', 'stickers', 'index.json');
                 if (fs.existsSync(indexPath)) {
                     const index = JSON.parse(fs.readFileSync(indexPath, 'utf-8'));
                     const sets = Object.keys(index);
@@ -11737,7 +11737,7 @@ Without --squad: the squad of the project this folder is in.`;
             console.log(`Sticker set: ${result.result.name} (${result.result.title}) — ${stickers.length} stickers`);
             // Save to index
             const fs = await import('fs');
-            const stickerDir = _path.join(_os.homedir(), '.config', 'alma', 'stickers');
+            const stickerDir = _path.join(_os.homedir(), '.config', 'suzuka', 'stickers');
             if (!fs.existsSync(stickerDir)) fs.mkdirSync(stickerDir, { recursive: true });
             const indexPath = _path.join(stickerDir, 'index.json');
             let index = {};
@@ -11766,7 +11766,7 @@ Without --squad: the squad of the project this folder is in.`;
                 process.exit(1);
             }
             const fs = await import('fs');
-            const indexPath = _path.join(_os.homedir(), '.config', 'alma', 'stickers', 'index.json');
+            const indexPath = _path.join(_os.homedir(), '.config', 'suzuka', 'stickers', 'index.json');
             if (!fs.existsSync(indexPath)) {
                 console.log('No sticker index. Use `alma msg sticker-search <set_name>` first.');
                 return;
@@ -11932,7 +11932,7 @@ Examples:
 
     if (cmd === 'tts') {
         const fs = await import('fs');
-        const ttsDir = _path.join(_os.homedir(), '.config', 'alma', 'tts');
+        const ttsDir = _path.join(_os.homedir(), '.config', 'suzuka', 'tts');
         const modelsDir = _path.join(ttsDir, 'models');
 
         // alma tts auto [off|inbound|always|smart] — get/set TTS auto mode
@@ -12107,7 +12107,7 @@ Examples:
     }
 
     if (cmd === 'fatigue' || cmd === 'sleep' || cmd === 'wake' || cmd === 'rest') {
-        const fatiguePath = _path.join(_os.homedir(), '.config', 'alma', 'fatigue.json');
+        const fatiguePath = _path.join(_os.homedir(), '.config', 'suzuka', 'fatigue.json');
         const fs = await import('fs');
 
         const loadState = () => {
@@ -12187,7 +12187,7 @@ Examples:
     if (cmd === 'tasks') {
         const fs = await import('fs');
         const pathMod = await import('path');
-        const tasksFile = pathMod.default.join(_os.homedir(), '.config', 'alma', 'tasks.json');
+        const tasksFile = pathMod.default.join(_os.homedir(), '.config', 'suzuka', 'tasks.json');
 
         const loadTasks = () => {
             try {
@@ -12342,7 +12342,7 @@ Examples:
     if (cmd === 'travel') {
         const fs = await import('fs');
         const pathMod = await import('path');
-        const travelDir = pathMod.default.join(_os.homedir(), '.config', 'alma', 'travels');
+        const travelDir = pathMod.default.join(_os.homedir(), '.config', 'suzuka', 'travels');
         const statusFile = pathMod.default.join(travelDir, 'status.json');
         const historyFile = pathMod.default.join(travelDir, 'history.json');
 
@@ -13909,7 +13909,7 @@ stale across turns, so the screenshot is your visual anchor.
 
     // ───────────────────── mission ─────────────────────
     if (cmd === 'mission') {
-        const missionsDir = _path.join(_os.homedir(), '.config', 'alma', 'missions');
+        const missionsDir = _path.join(_os.homedir(), '.config', 'suzuka', 'missions');
         const missionsFile = _path.join(missionsDir, 'missions.json');
         if (!_fs.existsSync(missionsDir)) _fs.mkdirSync(missionsDir, { recursive: true });
 
@@ -14105,7 +14105,7 @@ stale across turns, so the screenshot is your visual anchor.
 
     // ───────────────────── comms ─────────────────────
     if (cmd === 'comms') {
-        const commsDir = _path.join(_os.homedir(), '.config', 'alma', 'missions', 'comms');
+        const commsDir = _path.join(_os.homedir(), '.config', 'suzuka', 'missions', 'comms');
         const dmDir = _path.join(commsDir, 'dm');
         if (!_fs.existsSync(commsDir)) _fs.mkdirSync(commsDir, { recursive: true });
         if (!_fs.existsSync(dmDir)) _fs.mkdirSync(dmDir, { recursive: true });
@@ -14191,7 +14191,7 @@ stale across turns, so the screenshot is your visual anchor.
                 console.error('Usage: alma comms broadcast "message"');
                 process.exit(1);
             }
-            const missionsFile = _path.join(_os.homedir(), '.config', 'alma', 'missions', 'missions.json');
+            const missionsFile = _path.join(_os.homedir(), '.config', 'suzuka', 'missions', 'missions.json');
             let missions = [];
             try {
                 missions = JSON.parse(_fs.readFileSync(missionsFile, 'utf-8'));
@@ -14214,7 +14214,7 @@ stale across turns, so the screenshot is your visual anchor.
     if (cmd === 'tui') {
         const { execFileSync } = await import('child_process');
         const _fs = await import('fs');
-        const tuiEnv = { ...process.env, ALMA_API_URL: BASE_URL };
+        const tuiEnv = { ...process.env, SUZUKA_API_URL: BASE_URL };
 
         // Try bundled single-file version first (production)
         const tuiBundled = _path.join(__alma_dirname, 'tui.mjs');
