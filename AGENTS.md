@@ -1,20 +1,26 @@
 # AGENTS.md
 
-Read `CLAUDE.md`: it is the rulebook for every agent in this repository,
-not only Claude Code. The rule agents break most:
+Project guidelines for every agent working in this repository:
 
 ## Every UI is MyGo (`apps/desktop/`); the React/Electron UI is gone
 
 - The desktop app users run is the native app in
   `apps/desktop/` (Go + MyGo, module `suzuka/apps/desktop`). Every desktop UI change goes there.
-- The browser Web UI of `alma-server` is the same native app built for
-  browsers (`apps/desktop/main_js.go`, GOOS=js GOARCH=wasm): `pnpm
-  build:web` builds it into `apps/desktop/build/web`, and every package
-  stages it as `resources/web` (`apps/desktop/cmd/almapack/web.go`).
-- The React renderer (`src/`, `web/`, `connected.html`) is removed. Don't
+- The React renderer (`src/`, `web/`, `connected.html`) and browser WASM Web UI are removed. Don't
   add a web/React UI back: a new UI surface is MyGo. Contracts the backend
   and the clients share live in `packages/shared/`.
 - `apps/server/` (formerly `electron/`) is the Node/TS backend (`alma-server`, `@suzuka/server`), and `apps/server-go/` is the Go backend (`suzuka/apps/server-go`). The retired Electron shell (`main.ts`, `preload.ts`, windows, IPC) should not be fixed or extended.
+
+## Platform build priority
+
+- Prioritize building and handling **macOS**, **Windows**, and **Android** targets.
+- **Do NOT build iOS** (`apps/ios/`) unless explicitly instructed by the user.
+
+## Change tracking & verification status (`docs/changes/`)
+
+- Every code modification task MUST be recorded under `docs/changes/` (create a dated task folder such as `docs/changes/YYYY-MM-DD-<task-name>/README.md` documenting what changed, what was preserved, and verification results) and registered in the task-status index table at `docs/changes/README.md`.
+- **Documentation-only changes do NOT count as tracked tasks**: edits that only modify documentation (such as `README.md`, `AGENTS.md`, or other docs/assets without code changes) MUST NOT be recorded under `docs/changes/` or added to `docs/changes/README.md`.
+- **Never claim end-to-end (E2E) verification without actually running it**: if a task has not been verified through real end-to-end testing (e.g., only dev build/unit tests were run, or a release package has not been built and tested), you MUST NOT mark it as having passed E2E testing. Always record the exact actual status (such as `已跑过开发验证，尚未打正式包`).
 
 ## Credit who reported it
 

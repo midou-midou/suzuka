@@ -1,62 +1,40 @@
-# Alma
+<h1 align="center">Suzuka · 铃鹿</h1>
 
-Alma is an AI agent harness and the GUI client for [herdr](https://herdr.dev)
-on macOS, Windows, Linux, iPhone and Android. It shows every Claude Code, Codex
-and pi agent as a chat, tells you which one needs you, and lets you answer from
-your desk or your phone. It also has its own agent with every major model
-provider, skills, MCP, a built-in browser and local memory.
+<p align="center">
+  在电脑上和 AI 一起做事，出门后用手机接着聊。
+</p>
 
-**Download**: installers for macOS, Windows and Linux, the Android APK and the
-iPhone beta (TestFlight) are at [alma.now](https://alma.now/#download). You
-don't need to build anything. The docs are there too.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/readme/suzuka-dark.png">
+    <img src="assets/readme/suzuka-light.png" width="100%" alt="Suzuka 的 macOS 界面，展示一段按日落时间安排海边拍摄的示例对话">
+  </picture>
+</p>
 
-## Repository layout
+Suzuka 是一款个人 AI 助手。你可以在同一个窗口里和不同模型对话、查阅资料，也可以把任务交给 Claude Code、Codex 等智能体，随时查看进度。
 
-| Path | What it is |
-| --- | --- |
-| `desktop-native/` | The desktop app: Go + [Mygo](https://github.com/egoist/mygo) (vendored and patched in `third_party/mygo`), native windows on macOS, Windows and Linux |
-| `electron/` | `alma-server`, the headless Node.js backend the desktop app runs as a sidecar: REST + WebSocket API, SQLite (Drizzle), AI SDK providers, channels, relay and push |
-| `server-go/` | The Go port of `alma-server`; it owns the port and runs the Node server as a child for what is not ported yet |
-| `ios-native/` | iOS / iPadOS app (Swift 6, SwiftUI) |
-| `android-native/` | Android app (Kotlin, Jetpack Compose) |
-| `relay-server/` | Deployment of the end-to-end encrypted relay that connects phones to a desktop |
-| `shared/` | Contracts the backend and the clients share: locales, the thread ledger spec, relay E2E, API types, themes |
-| `website/` | alma.now and its docs |
-| `postmortem/` | Incident write-ups. Read the related ones before changing an area |
+## 从一句话开始
 
-## Building
+> 周六想去海边拍日落。假设 17:20 日落，帮我排个轻松点的拍摄计划。
 
-Requirements: Go (version in `desktop-native/go.mod`), Node.js 22+, pnpm 10.
+有了初稿，你可以附上路线图，让 Suzuka 把步行时间算进去。想试试另一条路线？从那条消息分出一段新对话，原来的计划也会保留。
 
-```sh
-pnpm install
-pnpm build:server              # bin/server.mjs, the alma-server bundle
-cd desktop-native && go run .  # the desktop app; it starts alma-server on 23001+
-```
+## 同时跟进几件事
 
-Packaging: `desktop-native/scripts/package.sh` (see `desktop-native/PACKAGING.md`).
+- **按项目整理对话**　把工作和个人计划放进不同的工作区。下次回来，搜索关键词就能找到之前讨论过的细节。
+- **在对话旁查看结果**　打开侧栏就能浏览文件、查看改动或预览网页。对照结果继续提问时，聊天记录就在旁边。
+- **及时回应智能体**　多个任务同时进行时，可以看到谁还在工作、谁在等你确认。点进对应的会话就能回复。
 
-Mobile:
+## 离开电脑，接着聊
 
-```sh
-cd ios-native && xcodegen generate && open Alma.xcodeproj
-cd android-native && ./gradlew :app:assembleDebug
-```
+手机与电脑配对后，只要桌面端保持在线，你就能在手机上查看会话、补充要求，或回复正在等待确认的智能体。
 
-## Tests
+---
 
-```sh
-cd desktop-native && go test ./...   # desktop
-cd server-go && go test ./...        # Go server
-pnpm exec vitest run                 # Node server and shared TypeScript
-pnpm typecheck
-cd android-native && ./gradlew :app:testDebugUnitTest
-```
+<p align="center">
+  桌面端 &nbsp; macOS · Windows · Linux &emsp;｜&emsp; 移动端 &nbsp; Android · iOS
+</p>
 
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md). Report security issues privately as described in [SECURITY.md](SECURITY.md).
-
-## License
-
-[MIT](LICENSE). Bundled third-party code keeps its own license: see `desktop-native/THIRD_PARTY_NOTICES.md` and the `LICENSE` files next to vendored code.
+<p align="center">
+  Fork by <a href="https://alma.now">Alma</a> &nbsp;·&nbsp; Copyright (c) 2025-2026 yetone &nbsp;·&nbsp; <a href="LICENSE">MIT License</a>
+</p>
