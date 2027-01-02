@@ -29,11 +29,12 @@ type tkState struct {
 	tsSnap    map[string]bool       // cards closing instantly from a pinned header (ts_task.go)
 
 	// slash commands (tk_slash.go)
-	acp      map[string]*tkACPList // by thread id + "\x00" + provider id
-	plugins  []api.TkPluginCommand
-	plugAt   time.Time
-	plugGet  bool
-	slashGen int // bumps as an ACP or plugin list loads
+	acp           map[string]*tkACPList         // by thread id + "\x00" + provider id
+	acpByProvider map[string][]api.TkACPCommand // last non-empty list per provider id
+	plugins       []api.TkPluginCommand
+	plugAt        time.Time
+	plugGet       bool
+	slashGen      int // bumps as an ACP or plugin list loads
 
 	// the composer's remote folder picker (tk_remote.go)
 	ws    wsState
@@ -70,4 +71,5 @@ type tkSubRun struct {
 type tkACPList struct {
 	cmds    []api.TkACPCommand
 	loading bool
+	triedAt time.Time
 }

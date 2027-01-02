@@ -13,14 +13,14 @@ func TestMenusTrayItemsTranslated(t *testing.T) {
 	prev := i18n.Language()
 	t.Cleanup(func() { i18n.SetLanguage(prev) })
 	want := map[string][]string{
-		"en": {"Show Alma", "Quick Chat", "", "Activity Recorder", "", "Settings", "", "Quit Alma"},
-		"zh": {"显示 Alma", "快速对话", "", "活动记录器", "", "设置", "", "退出 Alma"},
-		"ja": {"Alma を表示", "クイックチャット", "", "アクティビティレコーダー", "", "設定", "", "Alma を終了"},
+		"en": {"Show Suzuka", "New Chat", "Quick Chat", "", "Settings", "", "Quit Suzuka"},
+		"zh": {"显示 Suzuka", "新建对话", "快速对话", "", "设置", "", "退出 Suzuka"},
+		"ja": {"Suzuka を表示", "新規チャット", "クイックチャット", "", "設定", "", "Suzuka を終了"},
 	}
 	for lang, labels := range want {
 		i18n.SetLanguage(lang)
 		a := New()
-		items := a.menusTrayItems(i18n.T("tray.activityRecorder", ""), i18n.T("tray.startRecording", ""))
+		items := a.menusTrayItems()
 		if len(items) != len(labels) {
 			t.Fatalf("%s: %d items, want %d", lang, len(items), len(labels))
 		}
@@ -99,8 +99,9 @@ func TestMenusTrayFaceReadsOnBothBars(t *testing.T) {
 			x, y int
 			ink  bool
 		}{
-			{"hair", 18, 6, tc.hair}, {"face", 20, 28, tc.face},
-			{"left eye", 11, 20, tc.eye}, {"right eye", 22, 19, tc.eye},
+			{"hair", 18, 7, tc.hair}, {"face", 25, 23, tc.face},
+			{"profile eye", 24, 19, tc.eye}, {"glint", 10, 14, false},
+			{"bubble tail", 7, 31, true},
 		} {
 			_, _, _, a := img.At(p.x, p.y).RGBA()
 			if a >>= 8; (a > 160) != p.ink || a > 95 && a <= 160 {

@@ -13,23 +13,27 @@ import (
 func init() {
 	for i, s := range skSources {
 		if s.src == "codex" {
-			n := skSources[i]
-			n.src, n.key, n.fb = "agents", "settings.skills.agentsSkills", "Agent Skills"
+			agents := s
+			agents.src, agents.key, agents.fb = "agents", "settings.skills.agentsSkills", "Agent Skills"
+			gemini := s
+			gemini.src, gemini.key, gemini.fb = "gemini", "settings.skills.geminiSkills", "Gemini / Antigravity Skills"
 			skSources = append(skSources[:i+1], append([]struct {
 				src, key, fb string
 				icon         *ui.SVG
-			}{n}, skSources[i+1:]...)...)
+			}{agents, gemini}, skSources[i+1:]...)...)
 			break
 		}
 	}
 	for i, g := range cmpSkillGroups {
 		if g.source == "codex" {
-			n := cmpSkillGroups[i]
-			n.source, n.key, n.fallback = "agents", "chat.skills.agents", "Agent Skills"
+			agents := g
+			agents.source, agents.key, agents.fallback = "agents", "chat.skills.agents", "Agent Skills"
+			gemini := g
+			gemini.source, gemini.key, gemini.fallback = "gemini", "chat.skills.gemini", "Gemini / Antigravity Skills"
 			cmpSkillGroups = append(cmpSkillGroups[:i+1], append([]struct {
 				source, key, fallback string
 				icon                  *ui.SVG
-			}{n}, cmpSkillGroups[i+1:]...)...)
+			}{agents, gemini}, cmpSkillGroups[i+1:]...)...)
 			break
 		}
 	}
@@ -40,6 +44,7 @@ var n1SkillFolders = []struct{ folder, key, fb, path, source string }{
 	{"claudeCode", "settings.skills.claudeCodeSkills", "Claude Code Skills", "~/.claude/skills", "claude-code"},
 	{"codex", "settings.skills.codexSkills", "Codex CLI", "~/.codex/skills", "codex"},
 	{"agents", "settings.skills.agentsSkills", "Agent Skills", "~/.agents/skills", "agents"},
+	{"gemini", "settings.skills.geminiSkills", "Gemini / Antigravity Skills", "~/.gemini", "gemini"},
 	{"claudePlugins", "settings.skills.marketplaceSkills", "Marketplace Skills", "~/.claude/plugins", "marketplace"},
 }
 

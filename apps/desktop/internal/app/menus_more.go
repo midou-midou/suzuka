@@ -429,8 +429,6 @@ var pmFeatureItems = []struct {
 	hook, feat string
 }{
 	{luImage, "gallery.title", "Gallery", "open-gallery", featGallery},
-	{luMusic, "liveCoding.title", "Live Coding", "open-live-coding", featLiveCoding},
-	{luCamera, "capture.title", "Capture Window", "open-window-capture", featCapture},
 	{pmCalendarClock, "timeClues.title", "Time clues", "open-time-clues", featTimeClues},
 	{luPaperclip, "references.scratch.title", "References", "open-references", featReferences},
 }

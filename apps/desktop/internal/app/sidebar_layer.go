@@ -68,7 +68,7 @@ func (a *App) sbClusterRest(open bool) float32 {
 		// traffic lights hold the left end anyway; on Windows and Linux
 		// nothing does, and a cluster pushed right left the corner empty,
 		// as if kept for traffic lights (Discord: WuSix).
-		return max(rest, a.sb.width-sbClusterEndPad-sbClusterW)
+		return max(rest, a.sb.width-sbClusterEndPad-a.sbClusterWidth())
 	}
 	return rest
 }
@@ -144,7 +144,7 @@ func (a *App) sbAnimating() bool { return a.sb.fv.mainAnimating }
 // held at the left would put it under the sidebar.
 func (a *App) sbTopBarStart() float32 {
 	if sbNavInCluster() {
-		return max(a.sb.fv.clusterX+sbClusterW+10-a.sb.fv.mainLeft, 12)
+		return max(a.sb.fv.clusterX+a.sbClusterWidth()+10-a.sb.fv.mainLeft, 12)
 	}
 	return max(a.sb.fv.clusterX+91-a.sb.fv.mainLeft, 3)
 }
@@ -156,10 +156,19 @@ func sbNavInCluster() bool { return !w3On() }
 
 const (
 	sbClusterGap = 3.25
-	// sbClusterW is the cluster's width with back and forward in it:
-	// five buttons on one even beat.
-	sbClusterW = 5*iconBtn + 4*sbClusterGap
+	// sbClusterW is the cluster's full width with back, forward and crystal:
+	// six buttons on one even beat.
+	sbClusterW = 6*iconBtn + 5*sbClusterGap
 )
+
+// sbClusterWidth is the cluster's current width, accounting for whether the
+// crystallization dock button is enabled.
+func (a *App) sbClusterWidth() float32 {
+	if a.featOn(featCrystal) {
+		return sbClusterW
+	}
+	return 5*iconBtn + 4*sbClusterGap
+}
 
 // sbChrome is the toggle, search and new-chat cluster over the window,
 // moving with the layer: the toggle's PanelLeftDashed turns 180° as the
@@ -205,6 +214,7 @@ func (a *App) sbChrome(c *ui.Context, p *theme.Palette) {
 			a.openPalette() // both sides' chats, the settings and the actions
 		}
 		a.sbNewButton(c, p)
+		a.pjCrystalDock(c, p)
 	})
 }
 
@@ -220,7 +230,11 @@ func (a *App) sbClusterSplit() float32 {
 		return 0
 	}
 	lead := s.fv.clusterX + 3*iconBtn + 3*sbClusterGap // where search sits, joined
-	end := s.fv.layerW - sbClusterEndPad - 2*iconBtn - sbClusterGap
+	tailCount := float32(2)
+	if a.featOn(featCrystal) {
+		tailCount = 3
+	}
+	end := s.fv.layerW - sbClusterEndPad - tailCount*iconBtn - (tailCount-1)*sbClusterGap
 	return max(end-lead, 0)
 }
 

@@ -323,6 +323,7 @@ func (a *App) sbFrame() {
 // every load and settings broadcast).
 func (a *App) sbApplySettings(tree map[string]any) {
 	a.sbInit()
+	a.quotaApplySettings(tree)
 	s := &a.sb
 	u, _ := tree["ui"].(map[string]any)
 	if u == nil {

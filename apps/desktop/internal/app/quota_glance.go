@@ -26,14 +26,21 @@ const (
 	quotaEvery   = time.Minute     // the server answers from what it has kept
 	quotaAgain   = 3 * time.Second // some were still being read
 	quotaFresh   = 15 * time.Second
-	quotaMarkMax = 4
+	quotaMarkMax = 6
 	quotaLow     = 10 // percent left from which a figure stands out
 	quotaPinKey  = "alma-quota-pins"
+	quotaPinSep  = "::"
 
-	quotaPanelW = 332
-	quotaNameW  = 96 // the windows' names, so every bar starts at one line
-	quotaLeftW  = 34
-	quotaResetW = 88
+	quotaPanelMinW = 332
+	quotaPanelMaxW = 680
+	quotaNameMinW  = 96 // minimum window-name column width, so every bar starts at one line
+	quotaBarMinW   = 72
+	quotaLeftMinW  = 34
+	quotaResetMinW = 88
+	quotaWinPinW   = 19.5
+	quotaRowGap    = 8
+	quotaRowIndent = 20.5
+	quotaRowPad    = 6.5
 )
 
 type quotaGlance struct {
@@ -215,6 +222,140 @@ func quotaFigure(q *api.QuotaAccount) (text string, low bool) {
 	return q.Balance, false
 }
 
+// quotaWindowFigure is one window's figure in the foot.
+func quotaWindowFigure(w api.GatewayQuotaWindow) (text string, low bool) {
+	if w.Text == "" && !w.Unlimited {
+		left := max(0, min(100, 100-w.Used))
+		return brOaPct(math.Round(left)), left <= quotaLow
+	}
+	return gwQuotaWindowLeft(w), false
+}
+
+// quotaWinPinID uniquely identifies a window of an account for pinning.
+func quotaWinPinID(accountID string, w api.GatewayQuotaWindow) string {
+	return accountID + quotaPinSep + w.Group + quotaPinSep + w.Name
+}
+
+type quotaPick struct {
+	key  string
+	q    *api.QuotaAccount
+	win  *api.GatewayQuotaWindow
+	text string
+	tag  string
+	low  bool
+}
+
+// quotaShortGroup shortens a model group name for the compact footer pill.
+func quotaShortGroup(group string) string {
+	group = strings.TrimSpace(group)
+	if head, _, ok := strings.Cut(group, " "); ok && head != "" {
+		return head
+	}
+	return group
+}
+
+// quotaShortWindow shortens a canonical window name for the compact footer pill.
+func quotaShortWindow(w api.GatewayQuotaWindow) string {
+	head, rest, more := strings.Cut(w.Name, " · ")
+	if more && rest != "" {
+		return rest
+	}
+	switch head {
+	case "5 hours":
+		return "5h"
+	case "7 days", "Weekly":
+		return "7d"
+	case "Month", "Monthly":
+		return "1m"
+	default:
+		return gwQuotaWindowName(w)
+	}
+}
+
+// quotaShortTag builds a compact disambiguator when multiple windows of the
+// same account are pinned to the footer.
+func quotaShortTag(w api.GatewayQuotaWindow, peers []*api.GatewayQuotaWindow) string {
+	if len(peers) < 2 {
+		return ""
+	}
+	diffGroup, diffName := false, false
+	for _, other := range peers {
+		if other.Group != w.Group {
+			diffGroup = true
+		}
+		if other.Name != w.Name {
+			diffName = true
+		}
+	}
+	switch {
+	case diffGroup && diffName:
+		g := quotaShortGroup(w.Group)
+		n := quotaShortWindow(w)
+		if g == "" {
+			return n
+		}
+		return g + " " + n
+	case diffGroup:
+		if g := quotaShortGroup(w.Group); g != "" {
+			return g
+		}
+		return quotaShortWindow(w)
+	default:
+		return quotaShortWindow(w)
+	}
+}
+
+// quotaPicks resolves the items to display in the sidebar footer: pinned
+// accounts and/or individual windows if any match, otherwise the default
+// best account per vendor.
+func quotaPicks(list []*api.QuotaAccount, pins []string) []quotaPick {
+	if len(pins) > 0 {
+		var out []quotaPick
+		acctWinIdx := map[string][]int{}
+		for _, q := range list {
+			if slices.Contains(pins, q.ID) {
+				if text, low := quotaFigure(q); text != "" {
+					out = append(out, quotaPick{key: q.ID, q: q, text: text, low: low})
+				}
+			}
+			for i := range q.Windows {
+				w := &q.Windows[i]
+				id := quotaWinPinID(q.ID, *w)
+				if !slices.Contains(pins, id) {
+					continue
+				}
+				if text, low := quotaWindowFigure(*w); text != "" {
+					acctWinIdx[q.ID] = append(acctWinIdx[q.ID], len(out))
+					out = append(out, quotaPick{key: id, q: q, win: w, text: text, low: low})
+				}
+			}
+		}
+		if len(out) > 0 {
+			for _, idxs := range acctWinIdx {
+				if len(idxs) < 2 {
+					continue
+				}
+				peers := make([]*api.GatewayQuotaWindow, len(idxs))
+				for i, idx := range idxs {
+					peers[i] = out[idx].win
+				}
+				for _, idx := range idxs {
+					out[idx].tag = quotaShortTag(*out[idx].win, peers)
+				}
+			}
+			return out
+		}
+	}
+	chosen := quotaChosen(list, nil)
+	out := make([]quotaPick, 0, len(chosen))
+	for _, q := range chosen {
+		if text, low := quotaFigure(q); text != "" {
+			out = append(out, quotaPick{key: q.ID, q: q, text: text, low: low})
+		}
+	}
+	return out
+}
+
 // quotaVendor names whose account it is: the agent it is for when there is
 // one.
 func quotaVendor(q *api.QuotaAccount) string {
@@ -292,6 +433,57 @@ func (g *quotaGlance) pinned() []string {
 	return g.pins
 }
 
+func (g *quotaGlance) setPins(pins []string) {
+	g.pins = pins
+	raw, _ := json.Marshal(pins)
+	cvLocalSet(quotaPinKey, string(raw))
+}
+
+func (a *App) quotaSyncPins(pins []string) {
+	if a.client == nil {
+		return
+	}
+	out := make([]string, len(pins))
+	copy(out, pins)
+	c := a.client
+	ctx := a.ctx
+	if ctx == nil {
+		ctx = context.Background()
+	}
+	go func() {
+		reqCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
+		defer cancel()
+		_ = c.UpdateSettings(reqCtx, map[string]any{"ui": map[string]any{"quotaPins": out}})
+	}()
+}
+
+func (a *App) quotaApplySettings(tree map[string]any) {
+	g := &a.sb.quota
+	u, _ := tree["ui"].(map[string]any)
+	if u != nil {
+		if raw, ok := u["quotaPins"]; ok {
+			var pins []string
+			if arr, ok := raw.([]any); ok {
+				for _, item := range arr {
+					if s, ok := item.(string); ok && s != "" {
+						pins = append(pins, s)
+					}
+				}
+			}
+			prev := g.pinned()
+			g.read = true
+			if !slices.Equal(prev, pins) {
+				g.setPins(pins)
+			}
+			return
+		}
+	}
+	// Migrate existing local pins to server settings once so mobile clients can read them.
+	if local := g.pinned(); len(local) > 0 {
+		a.quotaSyncPins(local)
+	}
+}
+
 func (g *quotaGlance) togglePin(id string) {
 	pins := slices.Clone(g.pinned())
 	if i := slices.Index(pins, id); i >= 0 {
@@ -299,9 +491,31 @@ func (g *quotaGlance) togglePin(id string) {
 	} else {
 		pins = append(pins, id)
 	}
-	g.pins = pins
-	raw, _ := json.Marshal(pins)
-	cvLocalSet(quotaPinKey, string(raw))
+	g.setPins(pins)
+}
+
+func (g *quotaGlance) toggleAccountPin(q *api.QuotaAccount) {
+	pins := slices.Clone(g.pinned())
+	if i := slices.Index(pins, q.ID); i >= 0 {
+		pins = slices.Delete(pins, i, i+1)
+	} else {
+		prefix := q.ID + quotaPinSep
+		pins = slices.DeleteFunc(pins, func(p string) bool { return strings.HasPrefix(p, prefix) })
+		pins = append(pins, q.ID)
+	}
+	g.setPins(pins)
+}
+
+func (g *quotaGlance) toggleWindowPin(accountID string, w api.GatewayQuotaWindow) {
+	id := quotaWinPinID(accountID, w)
+	pins := slices.Clone(g.pinned())
+	if i := slices.Index(pins, id); i >= 0 {
+		pins = slices.Delete(pins, i, i+1)
+	} else {
+		pins = slices.DeleteFunc(pins, func(p string) bool { return p == accountID })
+		pins = append(pins, id)
+	}
+	g.setPins(pins)
 }
 
 // quotaTip is a mark's line in the tooltip.
@@ -314,6 +528,24 @@ func quotaTip(q *api.QuotaAccount, now time.Time) string {
 		}
 	} else if q.Balance != "" {
 		s += " · " + q.Balance
+	}
+	return s
+}
+
+func quotaPickTip(pk quotaPick, now time.Time) string {
+	if pk.win == nil {
+		return quotaTip(pk.q, now)
+	}
+	w := *pk.win
+	s := pk.q.Name + " · " + gwQuotaWindowName(w)
+	if w.Text == "" && !w.Unlimited {
+		left := max(0, min(100, 100-w.Used))
+		s += " · " + brOaClT("left", "{{pct}} left", "pct", brOaPct(math.Round(left)))
+	} else {
+		s += " · " + gwQuotaWindowLeft(w)
+	}
+	if w.ResetsAt != "" {
+		s += " · " + brOaClT("resetsAt", "resets {{time}}", "time", brOaResetTime(w.ResetsAt, now))
 	}
 	return s
 }
@@ -356,14 +588,15 @@ func quotaBrand(q *api.QuotaAccount) *ui.SVG {
 // ---- the foot ----
 
 const (
-	quotaMarkBox = 12
-	quotaMarkGap = 3.5
-	quotaMarkSep = 8
-	quotaMarkPad = 5.6875
+	quotaMarkBox    = 12
+	quotaMarkGap    = 3.5
+	quotaMarkTagGap = 2.5
+	quotaMarkSep    = 8
+	quotaMarkPad    = 5.6875
 )
 
-// quotaMarks draws as many of the chosen accounts as fit in a foot w wide
-// with taken of it in use.
+// quotaMarks draws as many of the chosen accounts/metrics as fit in a foot w
+// wide with taken of it in use.
 func (a *App) quotaMarks(c *ui.Context, p *theme.Palette, f *quotaFrom, w, taken float32) {
 	g := &a.sb.quota
 	if f == nil || len(f.accounts) == 0 {
@@ -371,18 +604,16 @@ func (a *App) quotaMarks(c *ui.Context, p *theme.Palette, f *quotaFrom, w, taken
 		return
 	}
 	list := quotaOrder(f.accounts)
-	type mark struct {
-		q    *api.QuotaAccount
-		text string
-		low  bool
-	}
-	var marks []mark
+	var marks []quotaPick
 	var tips []string
 	used, now := float32(2*quotaMarkPad), time.Now()
-	for _, q := range quotaChosen(list, g.pinned()) {
-		text, low := quotaFigure(q)
-		tw, _ := c.MeasureText(0, ui.Span{Text: text, Size: 11, Weight: 500})
+	for _, pk := range quotaPicks(list, g.pinned()) {
+		tw, _ := c.MeasureText(0, ui.Span{Text: pk.text, Size: 11, Weight: 500})
 		need := quotaMarkBox + quotaMarkGap + tw + 1
+		if pk.tag != "" {
+			tagW, _ := c.MeasureText(0, ui.Span{Text: pk.tag, Size: 10})
+			need += tagW + quotaMarkTagGap
+		}
 		if len(marks) > 0 {
 			need += quotaMarkSep
 		}
@@ -390,8 +621,8 @@ func (a *App) quotaMarks(c *ui.Context, p *theme.Palette, f *quotaFrom, w, taken
 			break
 		}
 		used += need
-		marks = append(marks, mark{q, text, low})
-		tips = append(tips, quotaTip(q, now))
+		marks = append(marks, pk)
+		tips = append(tips, quotaPickTip(pk, now))
 	}
 	title := i18n.T("sidebar.quota.title", "Quota left")
 	if len(marks) == 0 {
@@ -413,7 +644,7 @@ func (a *App) quotaMarks(c *ui.Context, p *theme.Palette, f *quotaFrom, w, taken
 	b.Transition(colorFade(hoverDuration))
 	b.Children(func() {
 		for _, m := range marks {
-			ui.Row(c.Key(m.q.ID)).Gap(quotaMarkGap).AlignItems(ui.Center).Shrink(0).Children(func() {
+			ui.Row(c.Key(m.key)).Gap(quotaMarkGap).AlignItems(ui.Center).Shrink(0).Children(func() {
 				quotaIcon(c, p, m.q, quotaMarkBox)
 				fg := p.MutedForeground
 				if m.low {
@@ -421,6 +652,9 @@ func (a *App) quotaMarks(c *ui.Context, p *theme.Palette, f *quotaFrom, w, taken
 				}
 				if m.q.AsOf != "" {
 					fg = fg.Alpha(0.55) // the figure of an earlier day
+				}
+				if m.tag != "" {
+					ui.Text(c, m.tag).FontSize(10).LineHeight(lhXs).TextColor(p.MutedForeground.Alpha(0.8)).NoWrap()
 				}
 				ui.Text(c, m.text).FontSize(11).FontWeight(500).LineHeight(lhXs).TextColor(fg).NoWrap()
 			})
@@ -435,15 +669,102 @@ func (a *App) quotaMarks(c *ui.Context, p *theme.Palette, f *quotaFrom, w, taken
 	a.quotaPanel(c, p, b, f, list, title)
 }
 
+type quotaPanelLayout struct {
+	panelW float32
+	nameW  float32
+	leftW  float32
+	resetW float32
+}
+
+// measureQuotaPanel computes column and panel widths so every metric label
+// fits cleanly without ellipsis truncation.
+func measureQuotaPanel(c *ui.Context, list []*api.QuotaAccount, now time.Time) quotaPanelLayout {
+	lay := quotaPanelLayout{
+		panelW: quotaPanelMinW,
+		nameW:  quotaNameMinW,
+		leftW:  quotaLeftMinW,
+	}
+	chrome := float32(2*(menuPanelPad+menuPanelBorder) + 2*quotaRowPad + 6)
+	var headMaxW, textWinMaxW float32
+	hasBar := false
+	for _, q := range list {
+		nw, _ := c.MeasureText(0, ui.Span{Text: q.Name, Size: textXs, Weight: 500})
+		hw := float32(14) + 6.5 + float32(math.Ceil(float64(nw))) + 6.5 + quotaWinPinW
+		who := q.Account
+		if q.Plan != "" {
+			who = strings.TrimPrefix(who+" · "+q.Plan, " · ")
+		}
+		if who != "" {
+			ww, _ := c.MeasureText(0, ui.Span{Text: who, Size: 11})
+			hw += float32(math.Ceil(float64(ww))) + 6.5
+		}
+		if q.Balance != "" {
+			bw, _ := c.MeasureText(0, ui.Span{Text: q.Balance, Size: 11, Weight: 500})
+			hw += float32(math.Ceil(float64(bw))) + 6.5
+		}
+		if hw > headMaxW {
+			headMaxW = hw
+		}
+		for _, w := range q.Windows {
+			name := gwQuotaWindowName(w)
+			tw, _ := c.MeasureText(0, ui.Span{Text: name, Size: 11})
+			needName := float32(math.Ceil(float64(tw))) + 4
+			if w.Text != "" || w.Unlimited {
+				lw, _ := c.MeasureText(0, ui.Span{Text: gwQuotaWindowLeft(w), Size: 11})
+				rowW := quotaRowIndent + needName + quotaRowGap + float32(math.Ceil(float64(lw))) + 4 + quotaRowGap + quotaWinPinW
+				if rowW > textWinMaxW {
+					textWinMaxW = rowW
+				}
+				continue
+			}
+			hasBar = true
+			if needName > lay.nameW {
+				lay.nameW = needName
+			}
+			left := max(0, min(100, 100-w.Used))
+			pct := brOaPct(math.Round(left))
+			pw, _ := c.MeasureText(0, ui.Span{Text: pct, Size: 11, Weight: 500})
+			if needLeft := float32(math.Ceil(float64(pw))) + 2; needLeft > lay.leftW {
+				lay.leftW = needLeft
+			}
+			if w.ResetsAt != "" {
+				reset := brOaClT("resetsAt", "resets {{time}}", "time", quotaResetTime(w.ResetsAt, now))
+				rw, _ := c.MeasureText(0, ui.Span{Text: reset, Size: 11})
+				needReset := max(float32(quotaResetMinW), float32(math.Ceil(float64(rw)))+4)
+				if needReset > lay.resetW {
+					lay.resetW = needReset
+				}
+			}
+		}
+	}
+	var barRowW float32
+	if hasBar {
+		// indent + name + gap + bar + gap + left + [gap + reset] + gap + pin
+		barRowW = quotaRowIndent + lay.nameW + quotaRowGap + quotaBarMinW + quotaRowGap + lay.leftW + quotaRowGap + quotaWinPinW
+		if lay.resetW > 0 {
+			barRowW += quotaRowGap + lay.resetW
+		}
+	}
+	wantW := max(float32(quotaPanelMinW), chrome+max(barRowW, max(headMaxW, textWinMaxW)))
+	if wantW > quotaPanelMaxW {
+		excess := wantW - quotaPanelMaxW
+		lay.nameW = max(float32(quotaNameMinW), lay.nameW-excess)
+		wantW = quotaPanelMaxW
+	}
+	lay.panelW = wantW
+	return lay
+}
+
 // quotaPanel is every account with its windows, over the foot.
 func (a *App) quotaPanel(c *ui.Context, p *theme.Palette, b ui.Element, f *quotaFrom, list []*api.QuotaAccount, title string) {
 	g := &a.sb.quota
 	if !g.pres.shown(g.open) {
 		return
 	}
+	lay := measureQuotaPanel(c, list, time.Now())
 	keep := true
 	ui.PopoverBase(c, b, &keep, func(panel ui.Element) {
-		menuPanel(panel, p, quotaPanelW).MaxHeight(460)
+		menuPanel(panel, p, lay.panelW).MaxHeight(460)
 		panel.AttachTo(b, ui.AnchorTopLeft, ui.AnchorBottomLeft).Margin(0, 0, 6.5, 0)
 		v := g.pres.progress(panel, g.open, radixDuration, ui.CubicBezier(.23, 1, .32, 1))
 		sc := .95 + .05*v
@@ -477,7 +798,7 @@ func (a *App) quotaPanel(c *ui.Context, p *theme.Palette, b ui.Element, f *quota
 						if i > 0 {
 							ui.Box(c.Key("line-"+q.ID)).Height(1).Shrink(0).Margin(0, 6.5).Background(p.Border.Alpha(0.6))
 						}
-						a.quotaRow(c, p, q)
+						a.quotaRow(c, p, q, lay)
 					}
 				})
 			})
@@ -501,14 +822,30 @@ func quotaResetTime(iso string, now time.Time) string {
 	return fxSysMonthDay(t)
 }
 
-func (a *App) quotaRow(c *ui.Context, p *theme.Palette, q *api.QuotaAccount) {
+func quotaPinButton(c *ui.Context, p *theme.Palette, key string, pinned bool) bool {
+	icon, label := sbIPin, i18n.T("sidebar.quota.pin", "Show in the sidebar")
+	fg := p.MutedForeground
+	if pinned {
+		icon, label = sbIPinFill, i18n.T("sidebar.quota.unpin", "Take out of the sidebar")
+		fg = p.Foreground
+	}
+	pb := ui.ButtonBase(c.Key(key)).Size(quotaWinPinW, quotaWinPinW).Shrink(0).Radius(radiusSm).Justify(ui.Center).AlignItems(ui.Center).Label(label).Tooltip(label)
+	if pb.Hovered() {
+		pb.Background(p.Muted)
+	}
+	pb.Children(func() { ui.Icon(c, icon).Size(11, 11).TextColor(fg) })
+	return pb.Clicked()
+}
+
+func (a *App) quotaRow(c *ui.Context, p *theme.Palette, q *api.QuotaAccount, lay quotaPanelLayout) {
 	g := &a.sb.quota
 	small := func(text string, fg ui.Color) ui.Element {
 		return ui.Text(c, text).FontSize(11).LineHeight(lhXs).TextColor(fg).MaxLines(1).Ellipsis("…")
 	}
-	row := ui.Column(c.Key("acct-" + q.ID)).Padding(6.5).Gap(3.25)
+	row := ui.Column(c.Key("acct-" + q.ID)).Padding(quotaRowPad).Gap(3.25)
 	row.Children(func() {
-		ui.Row(c).Height(19.5).Gap(6.5).AlignItems(ui.Center).Children(func() {
+		head := ui.Row(c.Key("head")).Height(quotaWinPinW).Gap(6.5).AlignItems(ui.Center)
+		head.Children(func() {
 			quotaIcon(c, p, q, 14)
 			ui.Text(c, q.Name).FontSize(textXs).FontWeight(500).LineHeight(lhXs).TextColor(p.Foreground).NoWrap().Shrink(0)
 			who := q.Account
@@ -519,27 +856,35 @@ func (a *App) quotaRow(c *ui.Context, p *theme.Palette, q *api.QuotaAccount) {
 			if q.Balance != "" {
 				small(q.Balance, p.Foreground).FontWeight(500).Shrink(0)
 			}
-			on := slices.Contains(g.pinned(), q.ID)
-			if on || row.Hovered() {
-				icon, label := sbIPin, i18n.T("sidebar.quota.pin", "Show in the sidebar")
-				if on {
-					icon, label = sbIPinFill, i18n.T("sidebar.quota.unpin", "Take out of the sidebar")
+			acctPinned := slices.Contains(g.pinned(), q.ID)
+			if acctPinned || head.Hovered() {
+				if quotaPinButton(c, p, "pin", acctPinned) {
+					g.toggleAccountPin(q)
+					a.quotaSyncPins(g.pinned())
 				}
-				pb := ui.ButtonBase(c.Key("pin")).Size(19.5, 19.5).Shrink(0).Radius(radiusSm).Justify(ui.Center).AlignItems(ui.Center).Label(label).Tooltip(label)
-				if pb.Hovered() {
-					pb.Background(p.Muted)
-				}
-				pb.Children(func() { ui.Icon(c, icon).Size(11, 11).TextColor(p.MutedForeground) })
-				if pb.Clicked() {
-					g.togglePin(q.ID)
-				}
+			} else {
+				ui.Box(c).Size(quotaWinPinW, quotaWinPinW).Shrink(0)
 			}
 		})
 		for i, w := range q.Windows {
-			ui.Row(c.Key(i)).Height(16.25).Gap(8).AlignItems(ui.Center).PaddingStart(20.5).Children(func() {
+			winID := quotaWinPinID(q.ID, w)
+			winPinned := slices.Contains(g.pinned(), winID)
+			wRow := ui.Row(c.Key(i)).Height(20).Gap(quotaRowGap).AlignItems(ui.Center).PaddingStart(quotaRowIndent).Radius(radiusSm)
+			if wRow.Hovered() {
+				wRow.Background(p.Muted.Alpha(0.45))
+			}
+			wRow.Children(func() {
 				if w.Text != "" || w.Unlimited {
 					small(gwQuotaWindowName(w), p.MutedForeground).Grow(1).MinWidth(0)
 					small(gwQuotaWindowLeft(w), p.MutedForeground).Shrink(1).MinWidth(0)
+					if winPinned || wRow.Hovered() {
+						if quotaPinButton(c, p, "wpin", winPinned) {
+							g.toggleWindowPin(q.ID, w)
+							a.quotaSyncPins(g.pinned())
+						}
+					} else {
+						ui.Box(c).Size(quotaWinPinW, quotaWinPinW).Shrink(0)
+					}
 					return
 				}
 				left := max(0, min(100, 100-w.Used))
@@ -550,26 +895,35 @@ func (a *App) quotaRow(c *ui.Context, p *theme.Palette, q *api.QuotaAccount) {
 				case left <= 30:
 					ink = brOaYellow
 				}
-				small(gwQuotaWindowName(w), p.MutedForeground).Width(quotaNameW).Shrink(0)
-				ui.Row(c).Height(3).Grow(1).MinWidth(0).Radius(999).Background(p.Foreground.Alpha(0.08)).Clip().Children(func() {
+				small(gwQuotaWindowName(w), p.MutedForeground).Width(lay.nameW).Shrink(0)
+				ui.Row(c).Height(3).Grow(1).MinWidth(quotaBarMinW).Radius(999).Background(p.Foreground.Alpha(0.08)).Clip().Children(func() {
 					ui.Box(c).Height(3).Grow(float32(left / 100)).Background(ink)
 					ui.Box(c).Height(3).Grow(float32(1 - left/100))
 				})
-				small(brOaPct(math.Round(left)), p.Foreground).FontWeight(500).Width(quotaLeftW).Shrink(0).TextAlign(ui.End)
-				reset, full := "", ""
-				if w.ResetsAt != "" {
-					now := time.Now()
-					reset = brOaClT("resetsAt", "resets {{time}}", "time", quotaResetTime(w.ResetsAt, now))
-					full = brOaClT("resetsAt", "resets {{time}}", "time", brOaResetTime(w.ResetsAt, now))
+				small(brOaPct(math.Round(left)), p.Foreground).FontWeight(500).Width(lay.leftW).Shrink(0).TextAlign(ui.End)
+				if lay.resetW > 0 {
+					reset, full := "", ""
+					if w.ResetsAt != "" {
+						now := time.Now()
+						reset = brOaClT("resetsAt", "resets {{time}}", "time", quotaResetTime(w.ResetsAt, now))
+						full = brOaClT("resetsAt", "resets {{time}}", "time", brOaResetTime(w.ResetsAt, now))
+					}
+					at := small(reset, p.MutedForeground).Width(lay.resetW).Shrink(0).TextAlign(ui.End)
+					if full != reset {
+						at.Tooltip(full)
+					}
 				}
-				at := small(reset, p.MutedForeground).Width(quotaResetW).Shrink(0).TextAlign(ui.End)
-				if full != reset {
-					at.Tooltip(full)
+				if winPinned || wRow.Hovered() {
+					if quotaPinButton(c, p, "wpin", winPinned) {
+						g.toggleWindowPin(q.ID, w)
+					}
+				} else {
+					ui.Box(c).Size(quotaWinPinW, quotaWinPinW).Shrink(0)
 				}
 			})
 		}
 		if q.AsOf != "" {
-			small(gwQuotaT("asOf", "as of {{time}}", "time", brOaResetTime(q.AsOf, time.Now())), p.MutedForeground).PaddingStart(20.5)
+			small(gwQuotaT("asOf", "as of {{time}}", "time", brOaResetTime(q.AsOf, time.Now())), p.MutedForeground).PaddingStart(quotaRowIndent)
 		}
 	})
 }

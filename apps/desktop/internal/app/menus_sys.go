@@ -2,6 +2,7 @@ package app
 
 import (
 	"encoding/json"
+	"log"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -29,10 +30,15 @@ type menusSys struct {
 	trayOff      bool // general.hideTrayIcon
 	trayStyle    string
 	trayDark     bool // the icon is the one for a dark bar
-	recOn        bool // the activity recorder is running
-	recStore     bool // the activity store answers (the digest item's enabled)
-	trayMenu     string
-	quitting     bool   // isIntentionalQuit
+	recOn             bool // the activity recorder is running
+	recStore          bool // the activity store answers (the digest item's enabled)
+	trayMenu          string
+	dockMenu          string
+	localesRegistered bool
+	mygoLocale        string
+	barRefs           *appMenuRefs
+	barSnap           appMenuSnap
+	quitting          bool // isIntentionalQuit
 	openHooksSet bool   // OnOpenURL / OnOpenFile already wired (menus_global.go)
 	link         string // pendingDeepLink, until the app has settled
 	// suspended and resumedAt are powerSuspended and lastPowerResumeAt,
@@ -69,15 +75,27 @@ func (a *App) SetupSystem() {
 	// Elsewhere Close to tray and tiling compositors hide it to the tray.
 	a.menusA3CloseHook() // menus_a3.go
 	mygo.App.OnActivate(func(bool) {
-		if !a.gd1OnActivate() { // gd1_launch.go: no local window open: a host window, or the launch target
-			a.menusShowWindow()
-		}
+		a.menusReactivate("reopen")
 	})
-	go a.menusTrayTicker()
 	hbWarm() // hb_probe_darwin.go: compile the Swift probe ahead of Quick Chat
 	// SVG text is drawn in the system's fonts: find them now, not when the
 	// first chat with an SVG diagram opens.
 	go ui.PrepareSVGText()
+}
+
+// Only implicit reopen requests defer to Settings. Explicit navigation,
+// tray actions and file opens still target the main window.
+func (a *App) menusReactivate(source string) {
+	keep := a.sw.opening
+	if w := a.sw.win; w != nil && !w.IsDestroyed() && w.IsVisible() && !w.IsMinimized() {
+		keep = w.IsFocused() || (a.win != nil && !a.win.IsDestroyed() && a.win.IsVisible() && !a.win.IsMinimized() && !a.win.IsFocused())
+	}
+	if os.Getenv("SUZUKA_DEV_LOGS") == "1" {
+		log.Printf("[Window] source=%s keepSettings=%t", source, keep)
+	}
+	if !keep && !a.gd1OnActivate() {
+		a.menusShowWindow()
+	}
 }
 
 // menusShowWindow is the tray's Show Alma and activate: restore, show,
@@ -124,7 +142,11 @@ func (a *App) menusShowWindowSilent() {
 // tree is replaced. Called every frame; it does nothing until then.
 func (a *App) menusSync() {
 	s := &a.menus.sys
-	if !s.setUp || a.settingsTree == nil {
+	if !s.setUp {
+		return
+	}
+	a.menusAppMenuSync()
+	if a.settingsTree == nil {
 		return
 	}
 	ptr := reflect.ValueOf(a.settingsTree).Pointer()
@@ -230,11 +252,24 @@ func menusSetAppIcon(key string) {
 		return
 	}
 	png := menusIconAlma
-	if key == "alt1" {
+	custom := false
+	switch key {
+	case "alt1":
 		png = menusIconAlt1
+		custom = true
+	case "dark":
+		png = menusIconDark
+		custom = true
 	}
 	if runtime.GOOS != "darwin" {
 		_ = a.win.SetIcon(png)
+		return
+	}
+	// On macOS, when running from a packaged .app bundle with the default icon,
+	// clear any runtime NSApplication icon override (nil) so macOS renders the
+	// bundle's native Assets.car Liquid Glass icon (auto-adapting to Light/Dark/Tinted).
+	if !custom && gwmOwnBundlePath() != "" {
+		_ = mygo.App.Dock.SetIcon(nil)
 		return
 	}
 	_ = mygo.App.Dock.SetIcon(png)
@@ -262,10 +297,6 @@ func pmLocalLoad() {
 	}
 	pmLocal.loaded = true
 	pmLocal.m = map[string]any{}
-	if b, ok := webPrefRead("native-ui-local.json"); ok {
-		_ = json.Unmarshal(b, &pmLocal.m)
-		return
-	}
 	if p := pmLocalPath(); p != "" {
 		if b, err := os.ReadFile(p); err == nil {
 			_ = json.Unmarshal(b, &pmLocal.m)
@@ -293,7 +324,7 @@ func pmLocalSet(key string, v bool) {
 		pmLocal.m[key] = "false"
 	}
 	b, err := json.Marshal(pmLocal.m)
-	if err != nil || webPrefWrite("native-ui-local.json", b) {
+	if err != nil {
 		return
 	}
 	p := pmLocalPath()
@@ -304,12 +335,17 @@ func pmLocalSet(key string, v bool) {
 	_ = os.WriteFile(p, b, 0o644)
 }
 
-// menusDeepLink is deepLinkIn: the first alma:// argument.
+// menusDeepLink is deepLinkIn: the first Suzuka or legacy Alma URL.
 func menusDeepLink(args []string) string {
 	for _, s := range args {
-		if strings.HasPrefix(strings.ToLower(s), "alma://") {
+		if isDesktopLink(s) {
 			return s
 		}
 	}
 	return ""
+}
+
+func isDesktopLink(raw string) bool {
+	scheme, _, ok := strings.Cut(raw, "://")
+	return ok && (strings.EqualFold(scheme, "suzuka") || strings.EqualFold(scheme, "alma"))
 }

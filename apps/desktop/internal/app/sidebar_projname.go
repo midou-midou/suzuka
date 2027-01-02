@@ -44,6 +44,6 @@ func (a *App) sbProjectTag(c *ui.Context, p *theme.Palette, t *api.Thread) (ui.E
 	if w, _ := c.MeasureText(0, ui.Span{Text: name, Size: sbProjSubFs, Weight: 500}); w > 0 && w < floor {
 		floor = w
 	}
-	return a.gwcRedact(ui.Text(c.Key("sbProjTag"), name).Shrink(8).MinWidth(floor).MaxWidth(96).MaxLines(1).Ellipsis("…").
-		FontSize(sbProjSubFs).LineHeight(1.429).FontWeight(500).TextColor(fg), fg, gwcBar), true
+	return ui.Text(c.Key("sbProjTag"), name).Shrink(8).MinWidth(floor).MaxWidth(96).MaxLines(1).Ellipsis("…").
+		FontSize(sbProjSubFs).LineHeight(1.429).FontWeight(500).TextColor(fg), true
 }

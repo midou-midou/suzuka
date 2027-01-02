@@ -105,7 +105,7 @@ func (a *App) MenusRegisterOpenHandlers() {
 // instance without one only brings the window forward.
 func (a *App) menusLinks() {
 	if mygo.App.IsPackaged() {
-		if err := mygo.App.RegisterURLScheme("alma"); err != nil {
+		if err := mygo.App.RegisterURLScheme("suzuka"); err != nil {
 			log.Printf("[DeepLink] %v", err)
 		}
 	}
@@ -127,8 +127,8 @@ func (a *App) menusLinks() {
 				}
 				return
 			}
-			if menusDeepLink(args) == "" && !a.gd1OnActivate() { // gd1_launch.go
-				a.menusShowWindow()
+			if menusDeepLink(args) == "" {
+				a.menusReactivate("second-instance")
 			}
 		})
 	})
@@ -147,11 +147,16 @@ var menusArgs = func() []string { return os.Args[1:] }
 // a new chat with the prompt in its composer, and alma://open?path=…
 // (open a local folder or file in Alma).
 func (a *App) menusDeliverLink(raw string) {
-	a.menusShowWindow()
-	u, err := url.Parse(raw)
-	if err != nil || !strings.EqualFold(u.Scheme, "alma") {
+	if !isDesktopLink(raw) {
 		return
 	}
+	// Existing route parsers expect the legacy scheme. Leave the payload intact.
+	raw = "alma" + raw[strings.IndexByte(raw, ':'):]
+	u, err := url.Parse(raw)
+	if err != nil {
+		return
+	}
+	a.menusShowWindow()
 	a.updRestoreMarkExplicit()
 	if a.sessionLinkOpen(raw) { // session_link.go: alma://thread/<id>
 		return

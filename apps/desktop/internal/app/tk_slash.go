@@ -15,9 +15,15 @@ import (
 	"suzuka/apps/desktop/internal/theme"
 )
 
+// tkACPRetryCooldown avoids hammering the backend while allowing a failed or
+// initially empty ACP command fetch (e.g. cold agent timeout) to recover once
+// the agent finishes initializing or a turn has run.
+const tkACPRetryCooldown = 3 * time.Second
+
 // tkSlashLoad starts the lazy loads the picker needs for composer key
 // when its text matches the slash-command trigger: the ACP list for an ACP
-// thread's provider and the plugin commands (again after f2PlCommandsTTL).
+// provider (both existing threads and new/draft chats) and the plugin commands
+// (again after f2PlCommandsTTL).
 // Checking cmpSlashTrigger instead of strings.Contains avoids eagerly
 // spawning an ACP agent when the user pastes a URL or file path (Discord: xiaoyumuxi).
 func (a *App) tkSlashLoad(key, text string) {
@@ -33,44 +39,76 @@ func (a *App) tkSlashLoad(key, text string) {
 	if a.tk.acp == nil {
 		a.tk.acp = map[string]*tkACPList{}
 	}
-	if a.tk.acp[k] != nil {
+	l := a.tk.acp[k]
+	if l != nil && (l.loading || len(l.cmds) > 0 || (!l.triedAt.IsZero() && time.Since(l.triedAt) < tkACPRetryCooldown)) {
 		return
 	}
-	l := &tkACPList{loading: true}
-	a.tk.acp[k] = l
+	if l == nil {
+		l = &tkACPList{}
+		a.tk.acp[k] = l
+	}
+	l.loading = true
 	cl, ctx := a.client, a.ctx
+	wsPath := ""
+	useProviderRoute := key == "" || ux34IsDraftKey(key)
+	if useProviderRoute {
+		wsPath = a.cmpSkillsWorkspacePath()
+	}
 	go func() {
-		cmds, err := cl.TkACPCommands(ctx, key, pid)
+		var cmds []api.TkACPCommand
+		var err error
+		if useProviderRoute {
+			cmds, err = cl.TkProviderACPCommands(ctx, pid, wsPath)
+		} else {
+			cmds, err = cl.TkACPCommands(ctx, key, pid)
+		}
 		a.update(func() {
 			l.loading = false
+			l.triedAt = time.Now()
 			if err == nil {
 				l.cmds = cmds
+				if len(cmds) > 0 {
+					if a.tk.acpByProvider == nil {
+						a.tk.acpByProvider = map[string][]api.TkACPCommand{}
+					}
+					a.tk.acpByProvider[pid] = cmds
+				}
 				a.tk.slashGen++
 			}
 		})
 	}()
 }
 
-// tkACPProvider is the provider id when composer key is a thread whose
-// model is an ACP provider's (Chat.tsx's acpProviderId), else "".
+// tkACPProvider is the provider id when composer key's selected model belongs
+// to an ACP provider (including new chats where key == ""), else "".
 func (a *App) tkACPProvider(key string) string {
-	if key == "" {
-		return ""
-	}
-	m := a.cmpModel(a.pickModel())
+	m := a.cmpModel(a.pickModelFor(key))
 	if m == nil || m.ProviderType != "acp" {
 		return ""
 	}
 	return m.ProviderID
 }
 
-// tkACPList is composer key's loaded ACP commands.
+// tkACPList is composer key's loaded ACP commands, falling back to the last
+// non-empty command list seen for the same ACP provider so new chats and
+// restarted threads show commands immediately.
 func (a *App) tkACPList(key string) *tkACPList {
 	pid := a.tkACPProvider(key)
-	if pid == "" || a.tk.acp == nil {
+	if pid == "" {
 		return nil
 	}
-	return a.tk.acp[key+"\x00"+pid]
+	if a.tk.acp != nil {
+		if l := a.tk.acp[key+"\x00"+pid]; l != nil && len(l.cmds) > 0 {
+			return l
+		}
+	}
+	if cmds := a.tk.acpByProvider[pid]; len(cmds) > 0 {
+		return &tkACPList{cmds: cmds}
+	}
+	if a.tk.acp != nil {
+		return a.tk.acp[key+"\x00"+pid]
+	}
+	return nil
 }
 
 // tkSlashCounts reports how many ACP and plugin commands there are.

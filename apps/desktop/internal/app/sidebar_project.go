@@ -1290,9 +1290,9 @@ func (a *App) sbPinnedRow(c *ui.Context, p *theme.Palette, t *api.Thread) {
 	}
 	row.Children(func() {
 		ui.Column(c).Grow(1).Children(func() {
-			a.gwcRedact(ui.Text(c, sbTitle(t)).TextAlign(ui.Start).MaxLines(1).Ellipsis("…").FontSize(sbProjHeaderFs).LineHeight(1.375).FontWeight(500).TextColor(fg), fg, gwcBar)
-			a.gwcRedact(ui.Text(c, a.sbWsDisplayName(t.WorkspaceID)).TextAlign(ui.Start).MaxLines(1).Ellipsis("…").Margin(1, 0, 0, 0).
-				FontSize(sbProjSubFs).LineHeight(1.429).FontWeight(500).TextColor(p.MutedForeground.Alpha(0.6)), p.MutedForeground.Alpha(0.6), gwcBar)
+			ui.Text(c, sbTitle(t)).TextAlign(ui.Start).MaxLines(1).Ellipsis("…").FontSize(sbProjHeaderFs).LineHeight(1.375).FontWeight(500).TextColor(fg)
+			ui.Text(c, a.sbWsDisplayName(t.WorkspaceID)).TextAlign(ui.Start).MaxLines(1).Ellipsis("…").Margin(1, 0, 0, 0).
+				FontSize(sbProjSubFs).LineHeight(1.429).FontWeight(500).TextColor(p.MutedForeground.Alpha(0.6))
 		})
 		a.sbDraftPen(c, p, id, 12)
 		if a.sbBusy(id) {
@@ -1339,13 +1339,12 @@ func (a *App) sbPinnedNavRow(c *ui.Context, p *theme.Palette, t *api.Thread) {
 			FontWeight(sbRowWeight(active || sideActive)).TextColor(fg)
 		lit := a.sbLamp(c, p, row, tt, id, fg, active || sideActive) // sidebar_lamp.go: the pin and the pen take the light too
 		lit.lightAll(pin)
-		a.gwcRedact(tt, fg, gwcBar)
 		lit.lightAll(a.sbDraftPen(c, p, id, 12))
 		if a.sbBusy(id) {
 			p3ClockSpinner(c).FontSize(textXs).LineHeight(lhXs).Shrink(0)
 		} else {
-			a.gwcRedact(ui.Text(c, a.sbWsDisplayName(t.WorkspaceID)).MaxLines(1).Ellipsis("…").Shrink(2).MinWidth(0).MaxWidth(90).
-				FontSize(mgTextLabel).LineHeight(1.43).TextColor(p.MutedForeground), p.MutedForeground, gwcBar)
+			ui.Text(c, a.sbWsDisplayName(t.WorkspaceID)).MaxLines(1).Ellipsis("…").Shrink(2).MinWidth(0).MaxWidth(90).
+				FontSize(mgTextLabel).LineHeight(1.43).TextColor(p.MutedForeground)
 		}
 	})
 	if unpinned {
@@ -2069,7 +2068,6 @@ func (a *App) sbProjRow(c *ui.Context, p *theme.Palette, it *sbProjItem, t *api.
 						FontWeight(sbRowWeight(active || sideActive)).TextColor(fg)
 					lit = a.sbLamp(c, p, row, tt, id, fg, active || sideActive || menuOpen) // sidebar_lamp.go
 					lit.lightAll(star)
-					a.gwcRedact(tt, fg, gwcBar)
 					lit.lightAll(a.sbDraftPen(c, p, id, 12))
 				}
 				if it.merged {
@@ -2164,11 +2162,11 @@ func (a *App) sbProjSelectRow(c *ui.Context, p *theme.Palette, t *api.Thread) {
 		}
 		x := a.sbExtraOf(id)
 		if !x.any() {
-			a.gwcRedact(ui.Text(c, sbTitle(t)).Grow(1).TextAlign(ui.Start).MaxLines(1).Ellipsis("…").FontSize(sbProjHeaderFs).LineHeight(1.375).FontWeight(500).TextColor(p.Foreground), p.Foreground, gwcBar)
+			ui.Text(c, sbTitle(t)).Grow(1).TextAlign(ui.Start).MaxLines(1).Ellipsis("…").FontSize(sbProjHeaderFs).LineHeight(1.375).FontWeight(500).TextColor(p.Foreground)
 			return
 		}
 		ui.Column(c).Grow(1).MinWidth(0).Children(func() {
-			a.gwcRedact(ui.Text(c, sbTitle(t)).TextAlign(ui.Start).MaxLines(1).Ellipsis("…").FontSize(sbProjHeaderFs).LineHeight(1.375).FontWeight(500).TextColor(p.Foreground), p.Foreground, gwcBar)
+			ui.Text(c, sbTitle(t)).TextAlign(ui.Start).MaxLines(1).Ellipsis("…").FontSize(sbProjHeaderFs).LineHeight(1.375).FontWeight(500).TextColor(p.Foreground)
 			a.sbPartnerLine(c, p, id, x, 10)
 			sbWaitingLines(c, p, x, 1, 0)
 		})

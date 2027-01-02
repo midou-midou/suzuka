@@ -73,6 +73,21 @@ func (c *Client) TkACPCommands(ctx context.Context, threadID, providerID string)
 	return out.Commands, err
 }
 
+// TkProviderACPCommands is GET /api/providers/:providerId/acp-commands: an ACP
+// provider's slash commands without requiring an existing threadId (used by
+// new chats and draft composers).
+func (c *Client) TkProviderACPCommands(ctx context.Context, providerID, workspacePath string) ([]TkACPCommand, error) {
+	var out struct {
+		Commands []TkACPCommand `json:"commands"`
+	}
+	path := "/api/providers/" + url.PathEscape(providerID) + "/acp-commands"
+	if workspacePath != "" {
+		path += "?workspacePath=" + url.QueryEscape(workspacePath)
+	}
+	err := c.do(ctx, http.MethodGet, path, nil, &out)
+	return out.Commands, err
+}
+
 // TkPluginCommand is a command an enabled plugin contributes.
 type TkPluginCommand struct {
 	ID, PluginID, Title, Description string

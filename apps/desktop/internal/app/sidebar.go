@@ -18,11 +18,7 @@ import (
 func (a *App) sidebar(c *ui.Context, p *theme.Palette, op float32) {
 	a.sbMotionTick(c)
 	a.f6.inSide = false
-	a.ux3Begin()          // ⌘1–9 (ux3_jump.go)
-	if a.hdsSidebarOn() { // herdr: the agents' sidebar (hds_sidebar.go)
-		a.rcRoot().hdsSidebar(c, p, op)
-		return
-	}
+	a.ux3Begin() // ⌘1–9 (ux3_jump.go)
 	switch a.sidebarMode {
 	case "project":
 		a.sbProjectCard(c, p, op)
@@ -47,7 +43,6 @@ func (a *App) sidebar(c *ui.Context, p *theme.Palette, op float32) {
 		ui.Box(c).Height(39).Shrink(0).DragWindow()
 		if !collapsed {
 			a.rcHostBar(c, p, 0) // whose chat: this computer or another (rc_host.go)
-			a.hdsToggle(c, p, 0) // Alma/Herdr (hds_toggle.go)
 		}
 		a.threadListView(c, p, collapsed)
 		if !collapsed {
@@ -55,9 +50,6 @@ func (a *App) sidebar(c *ui.Context, p *theme.Palette, op float32) {
 		}
 		a.sbResizeHandle(c, p)
 	})
-	if !collapsed {
-		a.hdsMergeOverlays(c, p) // the merged agents' menu and dialogs (hds_merge.go)
-	}
 }
 
 // sbFooter is the Simple footer: the More menu and the plan gem.
@@ -82,7 +74,6 @@ func (a *App) sbFooterPad(c *ui.Context, p *theme.Palette, border ui.Color, pad 
 		a.ux38Pill(c, p)       // ux38_archive.go: Archived N
 		a.ux49Dialog(c, p)     // ux49_custom_snooze.go: Snooze until
 		a.ux54Dialog(c, p)     // ux54_pr_checkout.go: Check out pull request
-		a.ux42Filter(c, p)     // ux42_scope_picker.go: filter by project
 		if a.sidebarMode == "project" {
 			a.sbmoProjUpdateBadge(c, p) // ProjectSidebar's rounded-full Update Badge
 		} else if sbUpdateBadgeButton != nil {
@@ -90,8 +81,6 @@ func (a *App) sbFooterPad(c *ui.Context, p *theme.Palette, border ui.Color, pad 
 		}
 		ui.Spacer(c)
 		a.quotaMarks(c, p, a.quotaHere(), row.LayoutBounds().W, f.taken()) // quota_glance.go
-		a.pjCrystalDock(c, p)                                              // CrystalDock ml-auto mr-1, then PluginUpdatesBadge
-		ui.Box(c).Width(3.25).Shrink(0)
 		a.sbmoPluginBadge(c, p)
 	})
 	f.end(a, c)
@@ -449,7 +438,6 @@ func (a *App) threadRow(c *ui.Context, p *theme.Palette, t *api.Thread, collapse
 				m1TitleDecorate(c, p, tt, id, title, false, false)                      // m1_title.go: thinking shimmer, typewriter caret
 				lit = a.sbLamp(c, p, row, tt, id, fg, active || sideActive || menuOpen) // sidebar_lamp.go
 				lit.lightAll(marks...)
-				a.gwcRedact(tt, fg, gwcBar)
 				if !menuOpen && !(a.sb.sz.rowOpen && a.sb.sz.rowMenu == id) { // a menu over the row: no card beside it
 					a.ux29Card(c, p, row, t, title) // ux29_hovercard.go: T3Code's ThreadHoverCard
 				}
@@ -663,8 +651,8 @@ func (a *App) sbSelectRow(c *ui.Context, p *theme.Palette, i int, t *api.Thread)
 			if t.IsFavorited {
 				ui.Icon(c, sbIStarFill).Size(12, 12).TextColor(sbAmber.Alpha(0.5)).Shrink(0)
 			}
-			a.gwcRedact(ui.Text(c, sbTitle(t)).Grow(1).TextAlign(ui.Start).MaxLines(1).Ellipsis("…").
-				FontSize(textSm).LineHeight(lhSm).FontWeight(500).TextColor(p.Foreground), p.Foreground, gwcBar)
+			ui.Text(c, sbTitle(t)).Grow(1).TextAlign(ui.Start).MaxLines(1).Ellipsis("…").
+				FontSize(textSm).LineHeight(lhSm).FontWeight(500).TextColor(p.Foreground)
 		}
 		if !x.any() {
 			titleLine()

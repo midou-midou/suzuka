@@ -824,7 +824,7 @@ func (a *App) sbGtdRow(c *ui.Context, p *theme.Palette, it *sbGtdItem, t *api.Th
 			mark := func(el ui.Element, ink ui.Color) { marks = append(marks, sbInk{el, ink}) }
 			autoMark := func() {
 				ink := p.Primary.Alpha(0.5)
-				b := ui.Box(c.Key("auto")).Shrink(0).Tooltip(i18n.T("sidebar.gtd.autoTagged", "Tagged by Alma") + ": " + m.AutoTodo.What)
+				b := ui.Box(c.Key("auto")).Shrink(0).Tooltip(i18n.T("sidebar.gtd.autoTagged", "Tagged by Suzuka") + ": " + m.AutoTodo.What)
 				b.Children(func() {
 					ui.Icon(c, sbIListTodo).Size(13, 13).TextColor(ink)
 				})
@@ -854,7 +854,6 @@ func (a *App) sbGtdRow(c *ui.Context, p *theme.Palette, it *sbGtdItem, t *api.Th
 					FontSize(mgText).LineHeight(lhSm).FontWeight(sbRowWeight(active || sideActive)).TextColor(tfg)
 				lit := a.sbLamp(c, p, row, tt, id, tfg, active || sideActive || on || menuOpen) // sidebar_lamp.go
 				lit.lightAll(marks...)
-				a.gwcRedact(tt, tfg, gwcBar)
 				if tag, ok := a.sbProjectTag(c, p, t); ok && (a.sbBusy(id) || a.threadUnread(id)) {
 					tag.MarginEnd(9.75) // clear of the spinner/dot at right-3
 				}
@@ -1053,7 +1052,7 @@ func (a *App) sbBatchMenuItems(c *ui.Context, p *theme.Palette, item func(key st
 	}
 	menuSeparator(c, p)
 	if !s.menuShown.footer {
-		if item("bsumm", sbICompass, p.Foreground, i18n.T("sidebar.gtd.summarizeSelected", "Have Alma read the selected"), p.Foreground) {
+		if item("bsumm", sbICompass, p.Foreground, i18n.T("sidebar.gtd.summarizeSelected", "Have Suzuka read the selected"), p.Foreground) {
 			a.sbSummarize(a.sbSelectedIDs())
 			close()
 		}

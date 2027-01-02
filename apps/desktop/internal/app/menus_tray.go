@@ -4,11 +4,9 @@ import (
 	_ "embed"
 	"log"
 	"runtime"
-	"time"
 
 	"github.com/egoist/mygo"
 
-	"suzuka/apps/desktop/internal/api"
 	"suzuka/apps/desktop/internal/i18n"
 )
 
@@ -25,6 +23,8 @@ var (
 	menusIconAlma []byte
 	//go:embed menus_assets/alma-alt1.png
 	menusIconAlt1 []byte
+	//go:embed menus_assets/alma-dark.png
+	menusIconDark []byte
 )
 
 const (
@@ -80,7 +80,7 @@ func (a *App) menusTray(show bool) {
 	}
 	style := a.menusTrayStyle()
 	icon, template := menusTrayIcon(runtime.GOOS, style, false)
-	t, err := mygo.NewTray(mygo.TrayOptions{ID: "alma", Icon: icon, IconIsTemplate: template, ToolTip: "Alma"})
+	t, err := mygo.NewTray(mygo.TrayOptions{ID: "alma", Icon: icon, IconIsTemplate: template, ToolTip: "Suzuka"})
 	if err != nil {
 		log.Printf("[Tray] %v", err)
 		return
@@ -128,144 +128,36 @@ func (a *App) menusTrayMenu() {
 	if s.tray == nil {
 		return
 	}
-	key := "idle"
-	if s.recOn {
-		key = "rec"
-	}
-	if s.recStore {
-		key += "+store"
-	}
-	// The language is part of the key: a switch in Settings rebuilds the
-	// menu in the new language.
-	key += "+" + i18n.Language()
+	key := i18n.Language()
 	if key == s.trayMenu {
 		return
 	}
 	s.trayMenu = key
-	rec := i18n.T("tray.activityRecorder", "Activity Recorder")
-	toggle := i18n.T("tray.startRecording", "Start recording")
-	tip := "Alma"
-	if s.recOn {
-		recording := i18n.T("tray.recording", "recording")
-		rec += " • " + recording
-		toggle = i18n.T("tray.stopRecording", "Stop recording")
-		tip = "Alma • " + recording
-	}
-	s.tray.SetToolTip(tip)
-	s.tray.SetMenu(mygo.NewMenu(a.menusTrayItems(rec, toggle)))
+	s.tray.SetToolTip("Suzuka")
+	s.tray.SetMenu(mygo.NewMenu(a.menusTrayItems()))
 }
 
 // menusTrayItems is the tray's menu, in the current language.
-func (a *App) menusTrayItems(rec, toggle string) []*mygo.MenuItem {
-	s := &a.menus.sys
+func (a *App) menusTrayItems() []*mygo.MenuItem {
 	click := func(fn func()) func(*mygo.MenuItem, *mygo.Window) {
 		return func(*mygo.MenuItem, *mygo.Window) { a.update(fn) }
 	}
 	return []*mygo.MenuItem{
-		{Label: i18n.T("tray.showApp", "Show Alma"), Click: click(a.menusShowWindow)},
-		{Label: i18n.T("tray.quickChat", "Quick Chat"), Click: click(a.qwQcShow)}, // qw_a3.go
+		{Label: i18n.T("tray.showApp", "Show Suzuka"), Symbol: "macwindow", Click: click(a.menusShowWindow)},
+		{Label: i18n.T("tray.newChat", "New Chat"), Symbol: "square.and.pencil", Click: click(func() {
+			a.menusShowWindow()
+			if !a.hdncNewChat() {
+				a.newChat()
+			}
+		})},
+		{Label: i18n.T("tray.quickChat", "Quick Chat"), Symbol: "bolt", Click: click(a.qwQcShow)}, // qw_a3.go
 		mygo.Separator(),
-		{Label: rec, Submenu: []*mygo.MenuItem{
-			{Label: toggle, Click: click(a.menusToggleRecording)},
-			{Label: i18n.T("tray.showDigest", "Show recent activity digest"), Disabled: !s.recStore, Click: click(a.menusDigest)},
-			{Label: i18n.T("tray.recorderSettings", "Open recorder settings…"), Click: click(func() { a.showSettings("", "") })},
-		}},
+		{Label: i18n.T("tray.settings", "Settings"), Symbol: "gearshape", Click: click(func() { a.showSettings("", "") })},
 		mygo.Separator(),
-		{Label: i18n.T("tray.settings", "Settings"), Click: click(func() { a.showSettings("", "") })},
-		mygo.Separator(),
-		{Label: i18n.T("tray.quit", "Quit Alma"), Click: func(*mygo.MenuItem, *mygo.Window) {
+		{Label: i18n.T("tray.quit", "Quit Suzuka"), Symbol: "power", Click: func(*mygo.MenuItem, *mygo.Window) {
 			a.menus.sys.quitting = true // isIntentionalQuit
 			lcNoteQuit("tray-menu", nil)
 			mygo.App.Quit()
 		}},
 	}
-}
-
-// menusTrayTicker is the 10s label refresh: the recorder's state from
-// the backend.
-func (a *App) menusTrayTicker() {
-	t := time.NewTicker(10 * time.Second)
-	defer t.Stop()
-	for {
-		a.menusPollRecorder()
-		select {
-		case <-a.ctx.Done():
-			return
-		case <-t.C:
-		}
-	}
-}
-
-// menusPollRecorder runs off the UI thread.
-func (a *App) menusPollRecorder() {
-	got := make(chan *api.Client, 1)
-	a.onUI(func() { got <- a.client })
-	var cl *api.Client
-	select {
-	case cl = <-got:
-	case <-a.ctx.Done():
-		return
-	}
-	if cl == nil {
-		return
-	}
-	on := false
-	if st, err := cl.ActivityRecorderStatus(a.ctx); err == nil {
-		on = st.Running
-	}
-	store := false
-	if _, err := cl.PalActivityDigest(a.ctx, 5, 1); err == nil {
-		store = true
-	}
-	a.onUI(func() {
-		s := &a.menus.sys
-		if s.recOn == on && s.recStore == store {
-			return
-		}
-		s.recOn, s.recStore = on, store
-		a.menusTrayMenu()
-		a.redrawAll()
-	})
-}
-
-// menusToggleRecording starts or stops the recorder.
-func (a *App) menusToggleRecording() {
-	cl, on := a.client, a.menus.sys.recOn
-	if cl == nil {
-		return
-	}
-	go func() {
-		var err error
-		if on {
-			err = cl.ActivityRecorderStop(a.ctx)
-		} else {
-			err = cl.ActivityRecorderStart(a.ctx)
-		}
-		if err != nil {
-			log.Printf("[Tray] toggle recording failed: %v", err)
-		}
-		a.menusPollRecorder()
-	}()
-}
-
-// menusDigest shows the last hour's digest in a message box.
-func (a *App) menusDigest() {
-	cl := a.client
-	if cl == nil {
-		return
-	}
-	go func() {
-		msg, err := cl.PalActivityDigest(a.ctx, 60, 6)
-		if err != nil {
-			log.Printf("[Tray] digest failed: %v", err)
-			return
-		}
-		if msg == "" {
-			msg = "No recent activity recorded yet."
-		}
-		_, _ = mygo.Dialog.Message(mygo.MessageOptions{
-			Type: mygo.MessageInfo, Title: "Activity Digest", Message: "Recent activity", Detail: msg,
-			Buttons: []string{"OK"},
-		})
-	}()
 }

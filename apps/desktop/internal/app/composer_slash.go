@@ -65,6 +65,7 @@ type cmpSlashItem struct {
 
 type cmpSlashState struct {
 	key, text string
+	acpPID    string    // the ACP provider id the items were built from
 	tail      string    // the text after the caret, kept by a pick
 	at        int       // the caret, in runes
 	sig       time.Time // the lists' load time the items were built from
@@ -91,13 +92,14 @@ func (a *App) cmpSlashS() *cmpSlashState {
 func (a *App) cmpSlashRefresh(key, text string) *cmpSlashState {
 	s := a.cmpSlashS()
 	a.tkSlashLoad(key, text)
-	if s.key == key && s.text == text && s.sig.Equal(a.cmp.listsAt) && s.tkGen == a.tk.slashGen && s.items != nil {
+	acpPID := a.tkACPProvider(key)
+	if s.key == key && s.text == text && s.acpPID == acpPID && s.sig.Equal(a.cmp.listsAt) && s.tkGen == a.tk.slashGen && s.items != nil {
 		return s
 	}
 	if s.key != key || s.text != text {
 		s.dismissed = false
 	}
-	s.key, s.text, s.sig, s.tkGen = key, text, a.cmp.listsAt, a.tk.slashGen
+	s.key, s.text, s.acpPID, s.sig, s.tkGen = key, text, acpPID, a.cmp.listsAt, a.tk.slashGen
 	n := len(s.items)
 	s.items = s.items[:0]
 	if s.items == nil {

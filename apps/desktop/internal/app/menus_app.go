@@ -2,61 +2,14 @@ package app
 
 import (
 	"math"
-	"runtime"
 
 	"github.com/egoist/mygo"
 )
 
-// menusAppMenu is main.ts's application menu, set on macOS only: the
-// default App, File, Edit and View menus and a Window menu with
-// Rectangle-style tiling.
+// menusAppMenu installs the macOS application menu bar and Dock menu
+// (menus_bar.go).
 func (a *App) menusAppMenu() {
-	if runtime.GOOS != "darwin" {
-		return
-	}
-	tile := func(label, acc, mode string) *mygo.MenuItem {
-		return &mygo.MenuItem{Label: label, Accelerator: acc, Click: func(_ *mygo.MenuItem, w *mygo.Window) {
-			menusTile(a.menusTarget(w), mode)
-		}}
-	}
-	move := func(label, acc string, dir int) *mygo.MenuItem {
-		return &mygo.MenuItem{Label: label, Accelerator: acc, Click: func(_ *mygo.MenuItem, w *mygo.Window) {
-			menusMoveToDisplay(a.menusTarget(w), dir)
-		}}
-	}
-	mygo.App.SetMenu(mygo.NewMenu([]*mygo.MenuItem{
-		{Role: mygo.RoleAppMenu},
-		{Label: "File", Submenu: []*mygo.MenuItem{
-			{Label: "Close Window", Accelerator: "CmdOrCtrl+W", Click: func(_ *mygo.MenuItem, w *mygo.Window) { a.menusCloseKey(w) }},
-		}},
-		{Role: mygo.RoleEditMenu},
-		a.fa6ViewMenu(), // fa6_zoom.go: the zoom items act on native windows
-		{Label: "Window", Submenu: []*mygo.MenuItem{
-			{Label: "Minimize", Accelerator: "CmdOrCtrl+M", Click: func(_ *mygo.MenuItem, w *mygo.Window) {
-				if w = a.menusTarget(w); w != nil {
-					w.Minimize()
-				}
-			}},
-			{Role: mygo.RoleZoom},
-			mygo.Separator(),
-			tile("Fill", "Ctrl+Alt+Return", "fill"),
-			tile("Center", "Ctrl+Alt+C", "center"),
-			tile("Left Half", "Ctrl+Alt+Left", "left"),
-			tile("Right Half", "Ctrl+Alt+Right", "right"),
-			tile("Top Half", "Ctrl+Alt+Up", "top"),
-			tile("Bottom Half", "Ctrl+Alt+Down", "bottom"),
-			mygo.Separator(),
-			move("Move to Next Display", "Ctrl+Alt+Cmd+Right", 1),
-			move("Move to Previous Display", "Ctrl+Alt+Cmd+Left", -1),
-			mygo.Separator(),
-			{Label: "Alma on This Computer", Click: func(*mygo.MenuItem, *mygo.Window) {
-				a.updRestoreCancelOSWorkspace("menu-show")
-				a.gd1ShowLocal()
-			}}, // gd1_launch.go
-			mygo.Separator(),
-			{Role: mygo.RoleFront},
-		}},
-	}))
+	a.menusAppMenuSync()
 }
 
 // menusTarget is BrowserWindow.getFocusedWindow(): the window the menu

@@ -324,5 +324,5 @@ func oklabToSrgb(L, A, B float64) ui.Color {
 // reduced motion, a redacted capture or the retro look. While it is on, a
 // row's plain hover ink stands down for it, as navlamp's does.
 func (a *App) sbLampOn(c *ui.Context) bool {
-	return !c.Preferences().ReduceMotion && !a.gwcRedacting() && !w3On()
+	return !c.Preferences().ReduceMotion && !w3On()
 }

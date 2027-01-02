@@ -8,7 +8,7 @@ import (
 // The sidebar's plugin update badge is off until Settings → General →
 // Advanced turns it on; the switch is kept in the native prefs.
 func TestSettingsPluginBadgeSwitch(t *testing.T) {
-	t.Setenv("ALMA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
+	t.Setenv("SUZUKA_NATIVE_PREFS", filepath.Join(t.TempDir(), "ui-prefs.json"))
 	sAdvOpen = map[string]bool{}
 	t.Cleanup(func() { sAdvOpen = map[string]bool{} })
 	if sbPluginBadgeOn() {

@@ -247,7 +247,7 @@ func (a *App) sbThreadMenu(c *ui.Context, p *theme.Palette) bool {
 			}
 			sub("copy", luCopy, i18n.T("sidebar.contextMenu.copy", "Copy")) // ux37_copy_thread.go
 			if !gtd && item("link", luLink2, p.Foreground, i18n.T("sidebar.contextMenu.copyLink", "Copy Link"), p.Foreground) {
-				a.sessionLinkCopy(t.ID) // session_link.go; GTD has it beside "Have Alma read this conversation"
+				a.sessionLinkCopy(t.ID) // session_link.go; GTD has it beside "Have Suzuka read this conversation"
 				close()
 			}
 			sub("export", apIDownload, i18n.T("sidebar.contextMenu.export", "Export")) // ex_thread_export.go
@@ -315,7 +315,7 @@ func (a *App) sbThreadMenu(c *ui.Context, p *theme.Palette) bool {
 				}
 				menuSeparator(c, p)
 				// The two-line label squeezes the unshrunk Compass to ~11.25.
-				summ := sbMenuItemSized(c, p, "summ", sbICompass, 11.25, p.Foreground, i18n.T("sidebar.gtd.summarize", "Have Alma read this conversation"), p.Foreground, nil)
+				summ := sbMenuItemSized(c, p, "summ", sbICompass, 11.25, p.Foreground, i18n.T("sidebar.gtd.summarize", "Have Suzuka read this conversation"), p.Foreground, nil)
 				if itemEl(summ, "summ") {
 					a.sbSummarize([]string{t.ID})
 					close()
@@ -582,7 +582,7 @@ func (a *App) sbSummarize(ids []string) {
 			if sk > 0 {
 				desc = strconv.Itoa(q) + " / " + strconv.Itoa(len(ids))
 			}
-			a.pushToast(toastPlain, i18n.T("sidebar.gtd.summarizeQueued", "Queued — Alma will read them in the background"), desc)
+			a.pushToast(toastPlain, i18n.T("sidebar.gtd.summarizeQueued", "Queued — Suzuka will read them in the background"), desc)
 		})
 	}()
 	a.selectMode, a.selected = false, map[string]bool{}
@@ -638,7 +638,7 @@ func (a *App) sbConfirms(c *ui.Context, p *theme.Palette) {
 	if s.wsDel != nil {
 		s.wsDelShown = *s.wsDel
 	}
-	desc := i18n.T("workspace.deleteKeepThreads.description", "This only removes the project from Alma. The project folder is not deleted.")
+	desc := i18n.T("workspace.deleteKeepThreads.description", "This only removes the project from Suzuka. The project folder is not deleted.")
 	if s.wsDelCount > 0 {
 		desc = i18n.T("workspace.deleteKeepThreads.descriptionWithThreads", "", "count", s.wsDelCount)
 	}
