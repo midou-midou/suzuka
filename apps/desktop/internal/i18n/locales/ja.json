@@ -8137,7 +8137,8 @@
             "find": "検索",
             "findInConversation": "会話内を検索…",
             "searchConversations": "会話を検索…",
-            "searchInProject": "プロジェクト内を検索…"
+            "searchInProject": "プロジェクト内を検索…",
+            "speech": "スピーチ"
         },
         "view": {
             "showSidebar": "サイドバーを表示",

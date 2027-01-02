@@ -8278,7 +8278,8 @@
             "find": "Найти",
             "findInConversation": "Найти в беседе…",
             "searchConversations": "Поиск бесед…",
-            "searchInProject": "Поиск по проекту…"
+            "searchInProject": "Поиск по проекту…",
+            "speech": "Речь"
         },
         "view": {
             "showSidebar": "Показать боковую панель",

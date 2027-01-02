@@ -8191,7 +8191,8 @@
             "find": "查找",
             "findInConversation": "在对话中查找…",
             "searchConversations": "搜索对话…",
-            "searchInProject": "在项目中搜索…"
+            "searchInProject": "在项目中搜索…",
+            "speech": "语音"
         },
         "view": {
             "showSidebar": "显示侧边栏",
@@ -8272,6 +8273,37 @@
             "newWindow": "新建窗口",
             "quickChat": "快速对话",
             "settings": "设置…"
+        }
+    },
+    "taskBoard": {
+        "title": "任务看板",
+        "allWorkspaces": "全部工作区",
+        "allProjects": "全部项目",
+        "projectsCount": "{{count}} 个项目",
+        "filterProjects": "筛选项目文件夹…",
+        "searchPlaceholder": "搜索任务…",
+        "clearFilters": "清除筛选",
+        "collapseEmpty": "折叠空列",
+        "showArchived": "显示已归档",
+        "laneEmpty": "暂无任务",
+        "openFullChat": "打开完整对话",
+        "openWithSideChat": "打开完整对话并显示旁聊",
+        "sideChatBadge": "旁聊 · {{count}}",
+        "waitingApproval": "等待工具审批",
+        "waitingQuestion": "等待回复选项",
+        "markRead": "标记为已读",
+        "lane": {
+            "needsInput": "待处理",
+            "running": "运行中",
+            "review": "待查看",
+            "done": "已完成",
+            "archived": "已归档"
+        },
+        "window": {
+            "all": "全部"
+        },
+        "time": {
+            "justNow": "刚刚"
         }
     }
 }

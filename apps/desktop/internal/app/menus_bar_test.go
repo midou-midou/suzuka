@@ -228,4 +228,8 @@ func TestMenusBarDynamicStateAndTranslations(t *testing.T) {
 	if got := mZh.ItemByID("app.settings").Label; got != "设置…" {
 		t.Errorf("zh Settings = %q, want 设置…", got)
 	}
+	editZh := mZh.ItemByID("menu.edit")
+	if editZh == nil || len(editZh.Submenu) == 0 || editZh.Submenu[len(editZh.Submenu)-1].Label != "语音" {
+		t.Errorf("zh Edit > Speech submenu missing or untranslated")
+	}
 }

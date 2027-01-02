@@ -8215,7 +8215,8 @@
             "find": "Find",
             "findInConversation": "Find in Conversation…",
             "searchConversations": "Search Conversations…",
-            "searchInProject": "Search in Project…"
+            "searchInProject": "Search in Project…",
+            "speech": "Speech"
         },
         "view": {
             "showSidebar": "Show Sidebar",
@@ -8296,6 +8297,37 @@
             "newWindow": "New Window",
             "quickChat": "Quick Chat",
             "settings": "Settings…"
+        }
+    },
+    "taskBoard": {
+        "title": "Task Board",
+        "allWorkspaces": "All Workspaces",
+        "allProjects": "All Projects",
+        "projectsCount": "{{count}} Projects",
+        "filterProjects": "Filter projects…",
+        "searchPlaceholder": "Search tasks…",
+        "clearFilters": "Clear",
+        "collapseEmpty": "Collapse empty lanes",
+        "showArchived": "Show archived",
+        "laneEmpty": "No tasks",
+        "openFullChat": "Open full chat",
+        "openWithSideChat": "Open full chat and show side chats",
+        "sideChatBadge": "Side chat · {{count}}",
+        "waitingApproval": "Waiting for tool approval",
+        "waitingQuestion": "Waiting for your answer",
+        "markRead": "Mark as read",
+        "lane": {
+            "needsInput": "Needs Input",
+            "running": "Running",
+            "review": "Review",
+            "done": "Done",
+            "archived": "Archived"
+        },
+        "window": {
+            "all": "All"
+        },
+        "time": {
+            "justNow": "just now"
         }
     }
 }
