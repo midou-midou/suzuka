@@ -33,8 +33,6 @@ export interface AppSettings {
         appIcon?: 'default' | 'alt1';
         // Language selected text is translated into; unset or 'auto' = the UI language.
         translateTo?: string;
-        // Enable anonymous analytics (PostHog). When false, no telemetry is sent.
-        analyticsEnabled?: boolean;
         // Windows only: which shell the Bash tool uses. 'auto' = Git Bash when
         // installed, PowerShell otherwise.
         windowsShell?: 'auto' | 'gitbash' | 'powershell';
@@ -280,7 +278,7 @@ export interface AppSettings {
     };
 
     // Other tools' skill folders Alma reads; false turns one off (default: all on)
-    skillFolders?: Partial<Record<'claudeCode' | 'codex' | 'agents' | 'claudePlugins', boolean>>;
+    skillFolders?: Partial<Record<'claudeCode' | 'codex' | 'agents' | 'gemini' | 'claudePlugins', boolean>>;
 
     // Tool model settings
     toolModel: {
@@ -511,43 +509,7 @@ export interface AppSettings {
         target?: 'new' | 'current';
     };
 
-    // Activity Recorder — silent background capture, dedup, OCR, analysis
-    activityRecorder?: {
-        enabled: boolean;
-        outputDir?: string;
 
-        // Capture cadence & dedup
-        snapshotDebounceMs: number;
-        heartbeatIntervalMs: number;
-        idleThresholdMs: number;
-        typingPauseMs: number;
-        visualCheckIntervalMs: number;
-        histogramChangeThreshold: number;
-        pixelDiffThreshold: number;
-        pixelTolerance: number;
-
-        // OCR / input
-        enableOcr: boolean;
-        ocrLanguages: string[];
-        enableInputMonitor: boolean;
-        sensitiveApps: string[];
-
-        // Storage
-        maxStorageBytes: number;
-        captureFormat: 'jpg' | 'png';
-        jpegQuality: number;
-
-        // Chat integration is hard-wired: when the recorder is enabled, Alma
-        // appends a static ~300-token capability notice to the system prompt so
-        // the assistant can query activity on demand via `alma activity …`.
-        // Dynamic digest injection is intentionally NOT supported — it would
-        // bust Anthropic/Gemini prompt caches and bloat context every turn.
-
-        /** Run OCR on 1 in every N snapshots (1 = every, 5 = every 5th). */
-        ocrEveryN?: number;
-        /** The user's own OCR redaction rules, one regex per entry. */
-        ocrRedactRules?: string[];
-    };
 }
 
 // Re-export API types
